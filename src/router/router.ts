@@ -24,6 +24,9 @@ export default [{
     // 默认跳转首页
     redirect: '/index',
     component: () => import('@/layout/main/Home.vue'),
+    meta: {
+        noAuth: true
+    },
     children: [
         {
             // 刷新页面
@@ -33,7 +36,7 @@ export default [{
             hidden: true,
             component: () => import('@/views/Refresh.vue')
         }, {
-            path: 'index', name: "index", meta: { cache: true, title: "首页" },
+            path: 'index', name: "index", meta: { noAuth: true, cache: true, title: "首页" },
             component: () => import('@/views/welcome/Home.vue')
         }
     ]

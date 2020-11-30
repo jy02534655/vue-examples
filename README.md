@@ -1,24 +1,11 @@
-# www
+npm install ol
+npm i --save-dev @types/ol
 
-## Project setup
-```
-npm install
-```
+https://openlayers.org/en/latest/apidoc/
 
-### Compiles and hot-reloads for development
-```
-npm run serve
-```
+npm install ol-layerswitcher --save
 
-### Compiles and minifies for production
-```
-npm run build
-```
+https://github.com/walkermatt/ol-layerswitcher#api
 
-### Lints and fixes files
-```
-npm run lint
-```
-
-### Customize configuration
-See [Configuration Reference](https://cli.vuejs.org/config/).
+http://11.1.1.92:47880/geoserver/web/
+geoserver图层预览账号:admin  密码:geoserver
