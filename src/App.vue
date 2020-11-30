@@ -1,28 +1,41 @@
 <template>
-  <div id="app">
-    <img alt="Vue logo" src="./assets/logo.png">
-    <HelloWorld msg="Welcome to Your Vue.js App"/>
-  </div>
+    <div id="app">
+        <transition name="fade">
+            <router-view></router-view>
+        </transition>
+    </div>
 </template>
-
-<script>
-import HelloWorld from './components/HelloWorld.vue'
-
-export default {
-  name: 'App',
-  components: {
-    HelloWorld
-  }
+<script lang="ts">
+import { Component, Vue } from "vue-property-decorator";
+@Component({})
+export default class App extends Vue {
+    beforeCreate() {
+        const me = this as any,
+            store = me.$store,
+            reg = `token=([^&]*)(&|$)`,
+            r = window.location.href.substr(1).match(reg);
+        // 检查是否有token，有的话尝试自动登录
+        if (r != null) {
+            sessionStorage.setItem("isCentre", "1");
+            // 登录
+            store.dispatch("account/loginSuccess", {
+                data: { token: unescape(r[1]) }
+            });
+        }
+    }
 }
 </script>
-
-<style>
+<style lang="scss" scoped>
 #app {
-  font-family: Avenir, Helvetica, Arial, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-align: center;
-  color: #2c3e50;
-  margin-top: 60px;
+    min-width: 1024px;
+    overflow-y: auto;
+}
+
+.fade-enter-active .fade-enter-active {
+    transition: opacity 0.5s;
+}
+
+.fade-enter .fade-enter-active {
+    opacity: 0;
 }
 </style>

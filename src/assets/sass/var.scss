@@ -1,0 +1,122 @@
+/*#region 默认配置*/
+//默认字体
+$default-font-family:SourceHanSansCN,
+"PingFang SC",
+"Microsoft YaHei",
+"Hiragino Sans GB",
+"Arial",
+"sans-serif",
+"Helvetica Neue",
+"Helvetica";
+//颜色
+$default-color: #28313d;
+//字体大小
+$default-font-size: 14px;
+// 默认次级大小
+$default-secondary-font-size:16px;
+//默认提示颜色
+$default-hint-color: #1181e5;
+//提示文字颜色
+$default-placeholder-color: #999999;
+//禁用文字颜色
+$default-disabled-color: #666;
+//默认移动到背景色
+$default-hover-background-color:#e9f2fa;
+//滚动条轨道背景色
+$scrollbar-track-background-color: #dcdcdc;
+//滚动条背景色
+$scrollbar-thumb-background-color:#b5b5b5;
+//鼠标移动到上方滚动条背景色
+$scrollbar-thumb-hover-background-color:#999999;
+/*#endregion*/
+
+/*#region 颜色*/
+//警告色
+$warning-color: #F56C6C;
+//警告背景色
+$warning-background-color: $warning-color;
+//正常背景色
+$normal-background-color: #10a452;
+//白色背景色
+$white-background-color:#fff;
+/*#endregion*/
+
+/*#region 容器配置*/
+//默认背景色
+$bg-main-background-color:#dadfea;
+//子容器背景色
+$container-background-color:#fff;
+//左侧导航宽度
+$navigation-left-width:240px;
+//左侧导航折叠宽度
+$navigation-left-collapse-width:24px;
+//顶部导航高度
+$navigation-top-height:56px;
+//顶部导航文字大小
+$navigation-top-font-size:15px;
+//顶部导航背景色
+$navigation-top-background-color:#28313d;
+// 文字颜色
+$navigation-font-color:#fff;
+// 选中文字颜色
+$navigation-active-font-color:$default-hint-color;
+// 弹窗层文字颜色
+$navigation-popup-font-color:$default-color;
+// 弹窗层移动到文字颜色
+$navigation-popup-hover-background-color:$default-hover-background-color;
+/*#endregion*/
+
+/*#region 滑块配置*/
+//默认颜色
+$el-switch-color: #dadfea;
+$el-switch-checked-color: $default-hint-color;
+/*#endregion*/
+
+/*#region 下拉框配置*/
+//下拉选项移动到颜色
+$el-combo-hover-background-color:$default-hover-background-color;
+/*#endregion*/
+
+/*#region 弹窗配置*/
+//背景色
+//圆角
+$dialog-border-radius:8px;
+//标题字体大小
+$dialog-title-font-size: $default-secondary-font-size;
+//标题字体颜色
+$dialog-title-color: $default-color;
+//按钮外边距
+$dialog-footer-button-margin: 0 4px !important;
+/*#endregion*/
+
+
+/*#region 列表配置*/
+//表头背景色
+$table-header-background-color: #e6eaf3;
+//行移动到上面颜色
+$table-row-hover-background-color: $default-hover-background-color;
+//行分组颜色
+$table-row-stripe-background-color: #f7f7f7;
+//弹窗设置弹窗脚背景色
+$table-site-footer-background-color: $white-background-color;
+/*#endregion*/
+
+/*#region 按钮配置*/
+//默认禁用背景色
+$button-default-background-color-disabled:#dcdcdc;
+//默认文字色
+$button-default-color:#fff;
+//查询按钮背景色
+$button-blue-background-color: $default-hint-color;
+//确定按钮背景色,同查询按钮
+$button-confirm-background-color:$button-blue-background-color;
+//折叠按钮按钮背景色
+$button-contractility-background-color: #b8c1d4;
+//设置按钮文字色
+$button-site-color: $default-hint-color;
+//清空按钮
+//文字色
+$button-clear-color: $default-color;
+//边框色
+$button-clear-border-color: #dcdcdc;
+/*#endregion*/
