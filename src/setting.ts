@@ -1,7 +1,7 @@
 export default {
     // 应用名称
     // 用于存储数据时添加前缀，避免数据污染
-    appName: 'safetyManagement',
+    appName: 'openlayers',
     // 系统标题
     title: '人工影响天气安全管理平台',
     // 副标题

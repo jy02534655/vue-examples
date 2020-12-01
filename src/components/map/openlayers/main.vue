@@ -1,21 +1,35 @@
-<template>
+<template
+>
     <div>
     </div>
 </template>
 <script lang="ts">
 import { Component, Vue, Prop, Watch } from "vue-property-decorator";
 import "ol/ol.css";
+// 基础模块
 import { Map, View } from "ol";
 
+// 底图分组
+import LayerGroup from "ol/layer/Group";
+
+// 瓦片模块
 import TileLayer from "ol/layer/Tile";
 import TileWMS from "ol/source/TileWMS";
 
+// 图片模块
 import ImageLayer from "ol/layer/Image";
 import ImageWMS from "ol/source/ImageWMS";
 import { transform, transformExtent } from "ol/proj";
 
+// 分组动态切换模块
+import "ol-layerswitcher/dist/ol-layerswitcher.css";
 import LayerSwitcher from "ol-layerswitcher";
 import { BaseLayerOptions, GroupLayerOptions } from "ol-layerswitcher";
+
+// geo模块
+import GeoJSON from "ol/format/GeoJSON";
+import VectorLayer from "ol/layer/Vector";
+import VectorSource from "ol/source/Vector";
 
 import { groupBy, isEmpty } from "lodash";
 @Component({
@@ -41,11 +55,15 @@ export default class ZbMapOpenlayers extends Vue {
     center!: any;
     // 监听中心点数据
     @Watch("center", { immediate: true })
+    /**
+     * @description
+     * @param {any} v: any
+     */
     updatedCenter(v: any) {
         const me = this as any;
         me.$nextTick(() => {
             // 设值中心点
-            me.getView().setCenter(me.transform(v));
+            me.setCenter(me.transform(v));
         });
     }
 
@@ -75,26 +93,95 @@ export default class ZbMapOpenlayers extends Vue {
 
     // 自定义图层
     @Prop({
+        /**
+         * @description
+         * @returns {any}
+         */
         default: function () {
             return [];
         }
     })
+    // 底图配置组
+    // url:请求路径
+    // layers: 请求参数
+    // type: base 分组类型 底图 map 数据图
+    // title: 标题
+    // layertype: 底图类型 Tile 瓦片 Image 图片，默认为Tile
+    // layers:[{
+    //     url: "http://11.1.1.92:47880/geoserver/ls/wms",
+    //     layers: "ls:dx",
+    //     type: "base",
+    //     title: "电子"
+    // },
+    // {
+    //     url: "http://11.1.1.92:47880/geoserver/ls/wms",
+    //     layers: "ls:dz",
+    //     type: "base",
+    //     title: "地形"
+    // },
+    // {
+    //     url: "http://11.1.1.92:47880/geoserver/ls/wms",
+    //     layers: "ls:wx",
+    //     type: "base",
+    //     title: "卫星"
+    // },
+    // {
+    //     url: "http://11.1.1.92:47880/geoserver/ls/wms",
+    //     layers: "ls:heliu",
+    //     type: "map",
+    //     title: "河流"
+    // },
+    // {
+    //     url: "http://11.1.1.92:47880/geoserver/ls/wms",
+    //     layers: "ls:xian",
+    //     type: "map",
+    //     title: "区划线"
+    // }];
+    //
     layers!: any;
     @Watch("layers", { immediate: true })
+    /**
+     * 监听底图配置组
+     */
     updateLayers(v: any) {
         const me = this as any;
         me.$nextTick(() => {
+            // 添加底图
             me.addLayers(v);
+        });
+    }
+
+    // 默认中心点
+    @Prop({
+        default: null
+    })
+    geoCode!: any;
+    // 监听中心点数据
+    @Watch("geoCode", { immediate: true })
+    /**
+     * @description
+     * @param {any} v: any
+     */
+    updatedGeoCode(v: any) {
+        const me = this as any;
+        me.$nextTick(() => {
+            me.addGeoLayer(v);
         });
     }
 
     // 定义地图对象
     map: any = null;
+    /**
+     * @description
+     */
     mounted() {
         // 初始化地图
         this.initMap();
     }
-    // 初始化地图
+    /**
+     * 初始化地图
+     * @description
+     */
     initMap() {
         const me = this as any,
             viewParams: any = {
@@ -111,7 +198,7 @@ export default class ZbMapOpenlayers extends Vue {
             // 设值显示范围
             viewParams.extent = me.transformExtent(me.extent);
         }
-        // 地图实例
+        // 保存并实例化地图实例
         me.map = new Map({
             // 在当前视图中直接绘制
             // 不使用id是为了避免id重复
@@ -119,22 +206,41 @@ export default class ZbMapOpenlayers extends Vue {
             view: new View(viewParams)
         });
     }
-    // 获取基础图层对象，用于管理地图的中心、分辨率和旋转等。
+
+    /**
+     * 获取基础图层对象，用于管理地图的中心、分辨率和旋转等。
+     * @returns {any}
+     */
     getView() {
-        return this.map.getView();
+        return this.getMap().getView();
+    }
+    /**
+     * 获取地图对象
+     * @returns {any}
+     */
+    getMap() {
+        return this.map;
     }
 
-    // 根据配置转换坐标
+    /**
+     *  根据配置转换坐标
+     * @param {any} coordinate: any 待转化坐标
+     */
     transform(coordinate: any) {
         return this.transformFun(coordinate, transform);
     }
-    // 转换范围坐标
+    /**
+     *  转换范围坐标
+     * @param {any} coordinate: any 待转化坐标范围
+     */
     transformExtent(coordinate: any) {
         return this.transformFun(coordinate, transformExtent);
     }
-    // 根据方法转换坐标
-    // 坐标数据
-    // 转换方法
+    /**
+     * 根据方法转换坐标
+     * @param {any} coordinate: any 待转化坐标
+     * @param {any} fun: Function 转换方法
+     */
     transformFun(coordinate: any, fun: Function) {
         const {
             // 当前数据格式
@@ -142,35 +248,79 @@ export default class ZbMapOpenlayers extends Vue {
             // 目标数据格式
             projection
         } = this as any;
-        // 当前数据格式不为空则调用转换方法转换数据
-        return !sourceProjection
+        // 当前数据格式不为空或者不相同时则调用转换方法转换数据
+        return !sourceProjection || sourceProjection == projection
             ? coordinate
             : fun(coordinate, sourceProjection, projection);
     }
 
+    /**
+     * 根据底图配置组添加底图
+     * @param {any} v: any 配置组数据
+     */
     addLayers(v: any) {
-        const me = this as any, data = groupBy(v, "type");
+        const me = this as any,
+            // 将数据根据类型分组
+            data = groupBy(v, "type");
         if (!isEmpty(data)) {
-            const { map, base } = data,
-                baseLayers = [];
-            map.forEach((item, index) => {
-                if (index == 0) {
-                    item.visible = true;
-                }
-                const { url, layers, ...layersParams } = item;
-                baseLayers.push(me.getLayer(layersParams, {
-                    url, params: { layers }
-                }));
+            const { map, base } = data;
+            // 添加底图
+            me.addLayerGroup(base, "底图");
+            // 添加数据图
+            me.addLayerGroup(map, "数据图");
+            // 创建底图分组组件
+            const layerSwitcher = new LayerSwitcher({
+                // startActive: true,
+                reverse: true,
+                groupSelectStyle: "group"
             });
-            // const baseMaps = new LayerGroup({
-            //     title: "Base maps",
-            //     layers: baseMaps
-            // } as GroupLayerOptions);
+            // 添加底图分组组件
+            me.map.addControl(layerSwitcher);
         }
     }
 
+    /**
+     * 根据配置组生成底图组并添加到地图中
+     *
+     * @param {any}  list  配置组
+     * @param {string}  title  组标题
+     */
+    addLayerGroup(list: any, title: string) {
+        const me = this as any,
+            // 底图组
+            layerList: any = [];
+        // 遍历配置组
+        list.forEach((item: any) => {
+            // 获取相关配置
+            const { url, layers, ...layersParams } = item;
+            const params = me.getLayer(layersParams, {
+                url,
+                params: { layers }
+            }) as BaseLayerOptions;
+            // 将生成的底图添加到底图组中
+            layerList.push(params);
+        });
+        // 生成底图组
+        const maps = new LayerGroup({
+            // 标题
+            title: title,
+            // 底图组数据
+            layers: layerList
+        } as GroupLayerOptions);
+        // 添加到地图中
+        me.getMap().addLayer(maps);
+    }
+
+    /**
+     * 根据配置生成自定义底图
+     *
+     * @param {any}  layersParams  底图配置
+     * @param {any}  sourceParams  数据源配置
+     * @param {string}  type = "Tile"  底图类型 Tile/Image
+     */
     getLayer(layersParams: any, sourceParams: any, type = "Tile") {
         let layer: any, source;
+        // 根据底图类型生成对应的底图和数据源对象
         switch (type) {
             case "Tile":
                 layer = new TileLayer(layersParams);
@@ -183,10 +333,66 @@ export default class ZbMapOpenlayers extends Vue {
             default:
                 break;
         }
+        // 底图设值数据源
         layer.setSource(source);
+        // 返回底图对象
         return layer;
-        // this.map.addLayer(layer);
+    }
+
+    /**
+     * 设置中心点
+     *
+     * @param {any}  v 中心点
+     */
+    setCenter(v: any) {
+        this.getView().setCenter(v);
+    }
+
+    /**
+     * 加载行政区划图层
+     *
+     * @param {string}  path 行政区划编码
+     */
+    addGeoLayer(path: string) {
+        const me = this as any,
+            basePath = path.substr(0, 2),
+            // 行政区划编码前两位加0000组成父目录名称
+            url = `./static/geo/${basePath}0000/${path}.json`;
+        // 创建geo数据源
+        const source: any = new VectorSource({
+            url: url,
+            format: new GeoJSON()
+        });
+        // 监听事件
+        source.once("change", function () {
+            // 数据加载完毕后居中地图
+            if (source.getState() == "ready") {
+                me.getView().fit(source.getExtent(), me.getMap().getSize());
+            }
+        });
+        // 创建行政区划图层
+        const layer = new VectorLayer({
+            source: source
+        });
+
+        // 新增行政区划图层
+        me.getMap().addLayer(layer);
+        // 设置中心点，让图层先加载出来
+        me.setCenter([0, 0]);
     }
 }
 </script>
+<style scoped lang="scss">
+// 调整样式
+/deep/.layer-switcher {
+    li {
+        input[type="checkbox"] {
+            top: 0.35em;
+        }
+        input[type="radio"] {
+            top: 0.3em;
+        }
+    }
+}
+</style>
 
