@@ -2,15 +2,38 @@
     <div class="big-bg bg-100 bh bc">
         <div class="form-bg">
             <div class="login-form">
-                <el-form :model="formData" :rules="rules" ref="form" class="form">
+                <el-form
+                    :model="formData"
+                    :rules="rules"
+                    ref="form"
+                    class="form"
+                >
                     <el-form-item prop="loginname">
-                        <el-input class="form-input" autocomplete="new-password" placeholder="请输入账号" v-model="formData.loginname" clearable>
-                            <div slot="prefix" class="ico-user bg-contain ico"></div>
+                        <el-input
+                            class="form-input"
+                            autocomplete="new-password"
+                            placeholder="请输入账号"
+                            v-model="formData.loginname"
+                            clearable
+                        >
+                            <div
+                                slot="prefix"
+                                class="ico-user bg-contain ico"
+                            ></div>
                         </el-input>
                     </el-form-item>
                     <el-form-item prop="password">
-                        <zb-pass class="form-input" placeholder="请输入密码" maxlength="16" v-model="formData.password" clearable>
-                            <div slot="prefix" class="ico-pass bg-contain ico"></div>
+                        <zb-pass
+                            class="form-input"
+                            placeholder="请输入密码"
+                            maxlength="16"
+                            v-model="formData.password"
+                            clearable
+                        >
+                            <div
+                                slot="prefix"
+                                class="ico-pass bg-contain ico"
+                            ></div>
                         </zb-pass>
                     </el-form-item>
                     <div class="bh bend last-item">
@@ -18,8 +41,15 @@
                     </div>
                 </el-form>
                 <div class="bh bc">
-                    <el-button ref="loginClick" @click="onLogin" class="btn-blue login-btn">登录</el-button>
-                    <el-button @click="onRetrievePassClick" class="login-btn">忘记密码</el-button>
+                    <el-button
+                        ref="loginClick"
+                        @click="onLogin"
+                        class="btn-blue login-btn"
+                    >登录</el-button>
+                    <el-button
+                        @click="onRetrievePassClick"
+                        class="login-btn"
+                    >忘记密码</el-button>
                 </div>
             </div>
         </div>
@@ -95,23 +125,8 @@ export default class Login extends Vue {
     }
     // 账号用户登录按钮
     onLogin() {
-        const me = this,
-            checked = me.checked,
-            data = me.formData;
-        me.submitFormBack(["loginname", "password"], userLogin)
-            .then(() => {
-                if (checked) {
-                    // 如果需要记住当前用户
-                    const userData = JSON.stringify(data);
-                    // 默认保存时间为7天
-                    cookies.set(userKey, userData, {
-                        expires: 7
-                    });
-                } else {
-                    cookies.set(userKey, "");
-                }
-            })
-            .catch(() => {});
+        const me = this;
+        me.loginSuccess({ data: { user: {}}});
     }
 
     getCookie() {
@@ -144,7 +159,7 @@ export default class Login extends Vue {
 }
 </script>
 <style lang="scss" scoped>
-@import '~@/assets/sass/login.scss';
+@import "~@/assets/sass/login.scss";
 
 /deep/.form {
     .sm-input,
@@ -154,5 +169,4 @@ export default class Login extends Vue {
         }
     }
 }
-
 </style>

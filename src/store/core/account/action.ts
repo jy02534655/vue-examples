@@ -120,7 +120,7 @@ export const actions = {
     async logout({
         dispatch
     }: any = {}) {
-        await logout();
+        // await logout();
         // 不管成功失败都需要清除数据，避免死循环
         dispatch('logoutTodo');
     },

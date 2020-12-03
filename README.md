@@ -1,3 +1,4 @@
+# openlayers
 npm install ol
 npm i --save-dev @types/ol
 
@@ -10,7 +11,9 @@ https://github.com/walkermatt/ol-layerswitcher#api
 http://11.1.1.92:47880/geoserver/web/
 geoserver图层预览账号:admin  密码:geoserver
 
-// https://github.com/GitWuJun/GeoJsonFileCrawler 这里的工具下载geo数据
+## geo数据
+ https://github.com/GitWuJun/GeoJsonFileCrawler 这里的工具下载
+
  ::下载 北京市
  npm run server  110000
  ::下载 天津市
@@ -81,3 +84,6 @@ geoserver图层预览账号:admin  密码:geoserver
  npm run server  100000
  ::下载 台湾省
  npm run server  710000
+
+ # antv
+ npm install @antv/g2 --save

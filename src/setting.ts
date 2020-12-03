@@ -10,13 +10,6 @@ export default {
     tokenName: 'Authorization',
     // 在读取持久化数据失败时默认页面
     page: {
-        opened: [{
-            name: 'index',
-            fullPath: '/index',
-            meta: {
-                name: 'index',
-                title: '首页'
-            }
-        }]
+        opened: []
     }
 }

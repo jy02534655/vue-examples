@@ -24,6 +24,9 @@ export default [{
     // 默认跳转首页
     redirect: '/index',
     component: () => import('@/layout/main/Home.vue'),
+    meta: {
+        noAuth: true
+    },
     children: [
         {
             // 刷新页面
@@ -33,8 +36,21 @@ export default [{
             hidden: true,
             component: () => import('@/views/Refresh.vue')
         }, {
-            path: 'index', name: "index", meta: { cache: true, title: "首页" },
+            path: 'index', name: "index", meta: { cache: true, title: "首页", noAuth: true },
             component: () => import('@/views/welcome/Home.vue')
+        }, {
+            path: 'antvHome', name: "antvHome", meta: { cache: true, title: "简单图表", noAuth: true },
+            component: () => import('@/views/antv/Home.vue')
+        }, {
+            path: 'antvPie', name: "antvPie", meta: {
+                cache: true, title: "饼状图", noAuth: true
+            },
+            component: () => import('@/views/antv/Pie.vue')
+        }, {
+            path: 'antvLine', name: "antvLine", meta: {
+                cache: true, title: "折线图", noAuth: true
+            },
+            component: () => import('@/views/antv/Line.vue')
         }
     ]
 }]
