@@ -28,10 +28,21 @@ import { BaseLayerOptions, GroupLayerOptions } from "ol-layerswitcher";
 
 // geo模块
 import GeoJSON from "ol/format/GeoJSON";
+
+// 普通图层
 import VectorLayer from "ol/layer/Vector";
 import VectorSource from "ol/source/Vector";
 
-import { groupBy, isEmpty } from "lodash";
+import { Base64 } from "js-base64";
+
+// 点位样式
+import { Fill, Stroke, Circle, Style } from "ol/style";
+
+import OlGeomPoint from "ol/geom/Point";
+// 图上图标相关
+import OlFeature from "ol/Feature";
+
+import { groupBy, isEmpty, get } from "lodash";
 @Component({
     name: "ZbMapOpenlayers"
 })
@@ -199,12 +210,40 @@ export default class ZbMapOpenlayers extends Vue {
             viewParams.extent = me.transformExtent(me.extent);
         }
         // 保存并实例化地图实例
-        me.map = new Map({
+        const map = (me.map = new Map({
             // 在当前视图中直接绘制
             // 不使用id是为了避免id重复
             target: me.$el,
             view: new View(viewParams)
+        }));
+
+        // 点击地图时
+        map.on("click", function (evt) {
+            const { feature, data } = me.getFeatureByEvt(map, evt);
+            if (data) {
+                console.log(data, feature.getGeometry().getCoordinates());
+            }
         });
+
+        // 有数据的点移动到上面改变鼠标形状
+        map.on("pointermove", function (evt) {
+            const { data } = me.getFeatureByEvt(map, evt);
+            let cursor = "inherit";
+            if (data) {
+                cursor = "pointer";
+            }
+            map.getViewport().style.cursor = cursor;
+        });
+    }
+
+    // 根据参数获取当前点和点的数据
+    getFeatureByEvt(map: any, evt: any) {
+        const feature: any = map.getFeaturesAtPixel(evt.pixel)[0];
+        let data;
+        if (feature) {
+            data = feature.values_.data;
+        }
+        return { feature, data };
     }
 
     /**
@@ -293,12 +332,16 @@ export default class ZbMapOpenlayers extends Vue {
         list.forEach((item: any) => {
             // 获取相关配置
             const { url, layers, ...layersParams } = item;
-            const params = me.getLayer(layersParams, {
-                url,
-                params: { layers }
-            }) as BaseLayerOptions;
+            const { layer }: any = me.createLayer(
+                layersParams,
+                {
+                    url,
+                    params: { layers }
+                },
+                "Tile"
+            ) as BaseLayerOptions;
             // 将生成的底图添加到底图组中
-            layerList.push(params);
+            layerList.push(layer);
         });
         // 生成底图组
         const maps = new LayerGroup({
@@ -318,7 +361,7 @@ export default class ZbMapOpenlayers extends Vue {
      * @param {any}  sourceParams  数据源配置
      * @param {string}  type = "Tile"  底图类型 Tile/Image
      */
-    getLayer(layersParams: any, sourceParams: any, type = "Tile") {
+    createLayer(layersParams = {}, sourceParams: any, type: string) {
         let layer: any, source;
         // 根据底图类型生成对应的底图和数据源对象
         switch (type) {
@@ -331,12 +374,14 @@ export default class ZbMapOpenlayers extends Vue {
                 source = new ImageWMS(sourceParams);
                 break;
             default:
+                layer = new VectorLayer(layersParams);
+                source = new VectorSource(sourceParams);
                 break;
         }
         // 底图设值数据源
         layer.setSource(source);
         // 返回底图对象
-        return layer;
+        return { layer, source };
     }
 
     /**
@@ -356,13 +401,11 @@ export default class ZbMapOpenlayers extends Vue {
     addGeoLayer(path: string) {
         const me = this as any,
             basePath = path.substr(0, 2),
-            // 行政区划编码前两位加0000组成父目录名称
-            url = `./static/geo/${basePath}0000/${path}.json`;
-        // 创建geo数据源
-        const source: any = new VectorSource({
-            url: url,
-            format: new GeoJSON()
-        });
+            { layer, source } = me.createLayer(null, {
+                // 行政区划编码前两位加0000组成父目录名称
+                url: `./static/geo/${basePath}0000/${path}.json`,
+                format: new GeoJSON()
+            });
         // 监听事件
         source.once("change", function () {
             // 数据加载完毕后居中地图
@@ -370,15 +413,144 @@ export default class ZbMapOpenlayers extends Vue {
                 me.getView().fit(source.getExtent(), me.getMap().getSize());
             }
         });
-        // 创建行政区划图层
-        const layer = new VectorLayer({
-            source: source
-        });
-
         // 新增行政区划图层
         me.getMap().addLayer(layer);
         // 设置中心点，让图层先加载出来
         me.setCenter([0, 0]);
+    }
+
+    // 大数量点
+    @Prop({
+        default: function () {
+            return [];
+        }
+    })
+    pointsData!: any;
+    // 监听数据
+    @Watch("pointsData", { immediate: true })
+    /**
+     * @description
+     * @param {any} v: any
+     */
+    updatedPointsData(v: any) {
+        const me = this as any;
+        if (!isEmpty(v)) {
+            me.$nextTick(() => {
+                // 设值中心点
+                me.addPoints(v);
+            });
+        }
+    }
+    // 坐标点是否Base64数据
+    @Prop({
+        default: true
+    })
+    isBase64Points!: boolean;
+
+    // 经度字段名称
+    @Prop({
+        default: "longitude"
+    })
+    lonName!: string;
+    // 纬度字段名称
+    @Prop({
+        default: "latitude"
+    })
+    latName!: boolean;
+    // 数量点图层配置
+    @Prop({
+        default: "longitude"
+    })
+    pointsLayerConfig: any;
+
+    // 数量点图层
+    pointsLayer: any;
+
+    // 新增数量点图层
+    addPointsLayer() {
+        const me = this as any,
+            { layer } = me.createLayer(me.pointsLayerConfig);
+        me.pointsLayer = layer;
+        me.getMap().addLayer(layer);
+        return layer;
+    }
+    // 获取数量点图层
+    getPointsLayer() {
+        const me = this as any;
+        let layer = me.pointsLayer;
+        if (!layer) {
+            layer = me.addPointsLayer();
+        }
+        return layer;
+    }
+    /**
+     * 把地图点数据集合，添加到图层地图显示。
+     * @param layerName 图层名称
+     * @param iconArr   地图点数据集合
+     */
+    addPoints(items: any) {
+        const me = this as any,
+            { isBase64Points, lonName, latName } = me,
+            list: any = [];
+
+        items.forEach((item: any) => {
+            const feature = me.createPointByData(item, {
+                isBase64Points,
+                lonName,
+                latName
+            });
+            list.push(feature);
+        });
+        const layer = this.getPointsLayer(),
+            source = layer.getSource();
+        source.addFeatures(list);
+    }
+
+    /**
+     * 根据数据创建一个点
+     * @param data 数据
+     * @param {lonName} 经度字段名称
+     * @param {latName} 纬度字段名称
+     * @param {isBase64Points} 坐标点是否Base64数据
+     */
+    createPointByData(data: any, { lonName, latName, isBase64Points }: any) {
+        let lon = get(data, lonName),
+            lat = get(data, latName);
+        if (isBase64Points) {
+            lon = (Base64.decode(lon) as any) * 1 - 1;
+            lat = (Base64.decode(lat) as any) * 1 + 1;
+        }
+        return this.createPoint(lon, lat, { data });
+    }
+
+    /**
+     * 创建一个点
+     * @param lon 经纬度
+     * @param lat
+     * @param option 其他参数
+     */
+    createPoint(lon: any, lat: any, data: any) {
+        const defaultOption = {
+            geometry: new OlGeomPoint(this.transform([lon, lat])),
+            ...data
+        };
+        return new OlFeature(defaultOption);
+    }
+
+    // 获取圆形点样式
+    getRadiusStyle({ color, radius = 3 }: any) {
+        var fill = new Fill({
+            color
+        });
+        var styles = [
+            new Style({
+                image: new Circle({
+                    fill: fill,
+                    radius
+                })
+            })
+        ];
+        return styles;
     }
 }
 </script>
