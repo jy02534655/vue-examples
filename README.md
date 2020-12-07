@@ -90,4 +90,10 @@ npm install --save js-base64
  npm run server  710000
 
  # antv
- npm install @antv/g2 --save
+npm install @antv/g2 --save
+
+npm install --save @antv/l7
+
+npm install --save @antv/l7-maps
+
+npm install --save @antv/l7-district

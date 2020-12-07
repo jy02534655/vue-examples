@@ -8,9 +8,9 @@ import { Component, Vue, Prop, Watch } from "vue-property-decorator";
 import { Chart } from "@antv/g2";
 import { defaults, isString } from "lodash";
 @Component({
-    name: "ZbAntvChart"
+    name: "ZbAntvChartBase"
 })
-export default class ZbAntvChart extends Vue {
+export default class ZbAntvChartBase extends Vue {
     // 定义地图对象
     chart: any = null;
 
@@ -147,6 +147,7 @@ export default class ZbAntvChart extends Vue {
         me.initMap && me.initMap(chart);
         me.chart = chart;
     }
+
     initColor(container: any) {
         const displayField = this.displayField;
         container.color(displayField);

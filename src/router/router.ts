@@ -51,6 +51,11 @@ export default [{
                 cache: true, title: "折线图", noAuth: true
             },
             component: () => import('@/views/antv/Line.vue')
+        }, {
+            path: 'antvMap', name: "antvMap", meta: {
+                cache: true, title: "地图", noAuth: true
+            },
+            component: () => import('@/views/antv/Map.vue')
         }
     ]
 }]

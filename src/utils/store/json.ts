@@ -46,7 +46,7 @@ export default {
      * @return {*}
      */
     getGeo(path: string): any {
-        // 行政区划编码前三位加000组成父目录名称
+        // 行政区划编码前2位加0000组成父目录名称
         const basePath = path.substr(0, 2);
         return this.getJson(`./static/geo/${basePath}0000/${path}.json`, path)
     }

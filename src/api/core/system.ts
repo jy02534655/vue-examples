@@ -12,6 +12,7 @@ export function getSiderBar(userId: any) {
         { "id": 11, name: '柱状图', url: 'antvHome', type: 2, parentid: 1 },
         { "id": 12, name: '饼状图', url: 'antvPie', type: 2, parentid: 1 },
         { "id": 13, name: '折线图', url: 'antvLine', type: 2, parentid: 1 },
+        { "id": 14, name: '地图', url: 'antvMap', type: 2, parentid: 1 },
 
 
         { "id": 2, name: 'openlayers', url: 'index', type: 1, parentid: 0 }
