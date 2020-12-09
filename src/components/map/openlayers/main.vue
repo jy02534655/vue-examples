@@ -1,7 +1,5 @@
-<template
->
-    <div>
-    </div>
+<template>
+    <div></div>
 </template>
 <script lang="ts">
 import { Component, Vue, Prop, Watch } from "vue-property-decorator";
@@ -36,7 +34,16 @@ import VectorSource from "ol/source/Vector";
 import { Base64 } from "js-base64";
 
 // 点位样式
-import { Fill, Stroke, Circle, Style } from "ol/style";
+import {
+    Fill,
+    Stroke,
+    Circle,
+    Style,
+    Text,
+    RegularShape,
+    Icon
+} from "ol/style";
+import { Size } from "ol/size";
 
 import OlGeomPoint from "ol/geom/Point";
 // 图上图标相关
@@ -401,11 +408,40 @@ export default class ZbMapOpenlayers extends Vue {
     addGeoLayer(path: string) {
         const me = this as any,
             basePath = path.substr(0, 2),
-            { layer, source } = me.createLayer(null, {
-                // 行政区划编码前两位加0000组成父目录名称
-                url: `./static/geo/${basePath}0000/${path}.json`,
-                format: new GeoJSON()
-            });
+            { layer, source } = me.createLayer(
+                {
+                    style: ({ values_: data }: any) => {
+                        var fill = new Fill({
+                            color: "rgba(255,255,255,0.4)"
+                        });
+                        var stroke = new Stroke({
+                            color: "#3399CC",
+                            width: 1
+                        });
+                        var styles = [
+                            new Style({
+                                fill: fill,
+                                stroke: stroke,
+                                text: new Text({
+                                    font: "20px SourceHanSansCN",
+                                    text: data.name
+                                })
+                            })
+                        ];
+                        return styles;
+                    }
+                },
+                {
+                    // 行政区划编码前两位加0000组成父目录名称
+                    url: `./static/geo/${basePath}0000/${path}.json`,
+                    format: new GeoJSON()
+                }
+            );
+        // layer.setStyle({
+        //     text: new Text({
+        //         text: "这是线路"
+        //     })
+        // });
         // 监听事件
         source.once("change", function () {
             // 数据加载完毕后居中地图
@@ -436,7 +472,6 @@ export default class ZbMapOpenlayers extends Vue {
         const me = this as any;
         if (!isEmpty(v)) {
             me.$nextTick(() => {
-                // 设值中心点
                 me.addPoints(v);
             });
         }
@@ -539,18 +574,70 @@ export default class ZbMapOpenlayers extends Vue {
 
     // 获取圆形点样式
     getRadiusStyle({ color, radius = 3 }: any) {
-        var fill = new Fill({
-            color
-        });
         var styles = [
             new Style({
-                image: new Circle({
-                    fill: fill,
+                image: this.getImg({
+                    fill: { color },
                     radius
                 })
             })
         ];
         return styles;
+    }
+
+    getStyle({ fill, image, stroke, text }: any) {
+        fill = new Fill(fill);
+        stroke = new Stroke(stroke);
+        text = new Text(text);
+        const me = this as any;
+        var styles = [
+            new Style({
+                fill,
+                image: me.getImg(image),
+                stroke,
+                text
+            })
+        ];
+        return styles;
+    }
+
+    createStyle({ fill, stroke, ...param }: any) {
+        return {
+            fill: fill && new Fill(fill),
+            stroke: stroke && new Stroke(stroke),
+            ...param
+        };
+    }
+    // 获取圆形
+    getCircle(param: any) {
+        return new Circle(this.createStyle(param));
+    }
+    // 获取正方形
+    getRegularShape(param: any) {
+        return new RegularShape(this.createStyle(param));
+    }
+    // 获取图标
+    getIcon(param: any) {
+        return new Icon(this.createStyle(param));
+    }
+    // 获取图片
+    getImg({ type, ...param }: any) {
+        let obj;
+        switch (type) {
+            // 获取正方形
+            case "regularShape":
+                obj = RegularShape;
+                break;
+            // 获取图标
+            case "icon":
+                obj = Icon;
+                break;
+            default:
+                // 默认获取圆形
+                obj = Circle;
+                break;
+        }
+        return new (obj as any)(this.createStyle(param));
     }
 }
 </script>
@@ -567,4 +654,3 @@ export default class ZbMapOpenlayers extends Vue {
     }
 }
 </style>
-
