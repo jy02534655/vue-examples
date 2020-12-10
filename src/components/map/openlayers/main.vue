@@ -55,8 +55,8 @@ import {
     get,
     isFunction,
     isNumber,
-    isObject,
-    pickBy
+    pickBy,
+    isPlainObject
 } from "lodash";
 @Component({
     name: "ZbMapOpenlayers"
@@ -606,15 +606,15 @@ export default class ZbMapOpenlayers extends Vue {
     }: any = {}) {
         const me = this as any,
             data = me.clearObject({
-                fill: new Fill(fill),
+                fill: me.getFill(fill),
                 image: me.getImg(image),
-                stroke: new Stroke(stroke),
+                stroke: me.getStroke(stroke),
                 text: me.getText(text),
-                backgroundFill: new Fill(backgroundFill),
-                backgroundStroke: new Stroke(backgroundStroke),
+                backgroundFill: me.getFill(backgroundFill),
+                backgroundStroke: me.getStroke(backgroundStroke),
                 ...param
             });
-        console.log(data);
+        // console.log(data);
         return data;
     }
 
@@ -629,7 +629,7 @@ export default class ZbMapOpenlayers extends Vue {
         if (isNumber(v)) {
             // 只要是数字就不算空
             return false;
-        } else if (!isFunction(v) && !isEmpty(v) && isObject(v)) {
+        } else if (isPlainObject(v)) {
             // 如果是obj类型，清除掉里面的空数据
             v = this.clearObject(v);
         }
@@ -644,30 +644,30 @@ export default class ZbMapOpenlayers extends Vue {
         });
     }
 
-    // 获取文字
+    // 获取边框对象
+    getStroke(param: any) {
+        if (isPlainObject(param)) {
+            return new Stroke(param);
+        }
+        return param;
+    }
+    // 获取填充对象
+    getFill(param: any) {
+        if (isPlainObject(param)) {
+            return new Fill(param);
+        }
+        return param;
+    }
+    // 获取文字对象
     getText(param: any) {
         const me = this as any;
-        if (isObject(param)) {
+        if (isPlainObject(param)) {
             return new Text(me.createStyle(param));
         }
         return param;
     }
-    // 获取圆形
-    getCircle(param: any) {
-        // https://openlayers.org/en/latest/apidoc/module-ol_style_Circle-CircleStyle.html
-        return new Circle(this.createStyle(param));
-    }
-    // 获取正方形
-    getRegularShape(param: any) {
-        // https://openlayers.org/en/latest/apidoc/module-ol_style_RegularShape-RegularShape.html
-        return new RegularShape(this.createStyle(param));
-    }
-    // 获取图标
-    getIcon(param: any) {
-        // https://openlayers.org/en/latest/apidoc/module-ol_style_Icon-Icon.html
-        return new Icon(this.createStyle(param));
-    }
-    // 获取图片
+
+    // 获取图片对象
     getImg({ type, ...param }: any = {}) {
         const me = this as any;
         if (me.isEmpty(param)) {
@@ -689,6 +689,21 @@ export default class ZbMapOpenlayers extends Vue {
                 break;
         }
         return img;
+    }
+    // 获取圆形
+    getCircle(param: any) {
+        // https://openlayers.org/en/latest/apidoc/module-ol_style_Circle-CircleStyle.html
+        return new Circle(this.createStyle(param));
+    }
+    // 获取正方形
+    getRegularShape(param: any) {
+        // https://openlayers.org/en/latest/apidoc/module-ol_style_RegularShape-RegularShape.html
+        return new RegularShape(this.createStyle(param));
+    }
+    // 获取图标
+    getIcon(param: any) {
+        // https://openlayers.org/en/latest/apidoc/module-ol_style_Icon-Icon.html
+        return new Icon(this.createStyle(param));
     }
 }
 </script>
