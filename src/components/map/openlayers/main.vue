@@ -49,7 +49,15 @@ import OlGeomPoint from "ol/geom/Point";
 // 图上图标相关
 import OlFeature from "ol/Feature";
 
-import { groupBy, isEmpty, get } from "lodash";
+import {
+    groupBy,
+    isEmpty,
+    get,
+    isFunction,
+    isNumber,
+    isObject,
+    pickBy
+} from "lodash";
 @Component({
     name: "ZbMapOpenlayers"
 })
@@ -368,8 +376,14 @@ export default class ZbMapOpenlayers extends Vue {
      * @param {any}  sourceParams  数据源配置
      * @param {string}  type = "Tile"  底图类型 Tile/Image
      */
-    createLayer(layersParams = {}, sourceParams: any, type: string) {
+    createLayer(layersParams: any = {}, sourceParams: any, type: string) {
         let layer: any, source;
+        const { style } = layersParams;
+        if (isFunction(style)) {
+            layersParams.style = (data: any) => {
+                return this.getStyle(style(data));
+            };
+        }
         // 根据底图类型生成对应的底图和数据源对象
         switch (type) {
             case "Tile":
@@ -411,24 +425,19 @@ export default class ZbMapOpenlayers extends Vue {
             { layer, source } = me.createLayer(
                 {
                     style: ({ values_: data }: any) => {
-                        var fill = new Fill({
-                            color: "rgba(255,255,255,0.4)"
-                        });
-                        var stroke = new Stroke({
-                            color: "#3399CC",
-                            width: 1
-                        });
-                        var styles = [
-                            new Style({
-                                fill: fill,
-                                stroke: stroke,
-                                text: new Text({
-                                    font: "20px SourceHanSansCN",
-                                    text: data.name
-                                })
-                            })
-                        ];
-                        return styles;
+                        return {
+                            fill: {
+                                color: "rgba(255,255,255,0.4)"
+                            },
+                            stroke: {
+                                color: "#3399CC",
+                                width: 1
+                            },
+                            text: {
+                                font: "20px SourceHanSansCN",
+                                text: data.name
+                            }
+                        };
                     }
                 },
                 {
@@ -437,11 +446,6 @@ export default class ZbMapOpenlayers extends Vue {
                     format: new GeoJSON()
                 }
             );
-        // layer.setStyle({
-        //     text: new Text({
-        //         text: "这是线路"
-        //     })
-        // });
         // 监听事件
         source.once("change", function () {
             // 数据加载完毕后居中地图
@@ -574,70 +578,117 @@ export default class ZbMapOpenlayers extends Vue {
 
     // 获取圆形点样式
     getRadiusStyle({ color, radius = 3 }: any) {
-        var styles = [
-            new Style({
-                image: this.getImg({
-                    fill: { color },
-                    radius
-                })
-            })
-        ];
-        return styles;
+        return this.getStyle({
+            image: {
+                fill: { color },
+                radius
+            }
+        });
     }
 
-    getStyle({ fill, image, stroke, text }: any) {
-        fill = new Fill(fill);
-        stroke = new Stroke(stroke);
-        text = new Text(text);
+    getStyle(param: any) {
         const me = this as any;
         var styles = [
-            new Style({
-                fill,
-                image: me.getImg(image),
-                stroke,
-                text
-            })
+            // https://openlayers.org/en/latest/apidoc/module-ol_style_Style-Style.html
+            new Style(me.createStyle(param))
         ];
         return styles;
     }
 
-    createStyle({ fill, stroke, ...param }: any) {
-        return {
-            fill: fill && new Fill(fill),
-            stroke: stroke && new Stroke(stroke),
-            ...param
-        };
+    createStyle({
+        fill,
+        image,
+        stroke,
+        text,
+        backgroundFill,
+        backgroundStroke,
+        ...param
+    }: any = {}) {
+        const me = this as any,
+            data = me.clearObject({
+                fill: new Fill(fill),
+                image: me.getImg(image),
+                stroke: new Stroke(stroke),
+                text: me.getText(text),
+                backgroundFill: new Fill(backgroundFill),
+                backgroundStroke: new Stroke(backgroundStroke),
+                ...param
+            });
+        console.log(data);
+        return data;
+    }
+
+    /**
+     * 判断是否为空对象，空字符串，null
+     * {},[],'',null会返回true
+     * {a:''}这种也会返回true
+     * @param {*} v
+     * @returns
+     */
+    isEmpty(v: any) {
+        if (isNumber(v)) {
+            // 只要是数字就不算空
+            return false;
+        } else if (!isFunction(v) && !isEmpty(v) && isObject(v)) {
+            // 如果是obj类型，清除掉里面的空数据
+            v = this.clearObject(v);
+        }
+        return isEmpty(v);
+    }
+
+    // 清楚对象中空数据
+    clearObject(o: any) {
+        const me = this as any;
+        return pickBy(o, (item: any) => {
+            return !me.isEmpty(item);
+        });
+    }
+
+    // 获取文字
+    getText(param: any) {
+        const me = this as any;
+        if (isObject(param)) {
+            return new Text(me.createStyle(param));
+        }
+        return param;
     }
     // 获取圆形
     getCircle(param: any) {
+        // https://openlayers.org/en/latest/apidoc/module-ol_style_Circle-CircleStyle.html
         return new Circle(this.createStyle(param));
     }
     // 获取正方形
     getRegularShape(param: any) {
+        // https://openlayers.org/en/latest/apidoc/module-ol_style_RegularShape-RegularShape.html
         return new RegularShape(this.createStyle(param));
     }
     // 获取图标
     getIcon(param: any) {
+        // https://openlayers.org/en/latest/apidoc/module-ol_style_Icon-Icon.html
         return new Icon(this.createStyle(param));
     }
     // 获取图片
-    getImg({ type, ...param }: any) {
-        let obj;
+    getImg({ type, ...param }: any = {}) {
+        const me = this as any;
+        if (me.isEmpty(param)) {
+            return null;
+        }
+        let img;
         switch (type) {
-            // 获取正方形
             case "regularShape":
-                obj = RegularShape;
+                // 获取正方形
+                img = me.getRegularShape(param);
                 break;
-            // 获取图标
             case "icon":
-                obj = Icon;
+                // 获取图标
+                img = me.getIcon(param);
                 break;
             default:
                 // 默认获取圆形
-                obj = Circle;
+                img = me.getCircle(param);
                 break;
         }
-        return new (obj as any)(this.createStyle(param));
+        return img;
     }
 }
 </script>

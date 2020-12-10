@@ -57,8 +57,16 @@ export default class index extends Vue {
         pointsData: [],
         pointsLayerConfig: {
             style: ({ values_: data }: any) => {
-                const me = this as any;
-                return me.$refs.map.getRadiusStyle({ color: ["red", 'green', 'blue', 'gray'][data.data.state] });
+                return {
+                    image: {
+                        fill: {
+                            color: ["red", "green", "blue", "gray"][
+                                data.data.state
+                            ]
+                        },
+                        radius: 3
+                    }
+                };
             }
         },
         // geo例子
