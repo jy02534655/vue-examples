@@ -2,7 +2,7 @@
     <div></div>
 </template>
 <script lang="ts">
-import { Component, Vue, Prop, Watch } from "vue-property-decorator";
+import { Component, Vue, Prop, Watch, Emit } from "vue-property-decorator";
 import "ol/ol.css";
 // 基础模块
 import { Map, View } from "ol";
@@ -43,7 +43,6 @@ import {
     RegularShape,
     Icon
 } from "ol/style";
-import { Size } from "ol/size";
 
 import OlGeomPoint from "ol/geom/Point";
 // 图上图标相关
@@ -62,6 +61,8 @@ import {
     name: "ZbMapOpenlayers"
 })
 export default class ZbMapOpenlayers extends Vue {
+    // 点击标注点抛出事件
+    @Emit("pointclick") pointclick() {}
     // 默认坐标系配置
     // 有EPSG:4326和EPSG:3857
     @Prop({
@@ -177,7 +178,7 @@ export default class ZbMapOpenlayers extends Vue {
         });
     }
 
-    // 默认中心点
+    // geo行政区划
     @Prop({
         default: null
     })
@@ -236,7 +237,7 @@ export default class ZbMapOpenlayers extends Vue {
         map.on("click", function (evt) {
             const { feature, data } = me.getFeatureByEvt(map, evt);
             if (data) {
-                console.log(data, feature.getGeometry().getCoordinates());
+                me.pointclick(data, feature.getGeometry().getCoordinates(), map, me)
             }
         });
 
@@ -379,8 +380,11 @@ export default class ZbMapOpenlayers extends Vue {
     createLayer(layersParams: any = {}, sourceParams: any, type: string) {
         let layer: any, source;
         const { style } = layersParams;
+        // 如果style是一个方法
         if (isFunction(style)) {
+            // 这个方法返回的是一个配置
             layersParams.style = (data: any) => {
+                // 重新处理以便通过配置返回样式
                 return this.getStyle(style(data));
             };
         }
@@ -427,7 +431,7 @@ export default class ZbMapOpenlayers extends Vue {
                     style: ({ values_: data }: any) => {
                         return {
                             fill: {
-                                color: "rgba(255,255,255,0.4)"
+                                color: `rgba(255,255,255,0.4)`
                             },
                             stroke: {
                                 color: "#3399CC",
@@ -576,25 +580,9 @@ export default class ZbMapOpenlayers extends Vue {
         return new OlFeature(defaultOption);
     }
 
-    // 获取圆形点样式
-    getRadiusStyle({ color, radius = 3 }: any) {
-        return this.getStyle({
-            image: {
-                fill: { color },
-                radius
-            }
-        });
-    }
 
-    getStyle(param: any) {
-        const me = this as any;
-        var styles = [
-            // https://openlayers.org/en/latest/apidoc/module-ol_style_Style-Style.html
-            new Style(me.createStyle(param))
-        ];
-        return styles;
-    }
 
+    // 根据参数生成配置
     createStyle({
         fill,
         image,
@@ -618,30 +606,10 @@ export default class ZbMapOpenlayers extends Vue {
         return data;
     }
 
-    /**
-     * 判断是否为空对象，空字符串，null
-     * {},[],'',null会返回true
-     * {a:''}这种也会返回true
-     * @param {*} v
-     * @returns
-     */
-    isEmpty(v: any) {
-        if (isNumber(v)) {
-            // 只要是数字就不算空
-            return false;
-        } else if (isPlainObject(v)) {
-            // 如果是obj类型，清除掉里面的空数据
-            v = this.clearObject(v);
-        }
-        return isEmpty(v);
-    }
-
-    // 清楚对象中空数据
-    clearObject(o: any) {
-        const me = this as any;
-        return pickBy(o, (item: any) => {
-            return !me.isEmpty(item);
-        });
+    // 获取样式对象
+    getStyle(param: any) {
+        // https://openlayers.org/en/latest/apidoc/module-ol_style_Style-Style.html
+        return new Style(this.createStyle(param));
     }
 
     // 获取边框对象
@@ -660,9 +628,8 @@ export default class ZbMapOpenlayers extends Vue {
     }
     // 获取文字对象
     getText(param: any) {
-        const me = this as any;
         if (isPlainObject(param)) {
-            return new Text(me.createStyle(param));
+            return new Text(this.createStyle(param));
         }
         return param;
     }
@@ -704,6 +671,32 @@ export default class ZbMapOpenlayers extends Vue {
     getIcon(param: any) {
         // https://openlayers.org/en/latest/apidoc/module-ol_style_Icon-Icon.html
         return new Icon(this.createStyle(param));
+    }
+
+    /**
+     * 判断是否为空对象，空字符串，null
+     * {},[],'',null会返回true
+     * {a:''}这种也会返回true
+     * @param {*} v
+     * @returns
+     */
+    isEmpty(v: any) {
+        if (isNumber(v)) {
+            // 只要是数字就不算空
+            return false;
+        } else if (isPlainObject(v)) {
+            // 如果是obj类型，清除掉里面的空数据
+            v = this.clearObject(v);
+        }
+        return isEmpty(v);
+    }
+
+    // 清楚对象中空数据
+    clearObject(o: any) {
+        const me = this as any;
+        return pickBy(o, (item: any) => {
+            return !me.isEmpty(item);
+        });
     }
 }
 </script>

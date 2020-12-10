@@ -9,6 +9,7 @@
         :zoom="map.zoom"
         :pointsData="map.pointsData"
         :pointsLayerConfig="map.pointsLayerConfig"
+        @pointclick="onPointclick"
     >
     </zbMapOpenlayers>
 </template>
@@ -52,6 +53,20 @@ export default class index extends Vue {
         //         layers: "ls:xian",
         //         type: "map",
         //         title: "区k划线"
+        //     }
+        // ],
+        // layers: [
+        //     {
+        //         url: "http://11.1.1.49:9013/geoserver/gzwlw/wms",
+        //         layers: "gzwlw:city_region",
+        //         type: "base",
+        //         title: "电子"
+        //     },
+        //     {
+        //         url: "http://11.1.1.49:9013/geoserver/gzwlw/wms",
+        //         layers: "gzwlw:county_region",
+        //         type: "base",
+        //         title: "电子"
         //     }
         // ],
         pointsData: [],
@@ -15019,6 +15034,9 @@ export default class index extends Vue {
         }
     ];
 
+    onPointclick(data: any, coordinates: any) {
+        console.log(data, coordinates);
+    }
     created() {
         const me = this as any,
             data = me.pointsData;
