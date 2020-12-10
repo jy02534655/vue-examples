@@ -3,7 +3,7 @@ import {
     forEach,
     isEmpty,
     isFunction,
-    isObject,
+    isPlainObject,
     isString,
     get,
     forIn,
@@ -24,7 +24,7 @@ export class mixinCondition extends Vue {
                     is = get(data, item);
                 } else if (isFunction(item)) {
                     is = item(data);
-                } else if (isObject(item)) {
+                } else if (isPlainObject(item)) {
                     // 如果是{key:value}类型
                     // 循环遍历对比处理（强校验）
                     forIn(item, (value: any, key: any) => {

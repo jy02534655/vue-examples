@@ -1,4 +1,4 @@
-import { isEmpty, isNumber, pickBy, cloneDeep, escapeRegExp, forIn, filter, inRange, isFunction, find, forEach, isObject, sortBy, pick, get, toNumber } from "lodash";
+import { isEmpty, isNumber, pickBy, cloneDeep, escapeRegExp, forIn, filter, inRange, isFunction, find, forEach, isPlainObject, sortBy, pick, get, toNumber } from "lodash";
 import {
     construct,
     destruct
@@ -130,7 +130,7 @@ export default {
      * @returns
      */
     objectIsEmpty(values: any) {
-        if (isObject(values)) {
+        if (isPlainObject(values)) {
             return !isEmpty(values);
         }
         return true;
@@ -146,7 +146,7 @@ export default {
         if (isNumber(v)) {
             // 只要是数字就不算空
             return false;
-        } else if (isObject(v)) {
+        } else if (isPlainObject(v)) {
             // 如果是obj类型，清除掉里面的空数据
             v = this.clearObject(v);
         }

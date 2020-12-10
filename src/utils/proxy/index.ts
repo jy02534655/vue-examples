@@ -1,7 +1,7 @@
 import promiseProxy from "./promise/index";
 import localProxy from "./local/index";
 import util from './utils/index'
-import { cloneDeep, isObjectLike, mixin, defaultsDeep, split, isFunction, drop, defaults, get, set, forEach } from "lodash";
+import { cloneDeep, isPlainObject, mixin, defaultsDeep, split, isFunction, drop, defaults, get, set, forEach } from "lodash";
 
 // 数据源对象可用配置
 // const defaultStore = {
@@ -132,14 +132,14 @@ export default {
             params = util.clearObject(cloneDeep(params));
         }
         // 如果存在默认参数,则添加默认参数
-        if (isObjectLike(defaultParams)) {
+        if (isPlainObject(defaultParams)) {
             // 默认参数会被新参数覆盖
             params = defaults(params, defaultParams);
         }
         // 存储参数（排除分页参数与排序参数）
         proxy.extraParams = cloneDeep(params);
         // 如果存在排序参数,则添加排序参数
-        if (isObjectLike(sortData)) {
+        if (isPlainObject(sortData)) {
             // 默认参数会被新参数覆盖
             params = defaults(params, sortData);
         }
