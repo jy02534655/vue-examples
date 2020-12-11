@@ -57,8 +57,10 @@ import {
     pickBy,
     isPlainObject
 } from "lodash";
+import { mixinDraw } from "./mixin/Draw";
 @Component({
-    name: "ZbMapOpenlayers"
+    name: "ZbMapOpenlayers",
+    mixins: [mixinDraw]
 })
 export default class ZbMapOpenlayers extends Vue {
     // 点击标注点抛出事件
@@ -233,16 +235,24 @@ export default class ZbMapOpenlayers extends Vue {
             view: new View(viewParams)
         }));
 
+        // 添加自定义组件
+        me.addControls(map);
+
         // 点击地图时
         map.on("click", function (evt) {
             const { feature, data } = me.getFeatureByEvt(map, evt);
             if (data) {
-                me.pointclick(data, feature.getGeometry().getCoordinates(), map, me)
+                me.pointclick(
+                    data,
+                    feature.getGeometry().getCoordinates(),
+                    map,
+                    me
+                );
             }
         });
-
-        // 有数据的点移动到上面改变鼠标形状
+        // 监听鼠标移动到点事件
         map.on("pointermove", function (evt) {
+            // 有数据的点移动到上面改变鼠标形状
             const { data } = me.getFeatureByEvt(map, evt);
             let cursor = "inherit";
             if (data) {
@@ -330,7 +340,7 @@ export default class ZbMapOpenlayers extends Vue {
                 groupSelectStyle: "group"
             });
             // 添加底图分组组件
-            me.map.addControl(layerSwitcher);
+            me.getMap().addControl(layerSwitcher);
         }
     }
 
@@ -429,17 +439,19 @@ export default class ZbMapOpenlayers extends Vue {
             { layer, source } = me.createLayer(
                 {
                     style: ({ values_: data }: any) => {
+                        const name = data.name;
                         return {
                             fill: {
                                 color: `rgba(255,255,255,0.4)`
                             },
                             stroke: {
-                                color: "#3399CC",
+                                // 没有name表示是绘制图形
+                                color: name ? "#3399CC" : "red",
                                 width: 1
                             },
                             text: {
                                 font: "20px SourceHanSansCN",
-                                text: data.name
+                                text: name
                             }
                         };
                     }
@@ -580,8 +592,6 @@ export default class ZbMapOpenlayers extends Vue {
         return new OlFeature(defaultOption);
     }
 
-
-
     // 根据参数生成配置
     createStyle({
         fill,
@@ -701,14 +711,86 @@ export default class ZbMapOpenlayers extends Vue {
 }
 </script>
 <style scoped lang="scss">
-// 调整样式
-/deep/.layer-switcher {
-    li {
-        input[type="checkbox"] {
-            top: 0.35em;
+@mixin mask-size($size...) {
+    mask-size: $size;
+}
+@mixin mask-bg($size, $position: center) {
+    @include mask-size($size);
+    mask-repeat: no-repeat;
+    mask-position: $position;
+}
+/deep/.ol-viewport {
+    // 切换图层组件样式
+    .layer-switcher {
+        li {
+            input[type="checkbox"] {
+                top: 0.35em;
+            }
+            input[type="radio"] {
+                top: 0.3em;
+            }
         }
-        input[type="radio"] {
-            top: 0.3em;
+    }
+
+    .ol-control-draw {
+        left: 50%;
+        button {
+            display: inline-block;
+        }
+        .ico:before {
+            @include mask-bg(contain);
+            background-color: #fff;
+            width: 15px;
+            height: 15px;
+            content: "";
+            display: inline-block;
+        }
+        .ico-line:before {
+            mask-image: url("ico/line.svg");
+        }
+        .ico-polygon:before {
+            mask-image: url("ico/polygon.svg");
+        }
+    }
+
+    .hidden {
+        visibility: hidden;
+    }
+
+    .ol-tooltip {
+        position: relative;
+        background: rgba(0, 0, 0, 0.5);
+        border-radius: 4px;
+        color: white;
+        padding: 4px 8px;
+        opacity: 0.7;
+        white-space: nowrap;
+        font-size: 12px;
+    }
+    .ol-tooltip-measure {
+        opacity: 1;
+        font-weight: bold;
+    }
+
+    .ol-tooltip-measure,
+    .ol-tooltip-static {
+        &:before {
+            border-top: 6px solid rgba(0, 0, 0, 0.5);
+            border-right: 6px solid transparent;
+            border-left: 6px solid transparent;
+            content: "";
+            position: absolute;
+            bottom: -6px;
+            margin-left: -7px;
+            left: 50%;
+        }
+    }
+    .ol-tooltip-static {
+        background-color: #ffcc33;
+        color: black;
+        border: 1px solid white;
+        &:before {
+            border-top-color: #ffcc33;
         }
     }
 }

@@ -2,29 +2,29 @@
 <template>
     <div>
         <el-button
-            v-for="(item,index) in btnList"
+            v-for="(item, index) in btnList"
             :key="index"
-            @click="item.handleClick(data,item.param)"
-            :class="item.class||'btn-site'"
+            @click="item.handleClick(data, item.param)"
+            :class="item.class || 'btn-site'"
             :disabled="item.disabled"
             :icon="item.icon"
-        >{{item.label}}</el-button>
-        <!-- 尝试这样写来解决偶发性的弹层不消失问题，无法复现bug,待验证 -->
-        <el-dropdown
-            v-if="isDrop"
-            :hide-on-click="false"
+            >{{ item.label }}</el-button
         >
+        <!-- 尝试这样写来解决偶发性的弹层不消失问题，无法复现bug,待验证 -->
+        <el-dropdown v-if="isDrop" :hide-on-click="false">
             <el-button class="btn-site">
                 更多操作
                 <i class="el-icon-arrow-down el-icon--right"></i>
             </el-button>
             <el-dropdown-menu slot="dropdown">
                 <el-dropdown-item
-                    v-for="(item,index) in dropList"
+                    v-for="(item, index) in dropList"
                     :key="index"
                     :disabled="item.disabled"
                 >
-                    <div @click="item.handleClick(data,item.param)">{{item.label}}</div>
+                    <div @click="item.handleClick(data, item.param)">
+                        {{ item.label }}
+                    </div>
                 </el-dropdown-item>
             </el-dropdown-menu>
         </el-dropdown>

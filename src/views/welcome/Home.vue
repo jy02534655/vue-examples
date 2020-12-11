@@ -9,6 +9,7 @@
         :zoom="map.zoom"
         :pointsData="map.pointsData"
         :pointsLayerConfig="map.pointsLayerConfig"
+        :drawList="map.drawList"
         @pointclick="onPointclick"
     >
     </zbMapOpenlayers>
@@ -84,6 +85,7 @@ export default class index extends Vue {
                 };
             }
         },
+        drawList: ['line', 'polygon'],
         // geo例子
         geoCode: "520000"
     };
