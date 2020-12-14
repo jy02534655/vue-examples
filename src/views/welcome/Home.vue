@@ -11,6 +11,7 @@
         :pointsLayerConfig="map.pointsLayerConfig"
         :drawList="map.drawList"
         @pointclick="onPointclick"
+        @drawend="onDrawend"
     >
     </zbMapOpenlayers>
 </template>
@@ -15038,6 +15039,9 @@ export default class index extends Vue {
 
     onPointclick(data: any, coordinates: any) {
         console.log(data, coordinates);
+    }
+    onDrawend(list:any) {
+        console.log(list);
     }
     created() {
         const me = this as any,

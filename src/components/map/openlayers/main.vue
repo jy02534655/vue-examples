@@ -390,14 +390,19 @@ export default class ZbMapOpenlayers extends Vue {
     createLayer(layersParams: any = {}, sourceParams: any, type: string) {
         let layer: any, source;
         const { style } = layersParams;
-        // 如果style是一个方法
-        if (isFunction(style)) {
-            // 这个方法返回的是一个配置
-            layersParams.style = (data: any) => {
-                // 重新处理以便通过配置返回样式
-                return this.getStyle(style(data));
-            };
+        if (style) {
+            // 如果style是一个方法
+            if (isFunction(style)) {
+                // 这个方法返回的是一个配置
+                layersParams.style = (data: any) => {
+                    // 重新处理以便通过配置返回样式
+                    return this.getStyle(style(data));
+                };
+            } else {
+                layersParams.style = this.getStyle(style);
+            }
         }
+
         // 根据底图类型生成对应的底图和数据源对象
         switch (type) {
             case "Tile":
@@ -445,8 +450,7 @@ export default class ZbMapOpenlayers extends Vue {
                                 color: `rgba(255,255,255,0.4)`
                             },
                             stroke: {
-                                // 没有name表示是绘制图形
-                                color: name ? "#3399CC" : "red",
+                                color: "#3399CC",
                                 width: 1
                             },
                             text: {
