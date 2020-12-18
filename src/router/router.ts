@@ -56,6 +56,11 @@ export default [{
                 cache: true, title: "地图", noAuth: true
             },
             component: () => import('@/views/antv/Map.vue')
+        }, {
+            path: 'elementProgress', name: "elementProgress", meta: {
+                cache: true, title: "进度条动画", noAuth: true
+            },
+            component: () => import('@/views/element/Progress.vue')
         }
     ]
 }]
