@@ -3,7 +3,7 @@ export default {
     // 用于存储数据时添加前缀，避免数据污染
     appName: 'openlayers',
     // 系统标题
-    title: '人工影响天气安全管理平台',
+    title: '组件示例',
     // 副标题
     subtitle: '',
     // token名称
