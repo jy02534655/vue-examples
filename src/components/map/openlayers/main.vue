@@ -46,7 +46,7 @@ import {
 
 import OlGeomPoint from "ol/geom/Point";
 // 图上图标相关
-import OlFeature from "ol/Feature";
+import Feature from "ol/Feature";
 
 import {
     groupBy,
@@ -480,7 +480,6 @@ export default class ZbMapOpenlayers extends Vue {
             lon = (Base64.decode(lon) as any) * 1 - 1;
             lat = (Base64.decode(lat) as any) * 1 + 1;
         }
-        console.log(lon, lat);
         return this.createPoint(lon, lat, { data });
     }
 
@@ -495,7 +494,7 @@ export default class ZbMapOpenlayers extends Vue {
             geometry: new OlGeomPoint(this.transform([lon, lat])),
             ...data
         };
-        return new OlFeature(defaultOption);
+        return new Feature(defaultOption);
     }
     // #endregion
 
@@ -594,11 +593,20 @@ export default class ZbMapOpenlayers extends Vue {
 
     // #region  图层管理
     /**
+     * 图层添加点位
+     *
+     * @param {*} [{ name 图层名称, layerType 图层类型, ...params 图层参数}={}]
+     * @param {*} [{ data: any = [] 图层数据, ...sourceParams 数据参数 }={}]
+     */
+    addFeature(name: string, item: any) {
+        const source = this.getLayer(name).getSource();
+        source.addFeature(item);
+    }
+    /**
      * 创建图层->初始化配置->设置数据->添加到地图中
      *
      * @param {*} [{ name 图层名称, layerType 图层类型, ...params 图层参数}={}]
      * @param {*} [{ data: any = [] 图层数据, ...sourceParams 数据参数 }={}]
-     * @memberof mixinRoute
      */
     loadLayer(layerParams: any = {}, { data, ...sourceParams }: any = {}) {
         const me = this as any,
@@ -675,7 +683,6 @@ export default class ZbMapOpenlayers extends Vue {
      * 根据名称获取指定图层
      *
      * @param {string} name 图层名称
-     * @memberof mixinRoute
      */
     getLayer(name: string) {
         const layers = this.getMap().getLayers().getArray();

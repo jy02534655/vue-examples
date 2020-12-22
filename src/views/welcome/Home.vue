@@ -15064,7 +15064,7 @@ export default class index extends Vue {
         //     spare3: null,
         //     spare4: null
         // },
-        me.map.pointsData = data;
+        // me.map.pointsData = data;
         // // 读取全国数据用来生成下载指令去下载geo数据
         // // https://github.com/GitWuJun/GeoJsonFileCrawler 这里的工具下载
         // jsonStore.getGeo("230100").then(({ features }: any) => {
