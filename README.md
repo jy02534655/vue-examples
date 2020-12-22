@@ -92,7 +92,9 @@ npm install --save js-base64
  # antv
 npm install @antv/g2 --save
 
+:: L7 依赖
 npm install --save @antv/l7
 
-npm install --save @antv/l7-maps
+:: 第三方底图依赖
+npm install --save @antv/l7-maps;
 
