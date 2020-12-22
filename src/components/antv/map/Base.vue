@@ -61,7 +61,7 @@ export default class ZbAntvMapBase extends Vue {
         setTimeout(() => {
             // 初始化地图
             this.superInitMap();
-        }, 10);
+        }, 20);
     }
 
     /**
@@ -188,7 +188,11 @@ export default class ZbAntvMapBase extends Vue {
             me.$el.parentElement.append(attachMapContainer);
             // 创建附属地图
             const scene = me.createScen(attachMapContainer, params);
-            me.attachScene = scene;
+            // 地图加载完毕才进行添加图层，避免出现性能问题
+            scene.on("loaded", () => {
+                // 标识地图加载完毕
+                me.attachScene = scene;
+            });
         }
     }
     // #endregion
@@ -395,7 +399,7 @@ export default class ZbAntvMapBase extends Vue {
     addLayer(layer: any, sceneName: string = "scene") {
         const me = this as any,
             scene = me[sceneName];
-        console.log(scene);
+        // console.log(scene);
         scene && scene.addLayer(layer);
     }
 

@@ -7,7 +7,7 @@ module.exports = {
         config.entry.app = ["babel-polyfill", "./src/main.ts"];
     },
     // 扩展包兼容处理ie、edge支持es6
-    transpileDependencies: ['search_header_filter_cache'],
+    // transpileDependencies: ['search_header_filter_cache'],
     chainWebpack: config => {
         config.module
         config.module

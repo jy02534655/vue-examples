@@ -5,7 +5,6 @@
 </template>
 <script lang='ts'>
 import { Component, Vue } from "vue-property-decorator";
-import { Action } from "vuex-class";
 @Component({
     name: "ZbDividing"
 })

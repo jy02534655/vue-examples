@@ -34,11 +34,11 @@ export function getCode(params: any) {
 }
 
 // 找回密码
-export function retrievePass(params: any) {
+export function retrievePass() {
     return getJson({})
 }
 
 // 设值密码
-export function setPass(params: any) {
+export function setPass() {
     return getJson({})
 }

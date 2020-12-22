@@ -1,8 +1,8 @@
 import {
-    ajax, getJson
+    getJson
 } from '@/utils/data/request'
 // 获取用户导航栏
-export function getSiderBar(userId: any) {
+export function getSiderBar() {
     // 真实接口
     // return ajax(`base-data/sysUser/findMenusByUser`, { userId })
     // 模拟数据

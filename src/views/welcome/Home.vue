@@ -18,7 +18,6 @@
 <script lang="ts">
 import { Component, Vue } from "vue-property-decorator";
 import zbMapOpenlayers from "@/components/map/openlayers/main.vue";
-import jsonStore from "@/utils/store/json";
 
 @Component({ name: "index", components: { zbMapOpenlayers } })
 export default class index extends Vue {

@@ -129,7 +129,7 @@ export default class RetrievePass extends Vue {
             ["username", "userNo", "phone", "receiveCode"],
             retrievePass
         )
-            .then((res: any) => {
+            .then(() => {
                 me.isNext = true;
             })
             .catch(() => {});
@@ -144,7 +144,7 @@ export default class RetrievePass extends Vue {
         const me = this as any;
         me.isNext = true;
         me.submitFormDataBack(["newPassword", "newPasswordTow"], setPass)
-            .then((res: any) => {})
+            .then(() => {})
             .catch(() => {});
     }
 }

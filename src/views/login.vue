@@ -58,7 +58,6 @@
 <script lang="ts">
 import { Component, Vue } from "vue-property-decorator";
 import { Action } from "vuex-class";
-import { userLogin } from "@/api/core/user";
 import cookies from "@/utils/store/cookies";
 import setting from "@/setting";
 // 密码储存位置
@@ -97,7 +96,7 @@ export default class Login extends Vue {
                 v ? (is = false) : "";
             });
             if (is) {
-                resolve();
+                resolve({});
             } else {
                 reject();
             }

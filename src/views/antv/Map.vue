@@ -536,7 +536,7 @@ export default class antvMap extends Vue {
         }
     ];
 
-    openDialog(val: any) {
+    openDialog() {
         console.log("触发事件");
     }
     unpickEvent() {}

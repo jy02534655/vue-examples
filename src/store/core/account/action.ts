@@ -1,7 +1,6 @@
 import router from '@/router'
 import {
-    updatePassWord,
-    logout
+    updatePassWord
 } from '@/api/core/user'
 import cookies from '@/utils/store/cookies'
 import setting from '@/setting'
@@ -87,7 +86,7 @@ export const actions = {
                 path: 'info'
             }).then((data: any) => {
                 state.info = data;
-                resolve();
+                resolve({});
             });
         });
     },

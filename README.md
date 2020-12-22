@@ -96,5 +96,5 @@ npm install @antv/g2 --save
 npm install --save @antv/l7
 
 :: 第三方底图依赖
-npm install --save @antv/l7-maps;
+npm install --save @antv/l7-maps
 
