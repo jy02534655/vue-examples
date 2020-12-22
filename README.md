@@ -96,4 +96,3 @@ npm install --save @antv/l7
 
 npm install --save @antv/l7-maps
 
-npm install --save @antv/l7-district
