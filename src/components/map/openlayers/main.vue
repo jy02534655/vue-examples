@@ -55,7 +55,8 @@ import {
     isFunction,
     isNumber,
     pickBy,
-    isPlainObject
+    isPlainObject,
+    defaults
 } from "lodash";
 import { mixinDraw } from "./mixin/Draw";
 @Component({
@@ -63,19 +64,109 @@ import { mixinDraw } from "./mixin/Draw";
     mixins: [mixinDraw]
 })
 export default class ZbMapOpenlayers extends Vue {
+    // #region  基础模块
     // 点击标注点抛出事件
     @Emit("pointclick") pointclick() {}
-    // 默认坐标系配置
-    // 有EPSG:4326和EPSG:3857
-    @Prop({
-        default: "EPSG:4326"
-    })
-    projection!: string;
 
-    // 数据源坐标系
-    // 无值则不会转换
+    // 地图配置
     @Prop()
-    sourceProjection!: string;
+    mapConfig!: any;
+
+    // 定义地图对象
+    map: any = null;
+    /**
+     * 获取地图对象
+     * @returns {any}
+     */
+    getMap() {
+        return this.map;
+    }
+
+    // 视图配置
+    @Prop()
+    readonly viewConfig!: Object;
+    // 默认配置
+    defaultsViewConfig: Object = {
+        minZoom: 0,
+        zoom: 12,
+        maxZoom: 28
+    };
+    // 最终配置
+    get finalViewConfig() {
+        const me = this as any,
+            params: any = me.viewConfig,
+            extent = params.extent;
+        if (extent) {
+            params.extent = me.transformExtent(extent);
+        }
+        return defaults(params, me.defaultsViewConfig);
+    }
+
+    /**
+     * 获取基础图层对象，用于管理地图的中心、分辨率和旋转等。
+     * @returns {any}
+     */
+    getView() {
+        return this.getMap().getView();
+    }
+
+    /**
+     * @description
+     */
+    mounted() {
+        // 初始化地图
+        this.initMap();
+    }
+    /**
+     * 初始化地图
+     * @description
+     */
+    initMap() {
+        const me = this as any;
+        // 保存并实例化地图实例
+        const map = (me.map = new Map({
+            // 在当前视图中直接绘制
+            // 不使用id是为了避免id重复
+            target: me.$el,
+            view: new View(me.finalViewConfig),
+            ...me.mapConfig
+        }));
+
+        // 添加自定义组件
+        me.addControls(map);
+        // 点击地图时
+        map.on("click", function (evt) {
+            const { feature, data } = me.getFeatureByEvt(map, evt);
+            if (data) {
+                me.pointclick(
+                    data,
+                    feature.getGeometry().getCoordinates(),
+                    map,
+                    me
+                );
+            }
+        });
+        // 监听鼠标移动到点事件
+        map.on("pointermove", function (evt) {
+            // 有数据的点移动到上面改变鼠标形状
+            const { data } = me.getFeatureByEvt(map, evt);
+            let cursor = "inherit";
+            if (data) {
+                cursor = "pointer";
+            }
+            map.getViewport().style.cursor = cursor;
+        });
+    }
+
+    // 根据参数获取当前点和点的数据
+    getFeatureByEvt(map: any, evt: any) {
+        const feature: any = map.getFeaturesAtPixel(evt.pixel)[0];
+        let data;
+        if (feature) {
+            data = feature.values_.data;
+        }
+        return { feature, data };
+    }
 
     // 默认中心点
     @Prop({
@@ -95,30 +186,60 @@ export default class ZbMapOpenlayers extends Vue {
             me.setCenter(me.transform(v));
         });
     }
+    /**
+     * 设置中心点
+     *
+     * @param {any}  v 中心点
+     */
+    setCenter(v: any) {
+        this.getView().setCenter(v);
+    }
 
-    // [minx,miny,maxx,maxy]
-    // 显示范围
-    // minZoom和maxZoom会被此配置影响
+    // 默认坐标系配置
+    // 有EPSG:4326和EPSG:3857
     @Prop({
-        default: null
+        default: "EPSG:4326"
     })
-    extent!: any;
+    projection!: string;
 
-    // 最小缩放级别
-    @Prop({
-        default: 0
-    })
-    minZoom!: number;
-    // 当前缩放级别
-    @Prop({
-        default: 12
-    })
-    zoom!: number;
-    // 最大缩放级别
-    @Prop({
-        default: 28
-    })
-    maxZoom!: number;
+    // 数据源坐标系
+    // 无值则不会转换
+    @Prop()
+    sourceProjection!: string;
+
+    /**
+     *  根据配置转换坐标
+     * @param {any} coordinate: any 待转化坐标
+     */
+    transform(coordinate: any) {
+        return this.transformFun(coordinate, transform);
+    }
+    /**
+     *  转换范围坐标
+     * @param {any} coordinate: any 待转化坐标范围
+     */
+    transformExtent(coordinate: any) {
+        return this.transformFun(coordinate, transformExtent);
+    }
+    /**
+     * 根据方法转换坐标
+     * @param {any} coordinate: any 待转化坐标
+     * @param {any} fun: Function 转换方法
+     */
+    transformFun(coordinate: any, fun: Function) {
+        const {
+            // 当前数据格式
+            sourceProjection,
+            // 目标数据格式
+            projection
+        } = this as any;
+        // 当前数据格式不为空或者不相同时则调用转换方法转换数据
+        return !sourceProjection || sourceProjection == projection
+            ? coordinate
+            : fun(coordinate, sourceProjection, projection);
+    }
+
+    // #endregion
 
     // 自定义图层
     @Prop({
@@ -198,127 +319,6 @@ export default class ZbMapOpenlayers extends Vue {
         });
     }
 
-    // 定义地图对象
-    map: any = null;
-    /**
-     * @description
-     */
-    mounted() {
-        // 初始化地图
-        this.initMap();
-    }
-    /**
-     * 初始化地图
-     * @description
-     */
-    initMap() {
-        const me = this as any,
-            viewParams: any = {
-                // 坐标系
-                projection: me.projection,
-                // 最小缩放级别
-                minZoom: me.minZoom,
-                // 当前缩放级别
-                zoom: me.zoom,
-                // 最大缩放级别
-                maxZoom: me.maxZoom
-            };
-        if (me.extent) {
-            // 设值显示范围
-            viewParams.extent = me.transformExtent(me.extent);
-        }
-        // 保存并实例化地图实例
-        const map = (me.map = new Map({
-            // 在当前视图中直接绘制
-            // 不使用id是为了避免id重复
-            target: me.$el,
-            view: new View(viewParams)
-        }));
-
-        // 添加自定义组件
-        me.addControls(map);
-
-        // 点击地图时
-        map.on("click", function (evt) {
-            const { feature, data } = me.getFeatureByEvt(map, evt);
-            if (data) {
-                me.pointclick(
-                    data,
-                    feature.getGeometry().getCoordinates(),
-                    map,
-                    me
-                );
-            }
-        });
-        // 监听鼠标移动到点事件
-        map.on("pointermove", function (evt) {
-            // 有数据的点移动到上面改变鼠标形状
-            const { data } = me.getFeatureByEvt(map, evt);
-            let cursor = "inherit";
-            if (data) {
-                cursor = "pointer";
-            }
-            map.getViewport().style.cursor = cursor;
-        });
-    }
-
-    // 根据参数获取当前点和点的数据
-    getFeatureByEvt(map: any, evt: any) {
-        const feature: any = map.getFeaturesAtPixel(evt.pixel)[0];
-        let data;
-        if (feature) {
-            data = feature.values_.data;
-        }
-        return { feature, data };
-    }
-
-    /**
-     * 获取基础图层对象，用于管理地图的中心、分辨率和旋转等。
-     * @returns {any}
-     */
-    getView() {
-        return this.getMap().getView();
-    }
-    /**
-     * 获取地图对象
-     * @returns {any}
-     */
-    getMap() {
-        return this.map;
-    }
-
-    /**
-     *  根据配置转换坐标
-     * @param {any} coordinate: any 待转化坐标
-     */
-    transform(coordinate: any) {
-        return this.transformFun(coordinate, transform);
-    }
-    /**
-     *  转换范围坐标
-     * @param {any} coordinate: any 待转化坐标范围
-     */
-    transformExtent(coordinate: any) {
-        return this.transformFun(coordinate, transformExtent);
-    }
-    /**
-     * 根据方法转换坐标
-     * @param {any} coordinate: any 待转化坐标
-     * @param {any} fun: Function 转换方法
-     */
-    transformFun(coordinate: any, fun: Function) {
-        const {
-            // 当前数据格式
-            sourceProjection,
-            // 目标数据格式
-            projection
-        } = this as any;
-        // 当前数据格式不为空或者不相同时则调用转换方法转换数据
-        return !sourceProjection || sourceProjection == projection
-            ? coordinate
-            : fun(coordinate, sourceProjection, projection);
-    }
-
     /**
      * 根据底图配置组添加底图
      * @param {any} v: any 配置组数据
@@ -328,7 +328,7 @@ export default class ZbMapOpenlayers extends Vue {
             // 将数据根据类型分组
             data = groupBy(v, "type");
         if (!isEmpty(data)) {
-            const { map, base } = data;
+            const { map = [], base = [] } = data;
             // 添加底图
             me.addLayerGroup(base, "底图");
             // 添加数据图
@@ -359,7 +359,7 @@ export default class ZbMapOpenlayers extends Vue {
             // 获取相关配置
             const { url, layers, ...layersParams } = item;
             const { layer }: any = me.createLayer(
-                { type: "Tile", ...layersParams },
+                { layerType: "Tile", ...layersParams },
                 {
                     url,
                     params: { layers }
@@ -377,15 +377,6 @@ export default class ZbMapOpenlayers extends Vue {
         } as GroupLayerOptions);
         // 添加到地图中
         me.getMap().addLayer(maps);
-    }
-
-    /**
-     * 设置中心点
-     *
-     * @param {any}  v 中心点
-     */
-    setCenter(v: any) {
-        this.getView().setCenter(v);
     }
 
     /**
@@ -466,32 +457,33 @@ export default class ZbMapOpenlayers extends Vue {
         default: "longitude"
     })
     lonName!: string;
+
     // 纬度字段名称
     @Prop({
         default: "latitude"
     })
     latName!: boolean;
+
     // 数量点图层配置
     @Prop({
-        default: "longitude"
+        default: function () {
+            return {};
+        }
     })
-    pointsLayerConfig: any;
-
-    // 数量点图层
     pointsLayer: any;
 
     // 新增数量点图层
     addPointsLayer() {
         const me = this as any,
-            { layer } = me.createLayer(me.pointsLayerConfig);
-        me.pointsLayer = layer;
+            { layer } = me.createLayer(me.pointsLayer);
+        me.pointsLayer1 = layer;
         me.getMap().addLayer(layer);
         return layer;
     }
     // 获取数量点图层
     getPointsLayer() {
         const me = this as any;
-        let layer = me.pointsLayer;
+        let layer = me.pointsLayer1;
         if (!layer) {
             layer = me.addPointsLayer();
         }
@@ -505,7 +497,7 @@ export default class ZbMapOpenlayers extends Vue {
     addPoints(items: any) {
         const me = this as any,
             { isBase64Points, lonName, latName } = me,
-            list: any = [];
+            data: any = [];
 
         items.forEach((item: any) => {
             const feature = me.createPointByData(item, {
@@ -513,11 +505,9 @@ export default class ZbMapOpenlayers extends Vue {
                 lonName,
                 latName
             });
-            list.push(feature);
+            data.push(feature);
         });
-        const layer = this.getPointsLayer(),
-            source = layer.getSource();
-        source.addFeatures(list);
+        me.loadLayer({ name: "pointsLayer", ...me.pointsLayer }, { data });
     }
 
     /**
@@ -671,42 +661,36 @@ export default class ZbMapOpenlayers extends Vue {
     /**
      * 创建图层->初始化配置->设置数据->添加到地图中
      *
-     * @param {*} [{ name 图层名称, type 图层类型, ...params 图层参数}={}]
+     * @param {*} [{ name 图层名称, layerType 图层类型, ...params 图层参数}={}]
      * @param {*} [{ data: any = [] 图层数据, ...sourceParams 数据参数 }={}]
-     * @param {*} [options={}] 图层数据配置
      * @memberof mixinRoute
      */
-    loadLayer(
-        layerParams: any = {},
-        sourceParams: any = {},
-        options = {},
-        on: any = {}
-    ) {
+    loadLayer(layerParams: any = {}, { data, ...sourceParams }: any = {}) {
         const me = this as any,
             { name } = layerParams;
         // 根据图层名称获取图层
         let layer: any = me.getLayer(name);
         if (!layer) {
             // 如果图层不存在，创建图层
-            layer = me.createLayer(layerParams, sourceParams, options, on);
+            layer = me.createLayer(layerParams).layer;
             // 添加图层
             me.getMap().addLayer(layer);
-        } else {
-            // const { data = [] } = sourceParams;
-            // // 设置数据
-            // layer.setData(data);
         }
+        const source = layer.getSource();
+        source.addFeatures(data);
     }
     /**
      * 根据配置生成自定义底图
      *
      * @param {any}  layersParams  [{ name 图层名称, type 图层类型, ...params 图层参数}={}]
      * @param {any}  sourceParams  [{ data: any = [] 图层数据, ...sourceParams 数据参数 }={}]
-     * @param {string}  type = "Tile"  底图类型 Tile/Image
+     * @param {string}  layerType = "Tile"  底图类型 Tile/Image
      */
-    createLayer({ name, type, ...layersParams }: any = {}, sourceParams: any) {
+    createLayer(
+        { name, layerType, style, ...layersParams }: any = {},
+        sourceParams: any = {}
+    ) {
         let layer: any, source;
-        const { style } = layersParams;
         if (style) {
             // 如果style是一个方法
             if (isFunction(style)) {
@@ -719,9 +703,8 @@ export default class ZbMapOpenlayers extends Vue {
                 layersParams.style = this.getStyle(style);
             }
         }
-
         // 根据底图类型生成对应的底图和数据源对象
-        switch (type) {
+        switch (layerType) {
             case "Tile":
                 layer = new TileLayer(layersParams);
                 source = new TileWMS(sourceParams);

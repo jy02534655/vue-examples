@@ -3,12 +3,12 @@
         ref="map"
         class="h_100"
         :center="map.center"
-        :extent="map.extent"
+        :viewConfig="map.viewConfig"
         :layers="map.layers"
         :geoCode="map.geoCode"
         :zoom="map.zoom"
         :pointsData="map.pointsData"
-        :pointsLayerConfig="map.pointsLayerConfig"
+        :pointsLayer="map.pointsLayer"
         :drawList="map.drawList"
         @pointclick="onPointclick"
         @drawend="onDrawend"
@@ -23,7 +23,9 @@ import zbMapOpenlayers from "@/components/map/openlayers/main.vue";
 export default class index extends Vue {
     map: any = {
         // center: [0, 0],
-        // extent: [100, 25, 110, 35],
+        viewConfig: {
+            // extent: [100, 25, 110, 35]
+        },
         // layers: [
         //     {
         //         url: "http://11.1.1.92:47880/geoserver/ls/wms",
@@ -71,7 +73,8 @@ export default class index extends Vue {
         //     }
         // ],
         pointsData: [],
-        pointsLayerConfig: {
+        pointsLayer: {
+            zIndex: 6,
             style: ({ values_: data }: any) => {
                 return {
                     image: {
@@ -85,7 +88,7 @@ export default class index extends Vue {
                 };
             }
         },
-        drawList: ['line', 'polygon', 'clear'],
+        drawList: ["line", "polygon", "clear"],
         // geo例子
         geoCode: "520000"
     };
@@ -15039,7 +15042,7 @@ export default class index extends Vue {
     onPointclick(data: any, coordinates: any) {
         console.log(data, coordinates);
     }
-    onDrawend(list:any) {
+    onDrawend(list: any) {
         console.log(list);
     }
     created() {

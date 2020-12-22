@@ -309,10 +309,10 @@ export default class ZbAntvMapBase extends Vue {
     // 地图区块颜色处理
     @Prop()
     color!: any;
+
     // 图层配置
     @Prop()
     readonly geoPolygon!: Object;
-
     // 默认配置
     defaultsGeoPolygon: Object = {
         scale: [
