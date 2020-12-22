@@ -42,6 +42,12 @@ export class mixinDraw extends Vue {
                 title: '绘制多边形',
                 className: "ico ico-polygon"
             }
+        },
+        clear: {
+            btn: {
+                title: '清除',
+                className: "ico ico-clear"
+            }
         }
     }
     // 最终配置
@@ -69,11 +75,18 @@ export class mixinDraw extends Vue {
                 assign(button, data.btn);
                 // 监听并触发按钮点击事件
                 button.addEventListener("click", () => {
-                    // 画布类型发生变化才创建画布
-                    if (me.drawType != item) {
-                        // 标识当前画布类型
-                        me.drawType = item;
-                        me.addDraw(data.type);
+                    const type = data.type;
+                    if (type) {
+                        // 画布类型发生变化才创建画布
+                        if (me.drawType != item) {
+                            // 标识当前画布类型
+                            me.drawType = item;
+                            me.addDraw(data.type);
+                        }
+                    } else {
+                        // 清除绘制数据
+
+                        me.clearDraw();
                     }
                 });
                 // 设置容器样式
@@ -86,6 +99,18 @@ export class mixinDraw extends Vue {
             me.getMap().addControl(control);
         }
     }
+    clearDraw() {
+        const me = this as any, map = me.getMap(), drawClassName = me.drawClassName, list = map.getOverlays().getArray(), length = list.length - 1;
+        me.drawLayer.getSource().clear();
+        for (let i = length; i >= 0; i--) {
+            const item = list[i];
+            if (item.options && (drawClassName == item.options.className)) {
+                map.removeOverlay(item)
+            }
+        }
+        me.endDraw();
+    }
+    drawClassName: string = 'draw-overlay';
     // 画布图层
     drawLayer: any;
     // 画布样图层式配置
@@ -231,10 +256,9 @@ export class mixinDraw extends Vue {
 
         // 监听绘制结束事件
         draw.on("drawend", function () {
-            // console.log("drawend")
             // 将提示组件固定
             me.setTooltipElementClass('measureTooltip', "ol-tooltip ol-tooltip-static")
-            // 设置提示组件便宜坐标
+            // 设置提示组件偏移坐标
             me.measureTooltip.setOffset([0, -7]);
             // 结束绘制
             me.endDraw();
@@ -394,12 +418,14 @@ export class mixinDraw extends Vue {
         const tooltip = new Overlay({
             element: element,
             offset: offset,
-            positioning: positioning
+            positioning: positioning,
+            className: me.drawClassName
         });
         // 保存组件
         me[tipName] = tooltip;
         // 向地图中添加组件
         me.getMap().addOverlay(tooltip);
+
     }
 
     /**

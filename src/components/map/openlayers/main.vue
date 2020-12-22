@@ -755,6 +755,9 @@ export default class ZbMapOpenlayers extends Vue {
         .ico-polygon:before {
             mask-image: url("ico/polygon.svg");
         }
+        .ico-clear:before {
+            mask-image: url("ico/clear.svg");
+        }
     }
 
     .hidden {

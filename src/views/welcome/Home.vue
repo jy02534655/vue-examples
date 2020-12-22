@@ -85,7 +85,7 @@ export default class index extends Vue {
                 };
             }
         },
-        drawList: ['line', 'polygon'],
+        drawList: ['line', 'polygon', 'clear'],
         // geo例子
         geoCode: "520000"
     };
