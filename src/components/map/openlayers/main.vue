@@ -59,9 +59,11 @@ import {
     defaults
 } from "lodash";
 import { mixinDraw } from "./mixin/Draw";
+import { mixinModify } from "./mixin/Modify";
+
 @Component({
     name: "ZbMapOpenlayers",
-    mixins: [mixinDraw]
+    mixins: [mixinDraw, mixinModify]
 })
 export default class ZbMapOpenlayers extends Vue {
     // #region  基础模块
@@ -445,7 +447,12 @@ export default class ZbMapOpenlayers extends Vue {
      */
     addPoints(items: any) {
         const me = this as any,
-            { isBase64Points, lonName, latName, ...params } = me.finalPointsLayer,
+            {
+                isBase64Points,
+                lonName,
+                latName,
+                ...params
+            } = me.finalPointsLayer,
             data: any = [];
 
         items.forEach((item: any) => {
@@ -473,6 +480,7 @@ export default class ZbMapOpenlayers extends Vue {
             lon = (Base64.decode(lon) as any) * 1 - 1;
             lat = (Base64.decode(lat) as any) * 1 + 1;
         }
+        console.log(lon, lat);
         return this.createPoint(lon, lat, { data });
     }
 
@@ -594,6 +602,18 @@ export default class ZbMapOpenlayers extends Vue {
      */
     loadLayer(layerParams: any = {}, { data, ...sourceParams }: any = {}) {
         const me = this as any,
+            layer = me.addLayer(layerParams, sourceParams),
+            source = layer.getSource();
+        source.addFeatures(data);
+    }
+    /**
+     * 添加自定义图层
+     *
+     * @param {any}  layersParams  [{ name 图层名称, layerType 图层类型, ...params 图层参数}={}]
+     * @param {any}  sourceParams  数据参数
+     */
+    addLayer(layerParams: any = {}, sourceParams: any = {}) {
+        const me = this as any,
             { name } = layerParams;
         // 根据图层名称获取图层
         let layer: any = me.getLayer(name);
@@ -603,15 +623,13 @@ export default class ZbMapOpenlayers extends Vue {
             // 添加图层
             me.getMap().addLayer(layer);
         }
-        const source = layer.getSource();
-        source.addFeatures(data);
+        return layer;
     }
     /**
-     * 根据配置生成自定义底图
+     * 根据配置生成图层
      *
-     * @param {any}  layersParams  [{ name 图层名称, type 图层类型, ...params 图层参数}={}]
+     * @param {any}  layersParams  [{ name 图层名称, layerType 图层类型, style 图层样式, ...params 图层参数}={}]
      * @param {any}  sourceParams  [{ data: any = [] 图层数据, ...sourceParams 数据参数 }={}]
-     * @param {string}  layerType = "Tile"  底图类型 Tile/Image
      */
     createLayer(
         { name, layerType, style, ...layersParams }: any = {},

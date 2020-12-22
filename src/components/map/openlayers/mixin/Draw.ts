@@ -194,19 +194,16 @@ export class mixinDraw extends Vue {
      * @memberof mixinDraw
      */
     addDraw(type: any = "LineString"): any {
-        const me = this as any, map = me.getMap();
+        const me = this as any,
+        map = me.getMap(),
+         // 添加一个画布图层，用于保存绘制结果集
+        // 绘制点线样式由此图层决定
+        layer = me.addLayer({
+            name: 'drawLayer',
+            ...me.finalDrawLayer
+        });
         // 如果之前有进行绘制，结束绘制
         me.endDraw();
-        // 添加一个画布图层，用于保存绘制结果集
-        // 绘制点线样式由此图层决定
-        let layer = me.getLayer('drawLayer');
-        if (!layer) {
-            layer = me.createLayer({
-                name: 'drawLayer',
-                ...me.finalDrawLayer
-            }).layer;
-            map.addLayer(layer);
-        }
         // 创建画布对象
         const draw = new Draw({
             // 数据源和画布图层数据源一致
