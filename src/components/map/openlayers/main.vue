@@ -359,12 +359,11 @@ export default class ZbMapOpenlayers extends Vue {
             // 获取相关配置
             const { url, layers, ...layersParams } = item;
             const { layer }: any = me.createLayer(
-                layersParams,
+                { type: "Tile", ...layersParams },
                 {
                     url,
                     params: { layers }
-                },
-                "Tile"
+                }
             ) as BaseLayerOptions;
             // 将生成的底图添加到底图组中
             layerList.push(layer);
@@ -378,50 +377,6 @@ export default class ZbMapOpenlayers extends Vue {
         } as GroupLayerOptions);
         // 添加到地图中
         me.getMap().addLayer(maps);
-    }
-
-    /**
-     * 根据配置生成自定义底图
-     *
-     * @param {any}  layersParams  底图配置
-     * @param {any}  sourceParams  数据源配置
-     * @param {string}  type = "Tile"  底图类型 Tile/Image
-     */
-    createLayer(layersParams: any = {}, sourceParams: any, type: string) {
-        let layer: any, source;
-        const { style } = layersParams;
-        if (style) {
-            // 如果style是一个方法
-            if (isFunction(style)) {
-                // 这个方法返回的是一个配置
-                layersParams.style = (data: any) => {
-                    // 重新处理以便通过配置返回样式
-                    return this.getStyle(style(data));
-                };
-            } else {
-                layersParams.style = this.getStyle(style);
-            }
-        }
-
-        // 根据底图类型生成对应的底图和数据源对象
-        switch (type) {
-            case "Tile":
-                layer = new TileLayer(layersParams);
-                source = new TileWMS(sourceParams);
-                break;
-            case "Image":
-                layer = new ImageLayer(layersParams);
-                source = new ImageWMS(sourceParams);
-                break;
-            default:
-                layer = new VectorLayer(layersParams);
-                source = new VectorSource(sourceParams);
-                break;
-        }
-        // 底图设值数据源
-        layer.setSource(source);
-        // 返回底图对象
-        return { layer, source };
     }
 
     /**
@@ -712,6 +667,99 @@ export default class ZbMapOpenlayers extends Vue {
             return !me.isEmpty(item);
         });
     }
+    // #region  图层管理
+    /**
+     * 创建图层->初始化配置->设置数据->添加到地图中
+     *
+     * @param {*} [{ name 图层名称, type 图层类型, ...params 图层参数}={}]
+     * @param {*} [{ data: any = [] 图层数据, ...sourceParams 数据参数 }={}]
+     * @param {*} [options={}] 图层数据配置
+     * @memberof mixinRoute
+     */
+    loadLayer(
+        layerParams: any = {},
+        sourceParams: any = {},
+        options = {},
+        on: any = {}
+    ) {
+        const me = this as any,
+            { name } = layerParams;
+        // 根据图层名称获取图层
+        let layer: any = me.getLayer(name);
+        if (!layer) {
+            // 如果图层不存在，创建图层
+            layer = me.createLayer(layerParams, sourceParams, options, on);
+            // 添加图层
+            me.getMap().addLayer(layer);
+        } else {
+            // const { data = [] } = sourceParams;
+            // // 设置数据
+            // layer.setData(data);
+        }
+    }
+    /**
+     * 根据配置生成自定义底图
+     *
+     * @param {any}  layersParams  [{ name 图层名称, type 图层类型, ...params 图层参数}={}]
+     * @param {any}  sourceParams  [{ data: any = [] 图层数据, ...sourceParams 数据参数 }={}]
+     * @param {string}  type = "Tile"  底图类型 Tile/Image
+     */
+    createLayer({ name, type, ...layersParams }: any = {}, sourceParams: any) {
+        let layer: any, source;
+        const { style } = layersParams;
+        if (style) {
+            // 如果style是一个方法
+            if (isFunction(style)) {
+                // 这个方法返回的是一个配置
+                layersParams.style = (data: any) => {
+                    // 重新处理以便通过配置返回样式
+                    return this.getStyle(style(data));
+                };
+            } else {
+                layersParams.style = this.getStyle(style);
+            }
+        }
+
+        // 根据底图类型生成对应的底图和数据源对象
+        switch (type) {
+            case "Tile":
+                layer = new TileLayer(layersParams);
+                source = new TileWMS(sourceParams);
+                break;
+            case "Image":
+                layer = new ImageLayer(layersParams);
+                source = new ImageWMS(sourceParams);
+                break;
+            default:
+                layer = new VectorLayer(layersParams);
+                source = new VectorSource(sourceParams);
+                break;
+        }
+        if (name) {
+            layer.name = name;
+        }
+        // 底图设值数据源
+        layer.setSource(source);
+        // 返回底图对象
+        return { layer, source };
+    }
+    /**
+     * 根据名称获取指定图层
+     *
+     * @param {string} name 图层名称
+     * @memberof mixinRoute
+     */
+    getLayer(name: string) {
+        const layers = this.getMap().getLayers().getArray();
+        for (let i = 0; i < layers.length; i++) {
+            const item = layers[i];
+            if (name === item.name) {
+                return item;
+            }
+        }
+        return null;
+    }
+    // #endregion
 }
 </script>
 <style scoped lang="scss">

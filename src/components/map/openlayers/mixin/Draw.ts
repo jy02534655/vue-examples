@@ -99,33 +99,50 @@ export class mixinDraw extends Vue {
             me.getMap().addControl(control);
         }
     }
+    // 画布浮动点样式名称
+    // 根据这个来清除浮动点
+    drawOverlayClassName: string = 'draw-overlay';
+    // 清除画布
     clearDraw() {
-        const me = this as any, map = me.getMap(), drawClassName = me.drawClassName, list = map.getOverlays().getArray(), length = list.length - 1;
-        me.drawLayer.getSource().clear();
+        const me = this as any,
+            // 获取地图对象
+            map = me.getMap(),
+            // 画布浮动点样式名称
+            drawOverlayClassName = me.drawOverlayClassName,
+            // 当前地图浮动点集合
+            list = map.getOverlays().getArray(),
+            // 集合长度
+            length = list.length - 1;
+        // 清除画布线
+        me.getLayer('drawLayer').getSource().clear();
+        // 遍历删除浮动点
+        // 倒叙辩论避免删除后出现bug
         for (let i = length; i >= 0; i--) {
             const item = list[i];
-            if (item.options && (drawClassName == item.options.className)) {
+            // 根据浮动点样式名称来清除浮动点
+            if (drawOverlayClassName == item.options.className) {
                 map.removeOverlay(item)
             }
         }
         me.endDraw();
     }
-    drawClassName: string = 'draw-overlay';
-    // 画布图层
-    drawLayer: any;
-    // 画布样图层式配置
+
+
+    // 画布图层式配置
     @Prop()
-    readonly drawLayerStyle!: Object;
+    readonly drawLayer!: Object;
     // 默认配置
-    defaultsDrawLayerStyle: Object = {
-        stroke: {
-            color: "blue",
-            width: 1
+    defaultsDrawLayer: Object = {
+        style: {
+            stroke: {
+                color: "blue",
+                width: 1
+            }
         }
     };
     // 最终配置
-    get finalDrawLayerStyle() {
-        return defaults(this.drawLayerStyle, this.defaultsDrawLayerStyle);
+    get finalDrawLayer() {
+        return defaults(this.drawLayer, this.defaultsDrawLayer);
     }
 
     // 画布样式配置
@@ -182,13 +199,13 @@ export class mixinDraw extends Vue {
         me.endDraw();
         // 添加一个画布图层，用于保存绘制结果集
         // 绘制点线样式由此图层决定
-        let layer = me.drawLayer;
+        let layer = me.getLayer('drawLayer');
         if (!layer) {
             layer = me.createLayer({
-                style: me.finalDrawLayerStyle
+                name: 'drawLayer',
+                ...me.finalDrawLayer
             }).layer;
             map.addLayer(layer);
-            me.drawLayer = layer;
         }
         // 创建画布对象
         const draw = new Draw({
@@ -419,7 +436,7 @@ export class mixinDraw extends Vue {
             element: element,
             offset: offset,
             positioning: positioning,
-            className: me.drawClassName
+            className: me.drawOverlayClassName
         });
         // 保存组件
         me[tipName] = tooltip;

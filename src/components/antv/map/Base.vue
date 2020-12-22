@@ -442,7 +442,7 @@ export default class ZbAntvMapBase extends Vue {
             let layer: any = me.getLayer(name, sceneName);
             if (!layer) {
                 // 如果图层不存在，创建图层
-                layer = me.creatLayer(layerParams, sourceParams, options, on);
+                layer = me.createLayer(layerParams, sourceParams, options, on);
                 // 添加图层
                 me.addLayer(layer, sceneName);
             } else {
@@ -460,7 +460,7 @@ export default class ZbAntvMapBase extends Vue {
      * @param {*} [options={}] 图层数据配置
      * @memberof mixinRoute
      */
-    creatLayer(
+    createLayer(
         { type, ...params }: any = {},
         { data = [], ...sourceParams }: any = {},
         options = {},
