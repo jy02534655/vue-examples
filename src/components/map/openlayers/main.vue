@@ -97,8 +97,11 @@ export default class ZbMapOpenlayers extends Vue {
             params: any = me.viewConfig,
             extent = params.extent;
         if (extent) {
+            // 设置地图范围
             params.extent = me.transformExtent(extent);
         }
+        // 设值地图坐标系
+        params.projection = me.projection;
         return defaults(params, me.defaultsViewConfig);
     }
 
