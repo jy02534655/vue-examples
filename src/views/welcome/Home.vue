@@ -74,7 +74,6 @@ export default class index extends Vue {
         // ],
         pointsData: [],
         pointsLayer: {
-            zIndex: 6,
             style: ({ values_: data }: any) => {
                 return {
                     image: {

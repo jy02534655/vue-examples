@@ -209,41 +209,9 @@ export default class ZbMapOpenlayers extends Vue {
     // 无值则不会转换
     @Prop()
     sourceProjection!: string;
-
-    /**
-     *  根据配置转换坐标
-     * @param {any} coordinate: any 待转化坐标
-     */
-    transform(coordinate: any) {
-        return this.transformFun(coordinate, transform);
-    }
-    /**
-     *  转换范围坐标
-     * @param {any} coordinate: any 待转化坐标范围
-     */
-    transformExtent(coordinate: any) {
-        return this.transformFun(coordinate, transformExtent);
-    }
-    /**
-     * 根据方法转换坐标
-     * @param {any} coordinate: any 待转化坐标
-     * @param {any} fun: Function 转换方法
-     */
-    transformFun(coordinate: any, fun: Function) {
-        const {
-            // 当前数据格式
-            sourceProjection,
-            // 目标数据格式
-            projection
-        } = this as any;
-        // 当前数据格式不为空或者不相同时则调用转换方法转换数据
-        return !sourceProjection || sourceProjection == projection
-            ? coordinate
-            : fun(coordinate, sourceProjection, projection);
-    }
-
     // #endregion
 
+    // #region  底图模块
     // 自定义图层
     @Prop({
         /**
@@ -303,25 +271,6 @@ export default class ZbMapOpenlayers extends Vue {
             me.addLayers(v);
         });
     }
-
-    // geo行政区划
-    @Prop({
-        default: null
-    })
-    geoCode!: any;
-    // 监听中心点数据
-    @Watch("geoCode", { immediate: true })
-    /**
-     * @description
-     * @param {any} v: any
-     */
-    updatedGeoCode(v: any) {
-        const me = this as any;
-        me.$nextTick(() => {
-            me.addGeoLayer(v);
-        });
-    }
-
     /**
      * 根据底图配置组添加底图
      * @param {any} v: any 配置组数据
@@ -381,6 +330,26 @@ export default class ZbMapOpenlayers extends Vue {
         // 添加到地图中
         me.getMap().addLayer(maps);
     }
+    // #endregion
+
+    // #region geo模块
+    // geo行政区划
+    @Prop({
+        default: null
+    })
+    geoCode!: any;
+    // 监听中心点数据
+    @Watch("geoCode", { immediate: true })
+    /**
+     * @description
+     * @param {any} v: any
+     */
+    updatedGeoCode(v: any) {
+        const me = this as any;
+        me.$nextTick(() => {
+            me.addGeoLayer(v);
+        });
+    }
 
     /**
      * 加载行政区划图层
@@ -427,7 +396,9 @@ export default class ZbMapOpenlayers extends Vue {
         // 设置中心点，让图层先加载出来
         me.setCenter([0, 0]);
     }
+    // #endregion
 
+    // #region 点数据模块
     // 大数量点
     @Prop({
         default: function () {
@@ -449,49 +420,24 @@ export default class ZbMapOpenlayers extends Vue {
             });
         }
     }
-    // 坐标点是否Base64数据
-    @Prop({
-        default: true
-    })
-    isBase64Points!: boolean;
 
-    // 经度字段名称
-    @Prop({
-        default: "longitude"
-    })
-    lonName!: string;
-
-    // 纬度字段名称
-    @Prop({
-        default: "latitude"
-    })
-    latName!: boolean;
-
-    // 数量点图层配置
-    @Prop({
-        default: function () {
-            return {};
-        }
-    })
-    pointsLayer: any;
-
-    // 新增数量点图层
-    addPointsLayer() {
-        const me = this as any,
-            { layer } = me.createLayer(me.pointsLayer);
-        me.pointsLayer1 = layer;
-        me.getMap().addLayer(layer);
-        return layer;
+    // 点图层配置
+    @Prop()
+    readonly pointsLayer!: Object;
+    // 默认配置
+    defaultsPointsLayer: Object = {
+        // 坐标点是否Base64数据
+        isBase64Points: true,
+        // 经度字段名称
+        lonName: "longitude",
+        // 纬度字段名称
+        latName: "latitude"
+    };
+    // 最终配置
+    get finalPointsLayer() {
+        return defaults(this.pointsLayer, this.defaultsPointsLayer);
     }
-    // 获取数量点图层
-    getPointsLayer() {
-        const me = this as any;
-        let layer = me.pointsLayer1;
-        if (!layer) {
-            layer = me.addPointsLayer();
-        }
-        return layer;
-    }
+
     /**
      * 把地图点数据集合，添加到图层地图显示。
      * @param layerName 图层名称
@@ -499,7 +445,7 @@ export default class ZbMapOpenlayers extends Vue {
      */
     addPoints(items: any) {
         const me = this as any,
-            { isBase64Points, lonName, latName } = me,
+            { isBase64Points, lonName, latName, ...params } = me.finalPointsLayer,
             data: any = [];
 
         items.forEach((item: any) => {
@@ -510,7 +456,7 @@ export default class ZbMapOpenlayers extends Vue {
             });
             data.push(feature);
         });
-        me.loadLayer({ name: "pointsLayer", ...me.pointsLayer }, { data });
+        me.loadLayer({ name: "pointsLayer", ...params }, { data });
     }
 
     /**
@@ -543,7 +489,9 @@ export default class ZbMapOpenlayers extends Vue {
         };
         return new OlFeature(defaultOption);
     }
+    // #endregion
 
+    // #region 样式处理模块
     // 根据参数生成配置
     createStyle({
         fill,
@@ -634,32 +582,8 @@ export default class ZbMapOpenlayers extends Vue {
         // https://openlayers.org/en/latest/apidoc/module-ol_style_Icon-Icon.html
         return new Icon(this.createStyle(param));
     }
+    // #endregion
 
-    /**
-     * 判断是否为空对象，空字符串，null
-     * {},[],'',null会返回true
-     * {a:''}这种也会返回true
-     * @param {*} v
-     * @returns
-     */
-    isEmpty(v: any) {
-        if (isNumber(v)) {
-            // 只要是数字就不算空
-            return false;
-        } else if (isPlainObject(v)) {
-            // 如果是obj类型，清除掉里面的空数据
-            v = this.clearObject(v);
-        }
-        return isEmpty(v);
-    }
-
-    // 清楚对象中空数据
-    clearObject(o: any) {
-        const me = this as any;
-        return pickBy(o, (item: any) => {
-            return !me.isEmpty(item);
-        });
-    }
     // #region  图层管理
     /**
      * 创建图层->初始化配置->设置数据->添加到地图中
@@ -675,7 +599,7 @@ export default class ZbMapOpenlayers extends Vue {
         let layer: any = me.getLayer(name);
         if (!layer) {
             // 如果图层不存在，创建图层
-            layer = me.createLayer(layerParams).layer;
+            layer = me.createLayer(layerParams, sourceParams).layer;
             // 添加图层
             me.getMap().addLayer(layer);
         }
@@ -744,6 +668,65 @@ export default class ZbMapOpenlayers extends Vue {
             }
         }
         return null;
+    }
+    // #endregion
+
+    // #region  帮助模块
+    /**
+     * 判断是否为空对象，空字符串，null
+     * {},[],'',null会返回true
+     * {a:''}这种也会返回true
+     * @param {*} v
+     * @returns
+     */
+    isEmpty(v: any) {
+        if (isNumber(v)) {
+            // 只要是数字就不算空
+            return false;
+        } else if (isPlainObject(v)) {
+            // 如果是obj类型，清除掉里面的空数据
+            v = this.clearObject(v);
+        }
+        return isEmpty(v);
+    }
+
+    // 清楚对象中空数据
+    clearObject(o: any) {
+        const me = this as any;
+        return pickBy(o, (item: any) => {
+            return !me.isEmpty(item);
+        });
+    }
+    /**
+     *  根据配置转换坐标
+     * @param {any} coordinate: any 待转化坐标
+     */
+    transform(coordinate: any) {
+        return this.transformFun(coordinate, transform);
+    }
+    /**
+     *  转换范围坐标
+     * @param {any} coordinate: any 待转化坐标范围
+     */
+    transformExtent(coordinate: any) {
+        return this.transformFun(coordinate, transformExtent);
+    }
+    /**
+     * 根据方法转换坐标
+     * @param {any} coordinate: any 待转化坐标
+     * @param {any} fun: Function 转换方法
+     */
+    transformFun(coordinate: any, fun: Function) {
+        const {
+            // 当前数据格式
+            sourceProjection,
+            // 目标数据格式
+            projection
+        } = this as any;
+        // 当前数据格式不为空或者不相同时则调用转换方法转换数据
+        return !sourceProjection || sourceProjection == projection
+            ? coordinate
+            : fun(coordinate, sourceProjection, projection);
     }
     // #endregion
 }
