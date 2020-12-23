@@ -49,7 +49,8 @@ import {
     isNumber,
     pickBy,
     isPlainObject,
-    defaults
+    defaults,
+    get
 } from "lodash";
 import { mixinDraw } from "./mixin/Draw";
 import { mixinModify } from "./mixin/Modify";
@@ -705,6 +706,32 @@ export default class ZbMapOpenlayers extends Vue {
         return !sourceProjection || sourceProjection == projection
             ? coordinate
             : fun(coordinate, sourceProjection, projection);
+    }
+
+    /**
+     * 根据映射配置获取数据
+     * 有一个字段无值则返回null
+     * @param {*} data 原始数据
+     * @param {*} config 映射配置
+     * @memberof mixinModify
+     */
+    getDataByConfig(data: any, config: any) {
+        const me = this,
+            item: any = {};
+        let is = true;
+        for (const name in config) {
+            // 根据映射配置获取值
+            const value = get(data, [config[name]]);
+            // 如果数据为空
+            if (me.isEmpty(value)) {
+                // 标识并跳出循环
+                is = false;
+                break;
+            } else {
+                item[name] = value;
+            }
+        }
+        return is ? item : null;
     }
     // #endregion
 }

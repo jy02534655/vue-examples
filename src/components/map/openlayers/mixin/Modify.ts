@@ -4,7 +4,9 @@ import { bearingToAzimuth } from "@turf/turf"
 @Component({
 })
 export class mixinModify extends Vue {
-    modifycenter: any = [107, 27]
+    // 安全射界中心点
+    @Prop()
+    modifycenter!: any;
     @Watch('modifycenter', { immediate: true })
     updateModifycenter(v: any) {
         const me = this as any;
@@ -29,7 +31,7 @@ export class mixinModify extends Vue {
             stroke: {
                 color: "red",
                 // 虚线
-                lineDash: [6, 6],
+                lineDash: [3, 3],
                 width: 0.8
             }
         },
@@ -48,7 +50,7 @@ export class mixinModify extends Vue {
             stroke: {
                 color: "red",
                 // 虚线
-                lineDash: [6, 6],
+                lineDash: [3, 3],
                 width: 0.8
             }
         },
@@ -59,6 +61,17 @@ export class mixinModify extends Vue {
                     color: "blue"
                 }
             }
+        },
+        // 安全区与禁射区样式
+        area: {},
+        // 字段映射配置
+        fieldConfig: {
+            type: "type",
+            label: "name",
+            startRadius: 'startRadius',
+            endRadius: 'endRadius',
+            startAngle: 'startAngle',
+            endAngle: 'endAngle'
         }
     }
     // 最终配置
@@ -210,4 +223,28 @@ export class mixinModify extends Vue {
             feature.setStyle(me.getStyle(oldStyle))
         })
     }
+
+    // 安全区与禁射区数据
+    @Prop()
+    modifyData!: any;
+    // 监听数据
+    @Watch("modifyData", { immediate: true })
+    updatedModifyData(v: any) {
+        const me = this as any;
+        if (!isEmpty(v)) {
+            me.$nextTick(() => {
+                me.addModifyArea(v);
+            });
+        }
+    }
+    addModifyArea(v: any) {
+        const me = this as any, { area, fieldConfig } = me.finalModify;
+        v.forEach((item: any) => {
+            const data = me.getDataByConfig(item, fieldConfig);
+            if (data) {
+                console.log(data)
+            }
+        })
+    }
+
 }
