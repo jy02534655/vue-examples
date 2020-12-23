@@ -85,7 +85,6 @@ export class mixinDraw extends Vue {
                         }
                     } else {
                         // 清除绘制数据
-
                         me.clearDraw();
                     }
                 });

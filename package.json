@@ -14,6 +14,7 @@
     "@antv/l7-maps": "^2.3.3",
     "@aximario/json-tree": "^2.1.0",
     "@form-create/element-ui": "^1.0.20",
+    "@turf/turf": "^5.1.6",
     "@types/js-cookie": "^2.2.6",
     "@types/lowdb": "^1.0.9",
     "@types/sortablejs": "^1.10.6",

@@ -31,8 +31,6 @@ import GeoJSON from "ol/format/GeoJSON";
 import VectorLayer from "ol/layer/Vector";
 import VectorSource from "ol/source/Vector";
 
-import { Base64 } from "js-base64";
-
 // 点位样式
 import {
     Fill,
@@ -44,14 +42,9 @@ import {
     Icon
 } from "ol/style";
 
-import OlGeomPoint from "ol/geom/Point";
-// 图上图标相关
-import Feature from "ol/Feature";
-
 import {
     groupBy,
     isEmpty,
-    get,
     isFunction,
     isNumber,
     pickBy,
@@ -60,10 +53,10 @@ import {
 } from "lodash";
 import { mixinDraw } from "./mixin/Draw";
 import { mixinModify } from "./mixin/Modify";
-
+import { mixinFeature } from "./mixin/Feature";
 @Component({
     name: "ZbMapOpenlayers",
-    mixins: [mixinDraw, mixinModify]
+    mixins: [mixinDraw, mixinModify, mixinFeature]
 })
 export default class ZbMapOpenlayers extends Vue {
     // #region  基础模块
@@ -466,36 +459,6 @@ export default class ZbMapOpenlayers extends Vue {
         me.loadLayer({ name: "pointsLayer", ...params }, { data });
     }
 
-    /**
-     * 根据数据创建一个点
-     * @param data 数据
-     * @param {lonName} 经度字段名称
-     * @param {latName} 纬度字段名称
-     * @param {isBase64Points} 坐标点是否Base64数据
-     */
-    createPointByData(data: any, { lonName, latName, isBase64Points }: any) {
-        let lon = get(data, lonName),
-            lat = get(data, latName);
-        if (isBase64Points) {
-            lon = (Base64.decode(lon) as any) * 1 - 1;
-            lat = (Base64.decode(lat) as any) * 1 + 1;
-        }
-        return this.createPoint(lon, lat, { data });
-    }
-
-    /**
-     * 创建一个点
-     * @param lon 经纬度
-     * @param lat
-     * @param option 其他参数
-     */
-    createPoint(lon: any, lat: any, data: any) {
-        const defaultOption = {
-            geometry: new OlGeomPoint(this.transform([lon, lat])),
-            ...data
-        };
-        return new Feature(defaultOption);
-    }
     // #endregion
 
     // #region 样式处理模块
@@ -592,16 +555,6 @@ export default class ZbMapOpenlayers extends Vue {
     // #endregion
 
     // #region  图层管理
-    /**
-     * 图层添加点位
-     *
-     * @param {*} [{ name 图层名称, layerType 图层类型, ...params 图层参数}={}]
-     * @param {*} [{ data: any = [] 图层数据, ...sourceParams 数据参数 }={}]
-     */
-    addFeature(name: string, item: any) {
-        const source = this.getLayer(name).getSource();
-        source.addFeature(item);
-    }
     /**
      * 创建图层->初始化配置->设置数据->添加到地图中
      *

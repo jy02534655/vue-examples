@@ -6,7 +6,6 @@
         :viewConfig="map.viewConfig"
         :layers="map.layers"
         :geoCode="map.geoCode"
-        :zoom="map.zoom"
         :pointsData="map.pointsData"
         :pointsLayer="map.pointsLayer"
         :drawList="map.drawList"
@@ -74,12 +73,13 @@ export default class index extends Vue {
         // ],
         pointsData: [],
         pointsLayer: {
-            style: ({ values_: data }: any) => {
+            style: ({ data }: any) => {
+                // console.log(data);
                 return {
                     image: {
                         fill: {
                             color: ["red", "green", "blue", "gray"][
-                                data.data.state
+                                data.state
                             ]
                         },
                         radius: 3

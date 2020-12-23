@@ -98,3 +98,6 @@ npm install --save @antv/l7
 :: 第三方底图依赖
 npm install --save @antv/l7-maps
 
+:: turf.js
+$ npm install @turf/turf
+
