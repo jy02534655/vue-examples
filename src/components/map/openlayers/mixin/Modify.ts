@@ -1,20 +1,16 @@
 import { Component, Vue, Watch, Prop } from 'vue-property-decorator';
-import { isEmpty, defaults, cloneDeep } from "lodash";
+import { isEmpty, defaults, cloneDeep, toFinite } from "lodash";
 import { bearingToAzimuth } from "@turf/turf"
 @Component({
 })
 export class mixinModify extends Vue {
     // 安全射界中心点
     @Prop()
-    modifycenter!: any;
-    @Watch('modifycenter', { immediate: true })
-    updateModifycenter(v: any) {
+    modifyCenter!: any;
+    @Watch('modifyCenter', { immediate: true })
+    updatemodifyCenter(v: any) {
         const me = this as any;
-        if (!isEmpty(v)) {
-            me.$nextTick(() => {
-                me.addModifyLayer(v);
-            });
-        }
+        me.nextTickLoad(me.addModifyLayer, v);
     }
 
     // 安全射界绘制配置
@@ -68,10 +64,10 @@ export class mixinModify extends Vue {
         fieldConfig: {
             type: "type",
             label: "name",
-            startRadius: 'startRadius',
-            endRadius: 'endRadius',
-            startAngle: 'startAngle',
-            endAngle: 'endAngle'
+            radius1: 'startRadius',
+            radius2: 'endRadius',
+            bearing1: 'startAngle',
+            bearing2: 'endAngle'
         }
     }
     // 最终配置
@@ -227,22 +223,57 @@ export class mixinModify extends Vue {
     // 安全区与禁射区数据
     @Prop()
     modifyData!: any;
+    get modifyBigData() {
+        return { list: this.modifyData, center: this.modifyCenter }
+    }
     // 监听数据
-    @Watch("modifyData", { immediate: true })
-    updatedModifyData(v: any) {
+    @Watch("modifyBigData", { immediate: true })
+    updatedModifyBigData({ list, center }: any) {
         const me = this as any;
-        if (!isEmpty(v)) {
-            me.$nextTick(() => {
-                me.addModifyArea(v);
-            });
+        if (!isEmpty(list) && !isEmpty(center)) {
+            me.nextTickLoad(me.addModifyArea, { list, center });
         }
     }
-    addModifyArea(v: any) {
-        const me = this as any, { area, fieldConfig } = me.finalModify;
-        v.forEach((item: any) => {
+
+    addModifyArea({ center, list }: any) {
+        const me = this as any,
+            { name, fieldConfig } = me.finalModify,
+            areaName = name + 'Area',
+            labelName = name + 'Label';
+        // 创建一个新的图层
+        // 图层加一个透明样式
+        // 这样方便处理样式
+        me.addLayer({
+            className: 'ol-modify-layer',
+            name: areaName
+        });
+        me.addLayer({
+            name: labelName
+        });
+        list.forEach((item: any) => {
             const data = me.getDataByConfig(item, fieldConfig);
             if (data) {
-                console.log(data)
+                data.coordinate = center;
+                data.radius1 = toFinite(data.radius1) / 100;
+                data.radius2 = toFinite(data.radius2) / 100;
+                const feature = me.createFanShapedFeature(data, {}, {
+                    fill: {
+                        color: "#00FF00"
+                    }
+                })
+                me.addFeature(areaName, feature);
+                me.addFeature(labelName, me.createFeature({
+                    geometry: feature.getGeometry().getInteriorPoint()
+                }, {
+                    style: {
+                        text: {
+                            text: data.label,
+                            fill: {
+                                color: "blue"
+                            }
+                        }
+                    }
+                }));
             }
         })
     }

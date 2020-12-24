@@ -7,29 +7,10 @@ import "ol/ol.css";
 // 基础模块
 import { Map, View } from "ol";
 
-// 底图分组
-import LayerGroup from "ol/layer/Group";
-
-// 瓦片模块
-import TileLayer from "ol/layer/Tile";
-import TileWMS from "ol/source/TileWMS";
-
-// 图片模块
-import ImageLayer from "ol/layer/Image";
-import ImageWMS from "ol/source/ImageWMS";
 import { transform, transformExtent } from "ol/proj";
-
-// 分组动态切换模块
-import "ol-layerswitcher/dist/ol-layerswitcher.css";
-import LayerSwitcher from "ol-layerswitcher";
-import { BaseLayerOptions, GroupLayerOptions } from "ol-layerswitcher";
 
 // geo模块
 import GeoJSON from "ol/format/GeoJSON";
-
-// 普通图层
-import VectorLayer from "ol/layer/Vector";
-import VectorSource from "ol/source/Vector";
 
 // 点位样式
 import {
@@ -43,9 +24,7 @@ import {
 } from "ol/style";
 
 import {
-    groupBy,
     isEmpty,
-    isFunction,
     isNumber,
     pickBy,
     isPlainObject,
@@ -55,9 +34,10 @@ import {
 import { mixinDraw } from "./mixin/Draw";
 import { mixinModify } from "./mixin/Modify";
 import { mixinFeature } from "./mixin/Feature";
+import { mixinLayer } from "./mixin/Layer";
 @Component({
     name: "ZbMapOpenlayers",
-    mixins: [mixinDraw, mixinModify, mixinFeature]
+    mixins: [mixinDraw, mixinModify, mixinFeature, mixinLayer]
 })
 export default class ZbMapOpenlayers extends Vue {
     // #region  基础模块
@@ -168,9 +148,7 @@ export default class ZbMapOpenlayers extends Vue {
     }
 
     // 默认中心点
-    @Prop({
-        default: null
-    })
+    @Prop()
     center!: any;
     // 监听中心点数据
     @Watch("center", { immediate: true })
@@ -180,10 +158,9 @@ export default class ZbMapOpenlayers extends Vue {
      */
     updatedCenter(v: any) {
         const me = this as any;
-        me.$nextTick(() => {
-            // 设值中心点
-            me.setCenter(me.transform(v));
-        });
+        if (v) {
+            me.nextTickLoad(me.setCenter, me.transform(v));
+        }
     }
     /**
      * 设置中心点
@@ -207,132 +184,9 @@ export default class ZbMapOpenlayers extends Vue {
     sourceProjection!: string;
     // #endregion
 
-    // #region  底图模块
-    // 自定义图层
-    @Prop({
-        /**
-         * @description
-         * @returns {any}
-         */
-        default: function () {
-            return [];
-        }
-    })
-    // 底图配置组
-    // url:请求路径
-    // layers: 请求参数
-    // type: base 分组类型 底图 map 数据图
-    // title: 标题
-    // layertype: 底图类型 Tile 瓦片 Image 图片，默认为Tile
-    // layers:[{
-    //     url: "http://11.1.1.92:47880/geoserver/ls/wms",
-    //     layers: "ls:dx",
-    //     type: "base",
-    //     title: "电子"
-    // },
-    // {
-    //     url: "http://11.1.1.92:47880/geoserver/ls/wms",
-    //     layers: "ls:dz",
-    //     type: "base",
-    //     title: "地形"
-    // },
-    // {
-    //     url: "http://11.1.1.92:47880/geoserver/ls/wms",
-    //     layers: "ls:wx",
-    //     type: "base",
-    //     title: "卫星"
-    // },
-    // {
-    //     url: "http://11.1.1.92:47880/geoserver/ls/wms",
-    //     layers: "ls:heliu",
-    //     type: "map",
-    //     title: "河流"
-    // },
-    // {
-    //     url: "http://11.1.1.92:47880/geoserver/ls/wms",
-    //     layers: "ls:xian",
-    //     type: "map",
-    //     title: "区划线"
-    // }];
-    //
-    layers!: any;
-    @Watch("layers", { immediate: true })
-    /**
-     * 监听底图配置组
-     */
-    updateLayers(v: any) {
-        const me = this as any;
-        me.$nextTick(() => {
-            // 添加底图
-            me.addLayers(v);
-        });
-    }
-    /**
-     * 根据底图配置组添加底图
-     * @param {any} v: any 配置组数据
-     */
-    addLayers(v: any) {
-        const me = this as any,
-            // 将数据根据类型分组
-            data = groupBy(v, "type");
-        if (!isEmpty(data)) {
-            const { map = [], base = [] } = data;
-            // 添加底图
-            me.addLayerGroup(base, "底图");
-            // 添加数据图
-            me.addLayerGroup(map, "数据图");
-            // 创建底图分组组件
-            const layerSwitcher = new LayerSwitcher({
-                // startActive: true,
-                reverse: true,
-                groupSelectStyle: "group"
-            });
-            // 添加底图分组组件
-            me.getMap().addControl(layerSwitcher);
-        }
-    }
-
-    /**
-     * 根据配置组生成底图组并添加到地图中
-     *
-     * @param {any}  list  配置组
-     * @param {string}  title  组标题
-     */
-    addLayerGroup(list: any, title: string) {
-        const me = this as any,
-            // 底图组
-            layerList: any = [];
-        // 遍历配置组
-        list.forEach((item: any) => {
-            // 获取相关配置
-            const { url, layers, ...layersParams } = item;
-            const { layer }: any = me.createLayer(
-                { layerType: "Tile", ...layersParams },
-                {
-                    url,
-                    params: { layers }
-                }
-            ) as BaseLayerOptions;
-            // 将生成的底图添加到底图组中
-            layerList.push(layer);
-        });
-        // 生成底图组
-        const maps = new LayerGroup({
-            // 标题
-            title: title,
-            // 底图组数据
-            layers: layerList
-        } as GroupLayerOptions);
-        // 添加到地图中
-        me.getMap().addLayer(maps);
-    }
-    // #endregion
-
     // #region geo模块
     // geo行政区划
-    @Prop({
-        default: null
-    })
+    @Prop()
     geoCode!: any;
     // 监听中心点数据
     @Watch("geoCode", { immediate: true })
@@ -342,9 +196,7 @@ export default class ZbMapOpenlayers extends Vue {
      */
     updatedGeoCode(v: any) {
         const me = this as any;
-        me.$nextTick(() => {
-            me.addGeoLayer(v);
-        });
+        me.nextTickLoad(me.addGeoLayer, v);
     }
 
     /**
@@ -396,11 +248,7 @@ export default class ZbMapOpenlayers extends Vue {
 
     // #region 点数据模块
     // 大数量点
-    @Prop({
-        default: function () {
-            return [];
-        }
-    })
+    @Prop()
     pointsData!: any;
     // 监听数据
     @Watch("pointsData", { immediate: true })
@@ -410,11 +258,7 @@ export default class ZbMapOpenlayers extends Vue {
      */
     updatedPointsData(v: any) {
         const me = this as any;
-        if (!isEmpty(v)) {
-            me.$nextTick(() => {
-                me.addPoints(v);
-            });
-        }
+        me.nextTickLoad(me.addPoints, v);
     }
 
     // 点图层配置
@@ -555,101 +399,6 @@ export default class ZbMapOpenlayers extends Vue {
     }
     // #endregion
 
-    // #region  图层管理
-    /**
-     * 创建图层->初始化配置->设置数据->添加到地图中
-     *
-     * @param {*} [{ name 图层名称, layerType 图层类型, ...params 图层参数}={}]
-     * @param {*} [{ data: any = [] 图层数据, ...sourceParams 数据参数 }={}]
-     */
-    loadLayer(layerParams: any = {}, { data, ...sourceParams }: any = {}) {
-        const me = this as any,
-            layer = me.addLayer(layerParams, sourceParams),
-            source = layer.getSource();
-        source.addFeatures(data);
-    }
-    /**
-     * 添加自定义图层
-     *
-     * @param {any}  layersParams  [{ name 图层名称, layerType 图层类型, ...params 图层参数}={}]
-     * @param {any}  sourceParams  数据参数
-     */
-    addLayer(layerParams: any = {}, sourceParams: any = {}) {
-        const me = this as any,
-            { name } = layerParams;
-        // 根据图层名称获取图层
-        let layer: any = me.getLayer(name);
-        if (!layer) {
-            // 如果图层不存在，创建图层
-            layer = me.createLayer(layerParams, sourceParams).layer;
-            // 添加图层
-            me.getMap().addLayer(layer);
-        }
-        return layer;
-    }
-    /**
-     * 根据配置生成图层
-     *
-     * @param {any}  layersParams  [{ name 图层名称, layerType 图层类型, style 图层样式, ...params 图层参数}={}]
-     * @param {any}  sourceParams  [{ data: any = [] 图层数据, ...sourceParams 数据参数 }={}]
-     */
-    createLayer(
-        { name, layerType, style, ...layersParams }: any = {},
-        sourceParams: any = {}
-    ) {
-        let layer: any, source;
-        if (style) {
-            // 如果style是一个方法
-            if (isFunction(style)) {
-                // 这个方法返回的是一个配置
-                layersParams.style = (data: any) => {
-                    // 重新处理以便通过配置返回样式
-                    return this.getStyle(style(data));
-                };
-            } else {
-                layersParams.style = this.getStyle(style);
-            }
-        }
-        // 根据底图类型生成对应的底图和数据源对象
-        switch (layerType) {
-            case "Tile":
-                layer = new TileLayer(layersParams);
-                source = new TileWMS(sourceParams);
-                break;
-            case "Image":
-                layer = new ImageLayer(layersParams);
-                source = new ImageWMS(sourceParams);
-                break;
-            default:
-                layer = new VectorLayer(layersParams);
-                source = new VectorSource(sourceParams);
-                break;
-        }
-        if (name) {
-            layer.name = name;
-        }
-        // 底图设值数据源
-        layer.setSource(source);
-        // 返回底图对象
-        return { layer, source };
-    }
-    /**
-     * 根据名称获取指定图层
-     *
-     * @param {string} name 图层名称
-     */
-    getLayer(name: string) {
-        const layers = this.getMap().getLayers().getArray();
-        for (let i = 0; i < layers.length; i++) {
-            const item = layers[i];
-            if (name === item.name) {
-                return item;
-            }
-        }
-        return null;
-    }
-    // #endregion
-
     // #region  帮助模块
     /**
      * 判断是否为空对象，空字符串，null
@@ -713,7 +462,6 @@ export default class ZbMapOpenlayers extends Vue {
      * 有一个字段无值则返回null
      * @param {*} data 原始数据
      * @param {*} config 映射配置
-     * @memberof mixinModify
      */
     getDataByConfig(data: any, config: any) {
         const me = this,
@@ -732,6 +480,20 @@ export default class ZbMapOpenlayers extends Vue {
             }
         }
         return is ? item : null;
+    }
+    /**
+     * 视图绘制完成执行指定方法
+     * 参数不能为空
+     * @param {Function} fun 方法
+     * @param {any} data 参数
+     */
+    nextTickLoad(fun: Function, data: any) {
+        const me = this as any;
+        if (!me.isEmpty(data)) {
+            me.$nextTick(() => {
+                fun(data);
+            });
+        }
     }
     // #endregion
 }
@@ -821,6 +583,10 @@ export default class ZbMapOpenlayers extends Vue {
         &:before {
             border-top-color: #ffcc33;
         }
+    }
+
+    .ol-modify-layer {
+        opacity: 0.5;
     }
 }
 </style>

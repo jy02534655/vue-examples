@@ -10,7 +10,7 @@
         :pointsLayer="map.pointsLayer"
         :drawList="map.drawList"
         :modifyData="modifyData"
-        :modifycenter="map.modifycenter"
+        :modifyCenter="map.modifyCenter"
         @pointclick="onPointclick"
         @drawend="onDrawend"
     >
@@ -23,7 +23,7 @@ import zbMapOpenlayers from "@/components/map/openlayers/main.vue";
 @Component({ name: "index", components: { zbMapOpenlayers } })
 export default class index extends Vue {
     map: any = {
-        modifycenter: [107, 27],
+        modifyCenter: [107, 27],
         // center: [0, 0],
         viewConfig: {
             // extent: [100, 25, 110, 35]
@@ -264,8 +264,8 @@ export default class index extends Vue {
             name: "T00012",
             startRadius: "1000.0",
             endRadius: "10000.0",
-            startAngle: "240.0",
-            endAngle: "255.0"
+            startAngle: "240.0", // -120
+            endAngle: "255.0"// -105
         },
         {
             id: "3",
@@ -282,8 +282,8 @@ export default class index extends Vue {
             name: "T00016",
             startRadius: "2000.0",
             endRadius: "3000.0",
-            startAngle: "210.0",
-            endAngle: "270.0"
+            startAngle: "210.0", // -150
+            endAngle: "270.0" // -90
         },
         {
             id: "5",

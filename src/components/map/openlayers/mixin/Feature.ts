@@ -3,15 +3,89 @@ import { circular as circularPolygon } from 'ol/geom/Polygon';
 import Feature from 'ol/Feature';
 import GeomPoint from "ol/geom/Point";
 import GeomLine from 'ol/geom/LineString';
-import { get, assign, filter } from "lodash";
+import GeomPolygon from 'ol/geom/Polygon';
+import { get, assign, filter, toFinite, reverse } from "lodash";
 import { Base64 } from "js-base64";
-import { rhumbDestination, point as turfPoint } from '@turf/turf'
+import { rhumbDestination, point as turfPoint, lineArc } from '@turf/turf'
 @Component({
 })
 export class mixinFeature extends Vue {
     /**
+     * 转换角度，如果角度大于180则转换为正北方为0度的负角度
+     *
+     * @param {number} v
+     * @return {*}
+     * @memberof mixinFeature
+     */
+    transformBearing(v: number): any {
+        v = toFinite(v);
+        return v > 180 ? v - 360 : v;
+    }
+    /**
+     * 接收一个中心和半径，两个角度，计算出由 bearing1 为起点、bearing2 为终点的指定的圆弧并返回坐标集
+     * 角度超过180会自动转换
+     * @param {*} coordinate 坐标
+     * @param {number} radius 圆的半径
+     * @param {number} bearing1 开始角度 -180度 到 180度(正北方为0度)
+     * @param {number} bearing2 结束角度 -180度 到 180度(正北方为0度)
+     * @return {*}
+     * @memberof mixinFeature
+     */
+    lineArc(coordinate: any, radius: number, bearing1: number, bearing2: number): any {
+        const point = turfPoint(coordinate),
+            newPoint: any =
+                lineArc(point, radius, this.transformBearing(bearing1), this.transformBearing(bearing2));
+        return newPoint.geometry.coordinates;
+    }
+
+    /**
+     * 创建一个扇形
+     * 角度超过180会自动转换
+     * @param {*} coordinate 坐标
+     * @param {number} radius1 起始半径(公里)
+     * @param {number} radius2 结束半径(公里)
+     * @param {number} bearing1 开始角度 -180度 到 180度(正北方为0度)
+     * @param {number} bearing2 结束角度 -180度 到 180度(正北方为0度)
+     * @return {*}
+     * @memberof mixinFeature
+     */
+    fanShaped(coordinate: any, radius1: number, radius2: number, bearing1: number, bearing2: number): any {
+        const me = this as any,
+            // 获取到起始半径圆弧的点坐标
+            sPoints = me.lineArc(coordinate, radius1, bearing1, bearing2),
+            // 获取到结束半径圆弧的点坐标
+            ePoints = me.lineArc(coordinate, radius2, bearing1, bearing2);
+        // 反转结束圆弧
+        reverse(ePoints)
+        // 连接两段圆弧
+        ePoints.forEach((item: any) => {
+            sPoints.push(item);
+        })
+        // 连接起点
+        sPoints.push(sPoints[0]);
+        // 转换坐标系
+        sPoints.forEach(function (item: any) {
+            me.transform(item);
+        })
+        return new GeomPolygon([sPoints]);
+    }
+
+    /**
+     * 创建一个扇形 对象
+     *
+     * @param {*} { coordinate, radius1, radius2, bearing1, bearing2 }
+     * @param {*} [data] 自定义配置
+     * @param {*} [style] 样式配置
+     * @return {*}  {*}
+     * @memberof mixinFeature
+     */
+    createFanShapedFeature({ coordinate, radius1, radius2, bearing1, bearing2 }: any, data?: any, style?: any): any {
+        return this.createFeature(this.fanShaped(coordinate, radius1, radius2, bearing1, bearing2), { data, style });
+    }
+    /**
      *
      * 根据一个坐标点并计算给定以公里为单位的距离目的地点的坐标点
+     * 角度超过180会自动转换
      * @param {*} coordinate 坐标
      * @param {number} distance 距离(公里)
      * @param {number} bearing 角度 -180度 到 180度(正北方为0度)
@@ -21,7 +95,7 @@ export class mixinFeature extends Vue {
     rhumbDestination(coordinate: any, distance: number, bearing: number): any {
         const point = turfPoint(coordinate),
             newPoint: any =
-                rhumbDestination(point, distance, bearing, { units: 'kilometers' })
+                rhumbDestination(point, distance, this.transformBearing(bearing))
         return newPoint.geometry.coordinates;
     }
     /**

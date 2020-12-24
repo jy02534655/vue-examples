@@ -1,0 +1,228 @@
+import { Component, Vue, Prop, Watch } from 'vue-property-decorator';
+// 瓦片模块
+import TileLayer from "ol/layer/Tile";
+import TileWMS from "ol/source/TileWMS";
+
+// 图片模块
+import ImageLayer from "ol/layer/Image";
+import ImageWMS from "ol/source/ImageWMS";
+
+// 普通图层
+import VectorLayer from "ol/layer/Vector";
+import VectorSource from "ol/source/Vector";
+
+// 底图分组
+import LayerGroup from "ol/layer/Group";
+
+// 分组动态切换模块
+import "ol-layerswitcher/dist/ol-layerswitcher.css";
+import LayerSwitcher from "ol-layerswitcher";
+import { BaseLayerOptions, GroupLayerOptions } from "ol-layerswitcher";
+
+import { isFunction, groupBy, isEmpty } from "lodash";
+@Component({
+})
+export class mixinLayer extends Vue {
+    // 自定义图层
+    @Prop()
+    // 底图配置组
+    // url:请求路径
+    // layers: 请求参数
+    // type: base 分组类型 底图 map 数据图
+    // title: 标题
+    // layertype: 底图类型 Tile 瓦片 Image 图片，默认为Tile
+    // layers:[{
+    //     url: "http://11.1.1.92:47880/geoserver/ls/wms",
+    //     layers: "ls:dx",
+    //     type: "base",
+    //     title: "电子"
+    // },
+    // {
+    //     url: "http://11.1.1.92:47880/geoserver/ls/wms",
+    //     layers: "ls:dz",
+    //     type: "base",
+    //     title: "地形"
+    // },
+    // {
+    //     url: "http://11.1.1.92:47880/geoserver/ls/wms",
+    //     layers: "ls:wx",
+    //     type: "base",
+    //     title: "卫星"
+    // },
+    // {
+    //     url: "http://11.1.1.92:47880/geoserver/ls/wms",
+    //     layers: "ls:heliu",
+    //     type: "map",
+    //     title: "河流"
+    // },
+    // {
+    //     url: "http://11.1.1.92:47880/geoserver/ls/wms",
+    //     layers: "ls:xian",
+    //     type: "map",
+    //     title: "区划线"
+    // }];
+    //
+    layers!: any;
+    @Watch("layers", { immediate: true })
+    /**
+     * 监听底图配置组
+     */
+    updateLayers(v: any) {
+        const me = this as any;
+        me.nextTickLoad(me.addLayers, v);
+    }
+    /**
+     * 根据底图配置组添加底图
+     * @param {any} v: any 配置组数据
+     */
+    addLayers(v: any) {
+        const me = this as any,
+            // 将数据根据类型分组
+            data = groupBy(v, "type");
+        if (!isEmpty(data)) {
+            const { map = [], base = [] } = data;
+            // 添加底图
+            me.addLayerGroup(base, "底图");
+            // 添加数据图
+            me.addLayerGroup(map, "数据图");
+            // 创建底图分组组件
+            const layerSwitcher = new LayerSwitcher({
+                // startActive: true,
+                reverse: true,
+                groupSelectStyle: "group"
+            });
+            // 添加底图分组组件
+            me.getMap().addControl(layerSwitcher);
+        }
+    }
+
+    /**
+     * 根据配置组生成底图组并添加到地图中
+     *
+     * @param {any}  list  配置组
+     * @param {string}  title  组标题
+     */
+    addLayerGroup(list: any, title: string) {
+        const me = this as any,
+            // 底图组
+            layerList: any = [];
+        // 遍历配置组
+        list.forEach((item: any) => {
+            // 获取相关配置
+            const { url, layers, ...layersParams } = item;
+            const { layer }: any = me.createLayer(
+                { layerType: "Tile", ...layersParams },
+                {
+                    url,
+                    params: { layers }
+                }
+            ) as BaseLayerOptions;
+            // 将生成的底图添加到底图组中
+            layerList.push(layer);
+        });
+        // 生成底图组
+        const maps = new LayerGroup({
+            // 标题
+            title: title,
+            // 底图组数据
+            layers: layerList
+        } as GroupLayerOptions);
+        // 添加到地图中
+        me.getMap().addLayer(maps);
+    }
+
+    /**
+    * 创建图层->初始化配置->设置数据->添加到地图中
+    *
+    * @param {*} [{ name 图层名称, layerType 图层类型, ...params 图层参数}={}]
+    * @param {*} [{ data: any = [] 图层数据, ...sourceParams 数据参数 }={}]
+    */
+    loadLayer(layerParams: any = {}, { data, ...sourceParams }: any = {}) {
+        const me = this as any,
+            layer = me.addLayer(layerParams, sourceParams),
+            source = layer.getSource();
+        source.addFeatures(data);
+    }
+    /**
+     * 添加自定义图层
+     *
+     * @param {any}  layersParams  [{ name 图层名称, layerType 图层类型, ...params 图层参数}={}]
+     * @param {any}  sourceParams  数据参数
+     */
+    addLayer(layerParams: any = {}, sourceParams: any = {}) {
+        const me = this as any,
+            { name } = layerParams;
+        // 根据图层名称获取图层
+        let layer: any = me.getLayer(name);
+        if (!layer) {
+            // 如果图层不存在，创建图层
+            layer = me.createLayer(layerParams, sourceParams).layer;
+            // 添加图层
+            me.getMap().addLayer(layer);
+        }
+        return layer;
+    }
+    /**
+     * 根据配置生成图层
+     *
+     * @param {any}  layersParams  [{ name 图层名称, layerType 图层类型, style 图层样式, ...params 图层参数}={}]
+     * @param {any}  sourceParams  [{ data: any = [] 图层数据, ...sourceParams 数据参数 }={}]
+     */
+    createLayer(
+        { name, layerType, style, ...layersParams }: any = {},
+        sourceParams: any = {}
+    ) {
+        let layer: any, source;
+        if (style) {
+            const me = this as any;
+            // 如果style是一个方法
+            if (isFunction(style)) {
+                // 这个方法返回的是一个配置
+                layersParams.style = (data: any) => {
+                    // 重新处理以便通过配置返回样式
+                    return me.getStyle(style(data));
+                };
+            } else {
+                layersParams.style = me.getStyle(style);
+            }
+        }
+        // 根据底图类型生成对应的底图和数据源对象
+        switch (layerType) {
+            case "Tile":
+                layer = new TileLayer(layersParams);
+                source = new TileWMS(sourceParams);
+                break;
+            case "Image":
+                layer = new ImageLayer(layersParams);
+                source = new ImageWMS(sourceParams);
+                break;
+            default:
+                layer = new VectorLayer(layersParams);
+                source = new VectorSource(sourceParams);
+                break;
+        }
+        if (name) {
+            layer.name = name;
+        }
+        // 底图设值数据源
+        layer.setSource(source);
+        // 返回底图对象
+        return { layer, source };
+    }
+    /**
+     * 根据名称获取指定图层
+     *
+     * @param {string} name 图层名称
+     */
+    getLayer(name: string) {
+        const me = this as any;
+        const layers = me.getMap().getLayers().getArray();
+        for (let i = 0; i < layers.length; i++) {
+            const item = layers[i];
+            if (name === item.name) {
+                return item;
+            }
+        }
+        return null;
+    }
+}

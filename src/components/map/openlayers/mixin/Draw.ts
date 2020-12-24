@@ -133,6 +133,9 @@ export class mixinDraw extends Vue {
     // 默认配置
     defaultsDrawLayer: Object = {
         style: {
+            fill: {
+                color: "rgba(255, 255, 255, 0.5)"
+            },
             stroke: {
                 color: "blue",
                 width: 1
