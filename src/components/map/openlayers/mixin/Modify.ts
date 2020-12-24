@@ -250,9 +250,11 @@ export class mixinModify extends Vue {
             bearing1: 'startAngle',
             bearing2: 'endAngle'
         },
+        // 扇形
         area: {
             fill: {}
         },
+        // 文字
         label: {
             text: {
                 fill: {
@@ -260,6 +262,7 @@ export class mixinModify extends Vue {
                 }
             }
         },
+        // 根据type设置扇形颜色
         areaColors: ['', '#00FF00', 'red']
     }
     // 最终配置
