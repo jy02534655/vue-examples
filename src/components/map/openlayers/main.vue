@@ -207,31 +207,28 @@ export default class ZbMapOpenlayers extends Vue {
     addGeoLayer(path: string) {
         const me = this as any,
             basePath = path.substr(0, 2),
-            { layer, source } = me.createLayer(
-                {
-                    style: ({ values_: data }: any) => {
-                        const name = data.name;
-                        return {
-                            fill: {
-                                color: `rgba(255,255,255,0.4)`
-                            },
-                            stroke: {
-                                color: "#3399CC",
-                                width: 1
-                            },
-                            text: {
-                                font: "20px SourceHanSansCN",
-                                text: name
-                            }
-                        };
-                    }
+            { layer, source } = me.createLayer({
+                style: ({ values_: data }: any) => {
+                    const name = data.name;
+                    return {
+                        fill: {
+                            color: `rgba(255,255,255,0.4)`
+                        },
+                        stroke: {
+                            color: "#3399CC",
+                            width: 1
+                        },
+                        text: {
+                            text: name
+                        }
+                    };
                 },
-                {
+                source: {
                     // 行政区划编码前两位加0000组成父目录名称
                     url: `./static/geo/${basePath}0000/${path}.json`,
                     format: new GeoJSON()
                 }
-            );
+            });
         // 监听事件
         source.once("change", function () {
             // 数据加载完毕后居中地图

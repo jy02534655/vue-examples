@@ -19,7 +19,7 @@ import "ol-layerswitcher/dist/ol-layerswitcher.css";
 import LayerSwitcher from "ol-layerswitcher";
 import { BaseLayerOptions, GroupLayerOptions } from "ol-layerswitcher";
 
-import { isFunction, groupBy, isEmpty } from "lodash";
+import { isFunction, groupBy, isEmpty, find } from "lodash";
 @Component({
 })
 export class mixinLayer extends Vue {
@@ -109,12 +109,15 @@ export class mixinLayer extends Vue {
         // 遍历配置组
         list.forEach((item: any) => {
             // 获取相关配置
-            const { url, layers, ...layersParams } = item;
-            const { layer }: any = me.createLayer(
-                { layerType: "Tile", ...layersParams },
+            const { url, layers, ...layersParams } = item,
+            { layer }: any = me.createLayer(
                 {
-                    url,
-                    params: { layers }
+                    layerType: "Tile",
+                    ...layersParams,
+                    source: {
+                        url,
+                        params: { layers }
+                    }
                 }
             ) as BaseLayerOptions;
             // 将生成的底图添加到底图组中
@@ -144,19 +147,26 @@ export class mixinLayer extends Vue {
         source.addFeatures(data);
     }
     /**
-     * 添加自定义图层
-     *
-     * @param {any}  layersParams  [{ name 图层名称, layerType 图层类型, ...params 图层参数}={}]
-     * @param {any}  sourceParams  数据参数
-     */
-    addLayer(layerParams: any = {}, sourceParams: any = {}) {
+    * 添加图层
+    *
+    * @param {*} {
+    * name 图层名称 必须,
+    * layerType 图层类型 默认为普通图层,
+    * style 图层样式,
+    * source 数据源配置,
+    *  ...params 图层参数
+    * }
+    * @return {*}
+    * @memberof mixinLayer
+    */
+    addLayer(layerParams: any = {}): any {
         const me = this as any,
             { name } = layerParams;
         // 根据图层名称获取图层
         let layer: any = me.getLayer(name);
         if (!layer) {
             // 如果图层不存在，创建图层
-            layer = me.createLayer(layerParams, sourceParams).layer;
+            layer = me.createLayer(layerParams).layer;
             // 添加图层
             me.getMap().addLayer(layer);
         }
@@ -165,49 +175,56 @@ export class mixinLayer extends Vue {
     /**
      * 根据配置生成图层
      *
-     * @param {any}  layersParams  [{ name 图层名称, layerType 图层类型, style 图层样式, ...params 图层参数}={}]
-     * @param {any}  sourceParams  [{ data: any = [] 图层数据, ...sourceParams 数据参数 }={}]
+     * @param {*} {
+     * name 图层名称,有名称则可以通过,
+     * layerType 图层类型,
+     * style 图层样式,
+     * source 数据源配置,
+     *  ...params 图层参数
+     * }
+     * @return {*}
+     * @memberof mixinLayer
      */
     createLayer(
-        { name, layerType, style, ...layersParams }: any = {},
-        sourceParams: any = {}
-    ) {
-        let layer: any, source;
+        { name, layerType, style, source, ...params }: any
+    ): any {
+        let layer: any, layerSource;
         if (style) {
             const me = this as any;
             // 如果style是一个方法
             if (isFunction(style)) {
                 // 这个方法返回的是一个配置
-                layersParams.style = (data: any) => {
+                params.style = (data: any) => {
                     // 重新处理以便通过配置返回样式
                     return me.getStyle(style(data));
                 };
             } else {
-                layersParams.style = me.getStyle(style);
+                params.style = me.getStyle(style);
             }
         }
         // 根据底图类型生成对应的底图和数据源对象
         switch (layerType) {
             case "Tile":
-                layer = new TileLayer(layersParams);
-                source = new TileWMS(sourceParams);
+                layer = new TileLayer(params);
+                layerSource = new TileWMS(source);
                 break;
             case "Image":
-                layer = new ImageLayer(layersParams);
-                source = new ImageWMS(sourceParams);
+                layer = new ImageLayer(params);
+                layerSource = new ImageWMS(source);
                 break;
             default:
-                layer = new VectorLayer(layersParams);
-                source = new VectorSource(sourceParams);
+                layer = new VectorLayer(params);
+                layerSource = new VectorSource(source);
                 break;
         }
+        // 设值图层名称
         if (name) {
             layer.name = name;
         }
         // 底图设值数据源
-        layer.setSource(source);
+        layer.setSource(layerSource);
         // 返回底图对象
-        return { layer, source };
+        return { layer, source: layerSource };
     }
     /**
      * 根据名称获取指定图层
@@ -215,14 +232,11 @@ export class mixinLayer extends Vue {
      * @param {string} name 图层名称
      */
     getLayer(name: string) {
-        const me = this as any;
-        const layers = me.getMap().getLayers().getArray();
-        for (let i = 0; i < layers.length; i++) {
-            const item = layers[i];
-            if (name === item.name) {
-                return item;
-            }
-        }
-        return null;
+        const me = this as any,
+            // 获取当前所以图层
+            layers = me.getMap().getLayers().getArray();
+        // console.log(find(layers, { name }))
+        // 根据名称获取图层
+        return find(layers, { name });
     }
 }
