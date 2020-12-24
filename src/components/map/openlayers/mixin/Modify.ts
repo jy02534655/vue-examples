@@ -22,52 +22,47 @@ export class mixinModify extends Vue {
         name: "modifyLayer",
         // 画圆间隔(米)
         interval: 10000,
-        // 圆样式
+        // 圆配置
         circle: {
-            stroke: {
-                color: "red",
-                // 虚线
-                lineDash: [3, 3],
-                width: 0.8
-            }
-        },
-        // 距离样式
-        circleText: {
-            text: {
-                fill: {
-                    color: "blue"
-                },
-                offsetX: 15,
-                offsetY: -10
-            }
-        },
-        // 直线样式
-        line: {
-            stroke: {
-                color: "red",
-                // 虚线
-                lineDash: [3, 3],
-                width: 0.8
-            }
-        },
-        // 角度样式
-        lineText: {
-            text: {
-                fill: {
-                    color: "blue"
+            // 线
+            line: {
+                stroke: {
+                    color: "red",
+                    // 虚线
+                    lineDash: [3, 3],
+                    width: 0.8
+                }
+            },
+            // 文字
+            label: {
+                text: {
+                    fill: {
+                        color: "blue"
+                    },
+                    offsetX: 15,
+                    offsetY: -10
                 }
             }
         },
-        // 安全区与禁射区样式
-        area: {},
-        // 字段映射配置
-        fieldConfig: {
-            type: "type",
-            label: "name",
-            radius1: 'startRadius',
-            radius2: 'endRadius',
-            bearing1: 'startAngle',
-            bearing2: 'endAngle'
+        // 辐射线
+        line: {
+            // 线
+            line: {
+                stroke: {
+                    color: "red",
+                    // 虚线
+                    lineDash: [3, 3],
+                    width: 0.8
+                }
+            },
+            // 文字
+            label: {
+                text: {
+                    fill: {
+                        color: "blue"
+                    }
+                }
+            }
         }
     }
     // 最终配置
@@ -81,13 +76,15 @@ export class mixinModify extends Vue {
      * @memberof mixinModify
      */
     addModifyLayer(center: any) {
-        const me = this as any, { name, ...params } = me.finalModify;
+        const me = this as any, { name, interval, circle, line, ...params } = me.finalModify;
         // 添加图层
         me.addLayer({
-            name: name
+            name, ...params
         });
-        me.addModifyCircle({ center, name, ...params });
-        me.addModifyLine({ center, name, ...params });
+        // 画圆
+        me.addModifyCircle({ name, center, interval }, circle);
+        // 画辐射线
+        me.addModifyLine({ name, center, interval }, line);
     }
     /**
      * 绘制安全射界范围
@@ -96,21 +93,23 @@ export class mixinModify extends Vue {
      * name 图层名称,
      * center 中心点,
      * interval 绘制间隔（米）
-     * circleText 距离样式
-     * circle 圆样式
+     * }
+     * @param {*} {
+     * line 线样式,
+     * label 文字样式,
      * }
      * @memberof mixinModify
      */
-    addModifyCircle({ name, center, interval, circleText, circle }: any) {
+    addModifyCircle({ name, center, interval }: any, { line, label }: any) {
         const me = this as any;
         // 根据interval绘制相同间隔的10个圈
         for (let i = interval; i <= interval * 10; i += interval) {
             // 画圆并添加到图层
-            me.addFeature(name, me.createCircleFeature([center, i, 360], null, circle));
+            me.addFeature(name, me.createCircleFeature([center, i, 360], null, line));
             // 第一圈和最后一圈标识距离
             if (i == interval || i == interval * 10) {
                 // 添加距离标识
-                me.addModifyDistance({ name, center, distance: i, style: circleText });
+                me.addModifyDistance({ name, center, distance: i, style: label });
             }
         }
     }
@@ -142,32 +141,33 @@ export class mixinModify extends Vue {
      * @param {*} {
      * center 中心点,
      * name 图层名称,
-     * interval 绘制间隔（米）,
-     * line 直线样式 ,
-     * lineText 角度样式}
+     * interval 绘制间隔（米）
+     * }
+     * @param {*} {
+     * line 线样式,
+     * label 文字样式,
+     * }
      * @memberof mixinModify
      */
-    addModifyLine({ center, name, interval, line, lineText }: any) {
+    addModifyLine({ name, center, interval }: any, { line, label }: any) {
         // 将米转换为公里再乘10
         interval = (interval / 1000) * 10;
         const me = this as any;
         // 每15度画一条辐射线
         for (let i = -180; i < 180; i += 15) {
-            const newPoint = me.rhumbDestination(center, interval, i), style = cloneDeep(line);
+            // 计算辐射线结束位置
+            const newPoint = me.rhumbDestination(center, interval, i),
+                // 辐射线样式
+                style = cloneDeep(line);
             if (i % 45 == 0) {
                 // 每45度线为实线
                 delete style.stroke.lineDash;
                 // 每45度线添加角度标识
-                me.addModifyAngle({ center, name, interval, style: lineText, bearing: i });
+                me.addModifyAngle({ center, name, interval, style: label, bearing: i });
             }
+            // 添加辐射线
             me.addFeature(name, me.createLineFeature([center, newPoint], null, style));
         }
-        // setTimeout(() => {
-        //     me.changeModifyAnglesText(name);
-        //     setTimeout(() => {
-        //         me.changeModifyAnglesText(name, false);
-        //     }, 1000);
-        // }, 1000);
     }
     /**
      * 添加角度标识
@@ -189,7 +189,14 @@ export class mixinModify extends Vue {
         // 设值文字
         style.text.text = azimuth + "°";
         // 添加角度标识
-        me.addFeature(name, me.createPoint(textPoint, { featureType: 'modifyAngle', azimuth: azimuth, oldStyle: style }, style));
+        me.addFeature(name, me.createPoint(textPoint, {
+            // 标识，用于查询
+            featureType: 'modifyAngle',
+            // 实际角度
+            azimuth: azimuth,
+            // 当前样式
+            oldStyle: style
+        }, style));
     }
     /**
      * 改变角度标识显示文字
@@ -215,9 +222,43 @@ export class mixinModify extends Vue {
                 // 显示为角度
                 text = azimuth + "°";
             }
+            // 重设文字
             oldStyle.text.text = text;
+            // 通过重设样式改变文字
             feature.setStyle(me.getStyle(oldStyle))
         })
+    }
+
+
+    // 安全区与禁射区
+    @Prop()
+    readonly modifyArea!: Object;
+    // 默认配置
+    defaultModifyArea: any = {
+        // 字段映射配置
+        fieldConfig: {
+            type: "type",
+            label: "name",
+            radius1: 'startRadius',
+            radius2: 'endRadius',
+            bearing1: 'startAngle',
+            bearing2: 'endAngle'
+        },
+        area: {
+            fill: {}
+        },
+        label: {
+            text: {
+                fill: {
+                    color: "blue"
+                }
+            }
+        },
+        areaColors: ['', '#00FF00', 'red']
+    }
+    // 最终配置
+    get finalModifyArea() {
+        return defaults(this.modifyArea, this.defaultModifyArea);
     }
 
     // 安全区与禁射区数据
@@ -234,48 +275,78 @@ export class mixinModify extends Vue {
             me.nextTickLoad(me.addModifyArea, { list, center });
         }
     }
-
+    /**
+     *
+     * 添加安全区与禁射区
+     * @param {*} { center 中心点, list 数据}
+     * @memberof mixinModify
+     */
     addModifyArea({ center, list }: any) {
         const me = this as any,
-            { name, fieldConfig } = me.finalModify,
+            // 射界图层名称
+            name = me.finalModify.name,
+            { fieldConfig, area, areaColors, label, ...params } = me.finalModifyArea,
+            // 区域图层名称
             areaName = name + 'Area',
+            // 区域文字图层名称
             labelName = name + 'Label';
         // 创建一个新的图层
         // 图层加一个透明样式
         // 这样方便处理样式
+        // 避免多个扇形重叠时颜色不一致
         me.addLayer({
             className: 'ol-modify-layer',
-            name: areaName
+            name: areaName,
+            ...params
         });
+        // 添加文字图层
+        // 文字单独放一层避免文字透明
         me.addLayer({
-            name: labelName
+            name: labelName,
+            ...params
         });
+        // 遍历数据源
         list.forEach((item: any) => {
             const data = me.getDataByConfig(item, fieldConfig);
             if (data) {
+                // 设值数据
                 data.coordinate = center;
-                data.radius1 = toFinite(data.radius1) / 100;
-                data.radius2 = toFinite(data.radius2) / 100;
-                const feature = me.createFanShapedFeature(data, {}, {
-                    fill: {
-                        color: "#00FF00"
-                    }
-                })
+                // 将米转为公里
+                data.radius1 = toFinite(data.radius1) / 1000;
+                data.radius2 = toFinite(data.radius2) / 1000;
+                // 区域样式
+                const style = cloneDeep(area);
+                // 根据类型设值区域颜色
+                style.fill.color = areaColors[data.type]
+                // 创建扇形区域
+                const feature = me.createFanShapedFeature(data, {}, style)
+                // 添加扇形
                 me.addFeature(areaName, feature);
-                me.addFeature(labelName, me.createFeature({
-                    geometry: feature.getGeometry().getInteriorPoint()
-                }, {
-                    style: {
-                        text: {
-                            text: data.label,
-                            fill: {
-                                color: "blue"
-                            }
-                        }
-                    }
-                }));
+                // 添加区域标识
+                me.addModifyAreaLabel({ name: labelName, feature, label: data.label, style: label })
             }
         })
     }
-
+    /**
+     *
+     * 添加区域标识
+     * @param {*} {
+     * name 图层名称,
+     * feature 区域对象,
+     * label 文字,
+     * style 样式
+     * }
+     * @memberof mixinModify
+     */
+    addModifyAreaLabel({ name, feature, label, style }: any) {
+        const me = this as any;
+        // 设值文字
+        style.text.text = label;
+        me.addFeature(name, me.createFeature({
+            // 区域对象中心点
+            geometry: feature.getGeometry().getInteriorPoint()
+        }, {
+            style
+        }));
+    }
 }

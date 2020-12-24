@@ -65,13 +65,13 @@ export default class index extends Vue {
         //         url: "http://11.1.1.49:9013/geoserver/gzwlw/wms",
         //         layers: "gzwlw:city_region",
         //         type: "base",
-        //         title: "电子"
+        //         title: "市级"
         //     },
         //     {
         //         url: "http://11.1.1.49:9013/geoserver/gzwlw/wms",
         //         layers: "gzwlw:county_region",
         //         type: "base",
-        //         title: "电子"
+        //         title: "县级"
         //     }
         // ],
         pointsData: [],
@@ -253,8 +253,8 @@ export default class index extends Vue {
             id: "1",
             type: "1",
             name: "T00014",
-            startRadius: "1000.0",
-            endRadius: "3000.0",
+            startRadius: "10000.0",
+            endRadius: "30000.0",
             startAngle: "-45.0",
             endAngle: "14.0"
         },
@@ -262,8 +262,8 @@ export default class index extends Vue {
             id: "2",
             type: "1",
             name: "T00012",
-            startRadius: "1000.0",
-            endRadius: "10000.0",
+            startRadius: "10000.0",
+            endRadius: "100000.0",
             startAngle: "240.0", // -120
             endAngle: "255.0"// -105
         },
@@ -271,8 +271,8 @@ export default class index extends Vue {
             id: "3",
             type: "1",
             name: "T00013",
-            startRadius: "1000.0",
-            endRadius: "2000.0",
+            startRadius: "10000.0",
+            endRadius: "20000.0",
             startAngle: "-135.0",
             endAngle: "14.0"
         },
@@ -280,17 +280,17 @@ export default class index extends Vue {
             id: "4",
             type: "1",
             name: "T00016",
-            startRadius: "2000.0",
-            endRadius: "3000.0",
+            startRadius: "20000.0",
+            endRadius: "30000.0",
             startAngle: "210.0", // -150
             endAngle: "270.0" // -90
         },
         {
             id: "5",
-            type: "1",
+            type: "2",
             name: "T00018",
-            startRadius: "3000.0",
-            endRadius: "10000.0",
+            startRadius: "30000.0",
+            endRadius: "100000.0",
             startAngle: "165.0",
             endAngle: "180.0"
         },
@@ -298,8 +298,8 @@ export default class index extends Vue {
             id: "6",
             type: "1",
             name: "T00017",
-            startRadius: "3000.0",
-            endRadius: "10000.0",
+            startRadius: "30000.0",
+            endRadius: "100000.0",
             startAngle: "59.0",
             endAngle: "75.0"
         },
@@ -307,8 +307,8 @@ export default class index extends Vue {
             id: "7",
             type: "1",
             name: "T00019",
-            startRadius: "4000.0",
-            endRadius: "10000.0",
+            startRadius: "40000.0",
+            endRadius: "100000.0",
             startAngle: "59.0",
             endAngle: "90.0"
         },
@@ -316,17 +316,17 @@ export default class index extends Vue {
             id: "8",
             type: "1",
             name: "T00015",
-            startRadius: "2000.0",
-            endRadius: "5000.0",
+            startRadius: "20000.0",
+            endRadius: "50000.0",
             startAngle: "14.0",
             endAngle: "45.0"
         },
         {
             id: "9",
-            type: "1",
+            type: "2",
             name: "T00010",
-            startRadius: "1000.0",
-            endRadius: "6000.0",
+            startRadius: "10000.0",
+            endRadius: "60000.0",
             startAngle: "0.0",
             endAngle: "14.0"
         },
@@ -334,8 +334,8 @@ export default class index extends Vue {
             id: "10",
             type: "1",
             name: "T00011",
-            startRadius: "1000.0",
-            endRadius: "3000.0",
+            startRadius: "10000.0",
+            endRadius: "30000.0",
             startAngle: "225.0",
             endAngle: "270.0"
         },
