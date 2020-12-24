@@ -19,11 +19,12 @@ import "ol-layerswitcher/dist/ol-layerswitcher.css";
 import LayerSwitcher from "ol-layerswitcher";
 import { BaseLayerOptions, GroupLayerOptions } from "ol-layerswitcher";
 
-import { isFunction, groupBy, isEmpty, find } from "lodash";
+import { groupBy, isEmpty, find } from "lodash";
 @Component({
 })
 export class mixinLayer extends Vue {
-    // 自定义图层
+    // #region  基础图层
+    // 基础图层配置
     @Prop()
     // 底图配置组
     // url:请求路径
@@ -63,10 +64,10 @@ export class mixinLayer extends Vue {
     // }];
     //
     layers!: any;
-    @Watch("layers", { immediate: true })
     /**
      * 监听底图配置组
      */
+    @Watch("layers", { immediate: true })
     updateLayers(v: any) {
         const me = this as any;
         me.nextTickLoad(me.addLayers, v);
@@ -80,7 +81,7 @@ export class mixinLayer extends Vue {
             // 将数据根据类型分组
             data = groupBy(v, "type");
         if (!isEmpty(data)) {
-            const { map = [], base = [] } = data;
+            const { map, base } = data;
             // 添加底图
             me.addLayerGroup(base, "底图");
             // 添加数据图
@@ -103,6 +104,7 @@ export class mixinLayer extends Vue {
      * @param {string}  title  组标题
      */
     addLayerGroup(list: any, title: string) {
+        if (isEmpty(list)) return;
         const me = this as any,
             // 底图组
             layerList: any = [];
@@ -110,16 +112,16 @@ export class mixinLayer extends Vue {
         list.forEach((item: any) => {
             // 获取相关配置
             const { url, layers, ...layersParams } = item,
-            { layer }: any = me.createLayer(
-                {
-                    layerType: "Tile",
-                    ...layersParams,
-                    source: {
-                        url,
-                        params: { layers }
+                { layer }: any = me.createLayer(
+                    {
+                        layerType: "Tile",
+                        ...layersParams,
+                        source: {
+                            url,
+                            params: { layers }
+                        }
                     }
-                }
-            ) as BaseLayerOptions;
+                ) as BaseLayerOptions;
             // 将生成的底图添加到底图组中
             layerList.push(layer);
         });
@@ -133,54 +135,63 @@ export class mixinLayer extends Vue {
         // 添加到地图中
         me.getMap().addLayer(maps);
     }
+    // #endregion
 
     /**
-    * 创建图层->初始化配置->设置数据->添加到地图中
-    *
-    * @param {*} [{ name 图层名称, layerType 图层类型, ...params 图层参数}={}]
-    * @param {*} [{ data: any = [] 图层数据, ...sourceParams 数据参数 }={}]
-    */
-    loadLayer(layerParams: any = {}, { data, ...sourceParams }: any = {}) {
+     * 创建图层->添加图层->添加特性对象
+     *
+     * @param {*} {
+     * name 图层名称 必须,
+     * layerType 图层类型 默认为普通图层,
+     * style 图层样式,
+     * source 数据源配置,
+     *  ...params 图层配置
+     * } params
+     * @param {*} features 特性对象集合
+     * @memberof mixinLayer
+     */
+    loadLayer(params: any, features: any) {
         const me = this as any,
-            layer = me.addLayer(layerParams, sourceParams),
+            layer = me.addLayer(params),
             source = layer.getSource();
-        source.addFeatures(data);
+        source.addFeatures(features);
     }
+
     /**
-    * 添加图层
+    * 创建图层->添加图层
     *
     * @param {*} {
     * name 图层名称 必须,
     * layerType 图层类型 默认为普通图层,
     * style 图层样式,
     * source 数据源配置,
-    *  ...params 图层参数
-    * }
+    *  ...params 图层配置
+    * } params
     * @return {*}
     * @memberof mixinLayer
     */
-    addLayer(layerParams: any = {}): any {
+    addLayer(params: any = {}): any {
         const me = this as any,
-            { name } = layerParams;
+            { name } = params;
         // 根据图层名称获取图层
         let layer: any = me.getLayer(name);
         if (!layer) {
             // 如果图层不存在，创建图层
-            layer = me.createLayer(layerParams).layer;
+            layer = me.createLayer(params).layer;
             // 添加图层
             me.getMap().addLayer(layer);
         }
         return layer;
     }
     /**
-     * 根据配置生成图层
+     * 创建图层
      *
      * @param {*} {
      * name 图层名称,有名称则可以通过,
      * layerType 图层类型,
      * style 图层样式,
      * source 数据源配置,
-     *  ...params 图层参数
+     *  ...params 图层配置
      * }
      * @return {*}
      * @memberof mixinLayer

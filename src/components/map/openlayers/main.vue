@@ -24,10 +24,11 @@ import { mixinDraw } from "./mixin/Draw";
 import { mixinModify } from "./mixin/Modify";
 import { mixinFeature } from "./mixin/Feature";
 import { mixinLayer } from "./mixin/Layer";
-import { mixinStyle } from "./mixin/Style"
+import { mixinStyle } from "./mixin/Style";
+import { mixinPoint } from "./mixin/Point";
 @Component({
     name: "ZbMapOpenlayers",
-    mixins: [mixinDraw, mixinModify, mixinFeature, mixinLayer, mixinStyle]
+    mixins: [mixinDraw, mixinModify, mixinFeature, mixinLayer, mixinStyle, mixinPoint]
 })
 export default class ZbMapOpenlayers extends Vue {
     // #region  基础模块
@@ -231,66 +232,6 @@ export default class ZbMapOpenlayers extends Vue {
         // 设置中心点，让图层先加载出来
         me.setCenter([0, 0]);
     }
-    // #endregion
-
-    // #region 点数据模块
-    // 大数量点
-    @Prop()
-    pointsData!: any;
-    // 监听数据
-    @Watch("pointsData", { immediate: true })
-    /**
-     * @description
-     * @param {any} v: any
-     */
-    updatedPointsData(v: any) {
-        const me = this as any;
-        me.nextTickLoad(me.addPoints, v);
-    }
-
-    // 点图层配置
-    @Prop()
-    readonly pointsLayer!: Object;
-    // 默认配置
-    defaultsPointsLayer: Object = {
-        // 坐标点是否Base64数据
-        isBase64Points: true,
-        // 经度字段名称
-        lonName: "longitude",
-        // 纬度字段名称
-        latName: "latitude"
-    };
-    // 最终配置
-    get finalPointsLayer() {
-        return defaults(this.pointsLayer, this.defaultsPointsLayer);
-    }
-
-    /**
-     * 把地图点数据集合，添加到图层地图显示。
-     * @param layerName 图层名称
-     * @param iconArr   地图点数据集合
-     */
-    addPoints(items: any) {
-        const me = this as any,
-            {
-                isBase64Points,
-                lonName,
-                latName,
-                ...params
-            } = me.finalPointsLayer,
-            data: any = [];
-
-        items.forEach((item: any) => {
-            const feature = me.createPointByData(item, {
-                isBase64Points,
-                lonName,
-                latName
-            });
-            data.push(feature);
-        });
-        me.loadLayer({ name: "pointsLayer", ...params }, { data });
-    }
-
     // #endregion
 
     // #region  帮助模块

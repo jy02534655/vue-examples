@@ -6,8 +6,7 @@
         :viewConfig="map.viewConfig"
         :layers="map.layers"
         :geoCode="map.geoCode"
-        :pointsData="map.pointsData"
-        :pointsLayer="map.pointsLayer"
+        :point="map.point"
         :drawList="map.drawList"
         :modifyData="modifyData"
         :modifyCenter="map.modifyCenter"
@@ -74,8 +73,7 @@ export default class index extends Vue {
         //         title: "县级"
         //     }
         // ],
-        pointsData: [],
-        pointsLayer: {
+        point: {
             style: ({ data }: any) => {
                 // console.log(data);
                 return {
@@ -93,7 +91,7 @@ export default class index extends Vue {
         geoCode: "520000"
     };
 
-    pointsData: any = [
+    pointData: any = [
         {
             id: 1,
             name: "农牧场作业点",
@@ -265,7 +263,7 @@ export default class index extends Vue {
             startRadius: "10000.0",
             endRadius: "100000.0",
             startAngle: "240.0", // -120
-            endAngle: "255.0"// -105
+            endAngle: "255.0" // -105
         },
         {
             id: "3",
@@ -357,7 +355,7 @@ export default class index extends Vue {
     }
     created() {
         const me = this as any,
-            data = me.pointsData;
+            data = me.pointData;
         //   {
         //     id: 1,
         //     name: "农牧场作业点",
@@ -375,7 +373,7 @@ export default class index extends Vue {
         //     spare3: null,
         //     spare4: null
         // },
-        me.map.pointsData = data;
+        me.map.point.data = data;
         // // 读取全国数据用来生成下载指令去下载geo数据
         // // https://github.com/GitWuJun/GeoJsonFileCrawler 这里的工具下载
         // jsonStore.getGeo("230100").then(({ features }: any) => {

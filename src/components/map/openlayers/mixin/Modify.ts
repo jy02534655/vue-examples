@@ -105,7 +105,7 @@ export class mixinModify extends Vue {
         // 根据interval绘制相同间隔的10个圈
         for (let i = interval; i <= interval * 10; i += interval) {
             // 画圆并添加到图层
-            me.addFeature(name, me.createCircleFeature([center, i, 360], null, line));
+            me.addFeature(name, me.createCircleFeature([center, i, 360], { style: line }));
             // 第一圈和最后一圈标识距离
             if (i == interval || i == interval * 10) {
                 // 添加距离标识
@@ -133,7 +133,7 @@ export class mixinModify extends Vue {
         style.text.text = label;
         center = me.rhumbDestination(center, distance, 90)
         // 添加距离标识
-        me.addFeature(name, me.createPoint(center, null, style));
+        me.addFeature(name, me.createPoint(center, { style }));
     }
     /**
      *
@@ -166,8 +166,11 @@ export class mixinModify extends Vue {
                 me.addModifyAngle({ center, name, interval, style: label, bearing: i });
             }
             // 添加辐射线
-            me.addFeature(name, me.createLineFeature([center, newPoint], null, style));
+            me.addFeature(name, me.createLineFeature([center, newPoint], { style }));
         }
+        // setTimeout(() => {
+        //     me.changeModifyAnglesText(name);
+        // }, 1000);
     }
     /**
      * 添加角度标识
@@ -195,8 +198,9 @@ export class mixinModify extends Vue {
             // 实际角度
             azimuth: azimuth,
             // 当前样式
-            oldStyle: style
-        }, style));
+            oldStyle: style,
+            style
+        }));
     }
     /**
      * 改变角度标识显示文字
