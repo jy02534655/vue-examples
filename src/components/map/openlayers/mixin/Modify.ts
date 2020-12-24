@@ -229,7 +229,9 @@ export class mixinModify extends Vue {
         })
     }
 
-
+    // 安全射界透明度
+    @Prop({ default: 0.5 })
+    readonly modifyAreaOpacity!: number;
     // 安全区与禁射区
     @Prop()
     readonly modifyArea!: Object;
@@ -291,12 +293,11 @@ export class mixinModify extends Vue {
             // 区域文字图层名称
             labelName = name + 'Label';
         // 创建一个新的图层
-        // 图层加一个透明样式
-        // 这样方便处理样式
-        // 避免多个扇形重叠时颜色不一致
         me.addLayer({
             className: 'ol-modify-layer',
             name: areaName,
+            // 安全射界透明度单独配置
+            opacity: me.modifyAreaOpacity,
             ...params
         });
         // 添加文字图层

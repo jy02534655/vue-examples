@@ -584,9 +584,5 @@ export default class ZbMapOpenlayers extends Vue {
             border-top-color: #ffcc33;
         }
     }
-
-    .ol-modify-layer {
-        opacity: 0.5;
-    }
 }
 </style>
