@@ -60,20 +60,20 @@ export default class index extends Vue {
         //         title: "区k划线"
         //     }
         // ],
-        layers: [
-            {
-                url: "http://11.1.1.49:9013/geoserver/gzwlw/wms",
-                layers: "gzwlw:city_region",
-                type: "base",
-                title: "市级"
-            },
-            {
-                url: "http://11.1.1.49:9013/geoserver/gzwlw/wms",
-                layers: "gzwlw:county_region",
-                type: "base",
-                title: "县级"
-            }
-        ],
+        // layers: [
+        //     {
+        //         url: "http://11.1.1.49:9013/geoserver/gzwlw/wms",
+        //         layers: "gzwlw:city_region",
+        //         type: "base",
+        //         title: "市级"
+        //     },
+        //     {
+        //         url: "http://11.1.1.49:9013/geoserver/gzwlw/wms",
+        //         layers: "gzwlw:county_region",
+        //         type: "base",
+        //         title: "县级"
+        //     }
+        // ],
         pointsData: [],
         pointsLayer: {
             style: ({ data }: any) => {

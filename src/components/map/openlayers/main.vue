@@ -12,17 +12,6 @@ import { transform, transformExtent } from "ol/proj";
 // geo模块
 import GeoJSON from "ol/format/GeoJSON";
 
-// 点位样式
-import {
-    Fill,
-    Stroke,
-    Circle,
-    Style,
-    Text,
-    RegularShape,
-    Icon
-} from "ol/style";
-
 import {
     isEmpty,
     isNumber,
@@ -35,9 +24,10 @@ import { mixinDraw } from "./mixin/Draw";
 import { mixinModify } from "./mixin/Modify";
 import { mixinFeature } from "./mixin/Feature";
 import { mixinLayer } from "./mixin/Layer";
+import { mixinStyle } from "./mixin/Style"
 @Component({
     name: "ZbMapOpenlayers",
-    mixins: [mixinDraw, mixinModify, mixinFeature, mixinLayer]
+    mixins: [mixinDraw, mixinModify, mixinFeature, mixinLayer, mixinStyle]
 })
 export default class ZbMapOpenlayers extends Vue {
     // #region  基础模块
@@ -301,99 +291,6 @@ export default class ZbMapOpenlayers extends Vue {
         me.loadLayer({ name: "pointsLayer", ...params }, { data });
     }
 
-    // #endregion
-
-    // #region 样式处理模块
-    // 根据参数生成配置
-    createStyle({
-        fill,
-        image,
-        stroke,
-        text,
-        backgroundFill,
-        backgroundStroke,
-        ...param
-    }: any = {}) {
-        const me = this as any,
-            data = me.clearObject({
-                fill: me.getFill(fill),
-                image: me.getImg(image),
-                stroke: me.getStroke(stroke),
-                text: me.getText(text),
-                backgroundFill: me.getFill(backgroundFill),
-                backgroundStroke: me.getStroke(backgroundStroke),
-                ...param
-            });
-        // console.log(data);
-        return data;
-    }
-
-    // 获取样式对象
-    getStyle(param: any) {
-        // https://openlayers.org/en/latest/apidoc/module-ol_style_Style-Style.html
-        return new Style(this.createStyle(param));
-    }
-
-    // 获取边框对象
-    getStroke(param: any) {
-        if (isPlainObject(param)) {
-            return new Stroke(param);
-        }
-        return param;
-    }
-    // 获取填充对象
-    getFill(param: any) {
-        if (isPlainObject(param)) {
-            return new Fill(param);
-        }
-        return param;
-    }
-    // 获取文字对象
-    getText(param: any) {
-        if (isPlainObject(param)) {
-            return new Text(this.createStyle(param));
-        }
-        return param;
-    }
-
-    // 获取图片对象
-    getImg({ type, ...param }: any = {}) {
-        const me = this as any;
-        if (me.isEmpty(param)) {
-            return null;
-        }
-        let img;
-        switch (type) {
-            case "regularShape":
-                // 获取正方形
-                img = me.getRegularShape(param);
-                break;
-            case "icon":
-                // 获取图标
-                img = me.getIcon(param);
-                break;
-            default:
-                // 默认获取圆形
-                img = me.getCircle(param);
-                break;
-        }
-        return img;
-    }
-    // 获取圆形
-    getCircle(param: any) {
-        // https://openlayers.org/en/latest/apidoc/module-ol_style_Circle-CircleStyle.html
-        return new Circle(this.createStyle(param));
-    }
-    // 获取正方形
-    getRegularShape(param: any) {
-        // https://openlayers.org/en/latest/apidoc/module-ol_style_RegularShape-RegularShape.html
-        return new RegularShape(this.createStyle(param));
-    }
-    // 获取图标
-    getIcon(param: any) {
-        // https://openlayers.org/en/latest/apidoc/module-ol_style_Icon-Icon.html
-        return new Icon(this.createStyle(param));
-    }
     // #endregion
 
     // #region  帮助模块

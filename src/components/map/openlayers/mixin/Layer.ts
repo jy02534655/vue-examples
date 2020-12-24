@@ -191,16 +191,7 @@ export class mixinLayer extends Vue {
         let layer: any, layerSource;
         if (style) {
             const me = this as any;
-            // 如果style是一个方法
-            if (isFunction(style)) {
-                // 这个方法返回的是一个配置
-                params.style = (data: any) => {
-                    // 重新处理以便通过配置返回样式
-                    return me.getStyle(style(data));
-                };
-            } else {
-                params.style = me.getStyle(style);
-            }
+            params.style = me.getStyle(style);
         }
         // 根据底图类型生成对应的底图和数据源对象
         switch (layerType) {
