@@ -64,6 +64,7 @@ export class mixinOverlay extends Vue {
     removeOverlayByName(overlayName: string) {
         this.removeOverlay({ overlayName });
     }
+
     /**
      * 根据特征移除覆盖物
      *
@@ -81,6 +82,7 @@ export class mixinOverlay extends Vue {
             map.removeOverlay(overlay);
         })
     }
+
     /**
      * 根据特征获取覆盖物集合
      *
@@ -94,6 +96,7 @@ export class mixinOverlay extends Vue {
         return filter(list, predicate);
     }
 
+    // #region  操作覆盖物html
     /**
      * 提示组件移除指定样式
      *
@@ -175,4 +178,5 @@ export class mixinOverlay extends Vue {
             assign(overlay.getElement(), data);
         }
     }
+    // #endregion
 }

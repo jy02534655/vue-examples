@@ -10,6 +10,7 @@ import { rhumbDestination, point as turfPoint, lineArc } from '@turf/turf'
 @Component({
 })
 export class mixinFeature extends Vue {
+    // #region  帮助模块
     /**
      * 转换角度，如果角度大于180则转换为正北方为0度的负角度
      *
@@ -83,6 +84,7 @@ export class mixinFeature extends Vue {
         sPoints.push(sPoints[0]);
         return new GeomPolygon([sPoints]);
     }
+    // #endregion
 
     /**
      * 创建扇形->设置样式->设置额外数据
@@ -189,10 +191,12 @@ export class mixinFeature extends Vue {
     addFeature(name: string, feature: any) {
         const me = this as any,
             // 根据图层获取数据源
-            source = me.getLayer(name).getSource();
+            source = me.getLayerSource(name);
         // 数据源添加几何对象
         source.addFeature(feature);
     }
+
+
     /**
      * 根据特征获取几何对象集合
      *
@@ -202,7 +206,26 @@ export class mixinFeature extends Vue {
      * @memberof mixinFeature
      */
     getFeatures(name: string, predicate: any): any {
-        const me = this as any, list = me.getLayer(name).getSource().getFeatures();
+        const me = this as any, list = me.getLayerSource(name).getFeatures();
         return filter(list, predicate);
+    }
+
+    /**
+     * 根据特征移除几何对象
+     *
+     * @param {string} name 图层名称
+     * @param {*} predicate 特征 (Array|Function|Object|string)
+     * @memberof mixinLayer
+     */
+    removeFeature(name: string, predicate: any) {
+        const me = this as any,
+            // 获取地图对象
+            source = me.getLayerSource(name),
+            // 根据特征获取覆盖物集合
+            list = me.getFeatures(predicate);
+        list.forEach((overlay: any) => {
+            // 移除覆盖物
+            source.removeFeature(overlay);
+        })
     }
 }

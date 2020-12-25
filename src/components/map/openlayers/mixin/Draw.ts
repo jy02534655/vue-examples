@@ -160,8 +160,6 @@ export class mixinDraw extends Vue {
     draw: any;
     // 当前画布类型
     drawType!: string;
-    // 绘图点对象
-    sketch: any;
     // 当前绘制点位对象
     geom: any;
     // 获取当前画布对象

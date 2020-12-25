@@ -183,6 +183,7 @@ export class mixinLayer extends Vue {
         }
         return layer;
     }
+
     /**
      * 创建图层
      *
@@ -228,6 +229,7 @@ export class mixinLayer extends Vue {
         // 返回底图对象
         return { layer, source: layerSource };
     }
+
     /**
      * 根据名称获取指定图层
      *
@@ -241,6 +243,7 @@ export class mixinLayer extends Vue {
         // 根据名称获取图层
         return find(layers, { name });
     }
+
     /**
      * 根据名称移除图层
      *
@@ -250,5 +253,16 @@ export class mixinLayer extends Vue {
     removeLayer(name: string) {
         const me = this as any;
         me.getMap().removeLayer(me.getLayer(name));
+    }
+
+    /**
+     *获取图层数据源
+     *
+     * @param {string} name 图层名称
+     * @return {*}
+     * @memberof mixinFeature
+     */
+    getLayerSource(name: string): any {
+        return this.getLayer(name).getSource();
     }
 }

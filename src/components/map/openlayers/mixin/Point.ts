@@ -38,10 +38,11 @@ export class mixinPoint extends Vue {
     /**
      * 添加点数据
      *
-     * @param {*} items
+     * @param {*} { data 数据, ...params 其他参数 }
+     * @return {*}
      * @memberof mixinPoint
      */
-    addPoints({ data, ...params }: any) {
+    addPoints({ data, ...params }: any): any {
         if (isEmpty(data)) return;
         const me = this as any,
             list: any = [];
