@@ -9,9 +9,6 @@ import { Map, View } from "ol";
 
 import { transform, transformExtent } from "ol/proj";
 
-// geo模块
-import GeoJSON from "ol/format/GeoJSON";
-
 import {
     isEmpty,
     isNumber,
@@ -28,6 +25,7 @@ import { mixinStyle } from "./mixin/Style";
 import { mixinPoint } from "./mixin/Point";
 import { mixinOverlay } from "./mixin/Overlay";
 import { mixinImageStatic } from "./mixin/ImageStatic";
+import { mixinGeo } from "./mixin/Geo"
 @Component({
     name: "ZbMapOpenlayers",
     mixins: [
@@ -38,7 +36,8 @@ import { mixinImageStatic } from "./mixin/ImageStatic";
         mixinStyle,
         mixinPoint,
         mixinOverlay,
-        mixinImageStatic
+        mixinImageStatic,
+        mixinGeo
     ]
 })
 export default class ZbMapOpenlayers extends Vue {
@@ -184,65 +183,6 @@ export default class ZbMapOpenlayers extends Vue {
     // 无值则不会转换
     @Prop()
     sourceProjection!: string;
-    // #endregion
-
-    // #region geo模块
-    // geo行政区划
-    @Prop()
-    geoCode!: any;
-    // 监听中心点数据
-    @Watch("geoCode", { immediate: true })
-    /**
-     * @description
-     * @param {any} v: any
-     */
-    updatedGeoCode(v: any) {
-        const me = this as any;
-        me.nextTickLoad(me.addGeoLayer, v);
-    }
-
-    /**
-     * 加载行政区划图层
-     *
-     * @param {string}  path 行政区划编码
-     */
-    addGeoLayer(path: string) {
-        const me = this as any,
-            basePath = path.substr(0, 2),
-            { layer, source } = me.createLayer({
-                style: ({ values_: data }: any) => {
-                    const name = data.name;
-                    return {
-                        fill: {
-                            color: `rgba(255,255,255,0.4)`
-                        },
-                        stroke: {
-                            color: "#3399CC",
-                            width: 1
-                        },
-                        text: {
-                            text: name
-                        }
-                    };
-                },
-                source: {
-                    // 行政区划编码前两位加0000组成父目录名称
-                    url: `./static/geo/${basePath}0000/${path}.json`,
-                    format: new GeoJSON()
-                }
-            });
-        // 监听事件
-        source.once("change", function () {
-            // 数据加载完毕后居中地图
-            if (source.getState() == "ready") {
-                me.getView().fit(source.getExtent(), me.getMap().getSize());
-            }
-        });
-        // 新增行政区划图层
-        me.getMap().addLayer(layer);
-        // 设置中心点，让图层先加载出来
-        me.setCenter([0, 0]);
-    }
     // #endregion
 
     // #region  帮助模块

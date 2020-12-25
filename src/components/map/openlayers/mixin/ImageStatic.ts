@@ -38,9 +38,10 @@ export class mixinImageStatic extends Vue {
      * @memberof mixinImage
      */
     addImageStaticlayers(v: any) {
-        const me = this as any, finalImageStatic = me.finalImageStatic;
+        const me = this as any,
+            params = me.finalImageStatic;
         v.forEach((source: any) => {
-            me.addLayer({ name: 'imageStatic', layerType: "ImageStatic", source, ...finalImageStatic }, true);
+            me.addLayer({ name: 'imageStatic', layerType: "ImageStatic", source, ...params }, true);
         })
     }
     /**
