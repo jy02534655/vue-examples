@@ -327,7 +327,7 @@ export class mixinModify extends Vue {
                 // 根据类型设值区域颜色
                 style.fill.color = areaColors[data.type]
                 // 创建扇形区域
-                const feature = me.createFanShapedFeature(data, {}, style)
+                const feature = me.createFanShapedFeature(data, { style })
                 // 添加扇形
                 me.addFeature(areaName, feature);
                 // 添加区域标识

@@ -133,7 +133,8 @@ export default class ZbMapOpenlayers extends Vue {
         const feature: any = map.getFeaturesAtPixel(evt.pixel)[0];
         let data;
         if (feature) {
-            data = feature.values_.data;
+            console.log(feature.data)
+            data = feature.data;
         }
         return { feature, data };
     }

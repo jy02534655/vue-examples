@@ -46,7 +46,7 @@ export class mixinFeature extends Vue {
      * @param {number} radius 圆的半径
      * @param {number} bearing1 开始角度 -180度 到 180度(正北方为0度)
      * @param {number} bearing2 结束角度 -180度 到 180度(正北方为0度)
-     * @return {*}
+     * @return {*} 坐标集
      * @memberof mixinFeature
      */
     lineArc(coordinate: any, radius: number, bearing1: number, bearing2: number): any {
@@ -64,7 +64,7 @@ export class mixinFeature extends Vue {
      * @param {number} radius2 结束半径(公里)
      * @param {number} bearing1 开始角度 -180度 到 180度(正北方为0度)
      * @param {number} bearing2 结束角度 -180度 到 180度(正北方为0度)
-     * @return {*}
+     * @return {*} 多边形
      * @memberof mixinFeature
      */
     fanShaped(coordinate: any, radius1: number, radius2: number, bearing1: number, bearing2: number): any {
@@ -81,34 +81,30 @@ export class mixinFeature extends Vue {
         })
         // 连接起点
         sPoints.push(sPoints[0]);
-        // 转换坐标系
-        sPoints.forEach(function (item: any) {
-            me.transform(item);
-        })
         return new GeomPolygon([sPoints]);
     }
 
     /**
-     * 创建一个扇形 对象
-     *
-     * @param {*} { coordinate, radius1, radius2, bearing1, bearing2 }
-     * @param {*} [data] 自定义配置
-     * @param {*} [style] 样式配置
-     * @return {*}  {*}
+     * 创建扇形->设置样式->设置额外数据
+     * 角度超过180会自动转换
+     * @param {*} { coordinate 中心点, radius1 开始半径(公里), radius2 结束半径(公里), bearing1 开始角度 , bearing2 结束角度}
+     * params [{ style 样式, ...data 额外数据}={}]
+     * @return {*}  几何对象
      * @memberof mixinFeature
      */
-    createFanShapedFeature({ coordinate, radius1, radius2, bearing1, bearing2 }: any, data?: any, style?: any): any {
-        return this.createFeature(this.fanShaped(coordinate, radius1, radius2, bearing1, bearing2), { data, style });
+    createFanShapedFeature({ coordinate, radius1, radius2, bearing1, bearing2 }: any, params: any): any {
+        return this.createFeature(this.fanShaped(coordinate, radius1, radius2, bearing1, bearing2), params);
     }
 
     /**
-     * 根据数据创建一个点
-     * @param data 数据
-     * @param {lonName} 经度字段名称
-     * @param {latName} 纬度字段名称
-     * @param {isBase64Points} 坐标点是否Base64数据
+     * 根据数据创建点->设置样式->设置额外数据
+     *
+     * @param {*} data 数据
+     * @param {*} { lonName 经度字段名称, latName 纬度字段名称, isBase64Points 坐标点是否Base64数据, style }
+     * @return {*} 几何对象
+     * @memberof mixinFeature
      */
-    createPointByData(data: any, { lonName, latName, isBase64Points, style }: any) {
+    createPointByData(data: any, { lonName, latName, isBase64Points, style }: any): any {
         let lon = get(data, lonName),
             lat = get(data, latName);
         if (isBase64Points) {
@@ -119,36 +115,34 @@ export class mixinFeature extends Vue {
     }
 
     /**
-     * 创建一个点
-     * @param coordinate 坐标
-     * @param data 自定义配置
-     * @param {*} style 样式配置
+     * 创建点->设置样式->设置额外数据
+     *
+     * @param {*} coordinate 坐标
+     * @param {*} params [{ style 样式, ...data 额外数据}={}]
+     * @return {*}   几何对象
+     * @memberof mixinFeature
      */
-    createPoint(coordinate: any, params: any) {
+    createPoint(coordinate: any, params: any): any {
         const me = this as any;
         return me.createFeature(
             {
-                geometry: new GeomPoint(me.transform(coordinate))
+                geometry: new GeomPoint(coordinate)
             },
             params
         );
     }
+
     /**
-     * 创建一个线对象
+     * 创建线段->设置样式->设置额外数据
      *
-     * @param {*} [coordinate 中心坐标, radius 圆距离中心位置, n 用多少个点绘制圆, sphereRadius 圆的可选半径]
-     * @param {*} data 自定义配置
-     * @param {*} style 样式配置
-     * @return {*}
+     * @param {*} coordinates 坐标集合
+     * @param {*} params [{ style 样式, ...data 额外数据}={}]
+     * @return {*}   几何对象
      * @memberof mixinFeature
      */
     createLineFeature(coordinates: any, params: any): any {
-        const me = this as any, list: any = [];
-        // 转换坐标系
-        coordinates.forEach(function (item: any) {
-            list.push(me.transform(item));
-        })
-        return me.createFeature(new GeomLine(list), params);
+        const me = this as any;
+        return me.createFeature(new GeomLine(coordinates), params);
     }
 
     /**
@@ -156,7 +150,7 @@ export class mixinFeature extends Vue {
      *
      * @param {*} [coordinate 中心坐标, radius 圆距离中心位置, n 用多少个点绘制圆, sphereRadius 圆的可选半径]
      * @param {*} params [{ style 样式, ...data 额外数据}={}]
-     * @return {*}  {*}
+     * @return {*}   几何对象
      * @memberof mixinFeature
      */
     createCircleFeature([coordinate, radius, n, sphereRadius]: any, params: any): any {
@@ -166,11 +160,11 @@ export class mixinFeature extends Vue {
 
     /**
      * 创建几何对象->设置样式->设置额外数据
-     * 返回几何对象
+     *
      *
      * @param {*} options 配置
      * @param {*} [{ style 样式, ...data 额外数据}={}]
-     * @return {*}  {*}
+     * @return {*}  几何对象
      * @memberof mixinFeature
      */
     createFeature(options: any, { style, ...data }: any = {}): any {
@@ -200,13 +194,14 @@ export class mixinFeature extends Vue {
         source.addFeature(feature);
     }
     /**
-     * 根据特征获取点位集合
+     * 根据特征获取几何对象集合
      *
      * @param {string} name 图层名称
      * @param {*} predicate 特征 (Array|Function|Object|string)
+     * @return {*} 几何对象集合
      * @memberof mixinFeature
      */
-    getFeatures(name: string, predicate: any) {
+    getFeatures(name: string, predicate: any): any {
         const me = this as any, list = me.getLayer(name).getSource().getFeatures();
         return filter(list, predicate);
     }

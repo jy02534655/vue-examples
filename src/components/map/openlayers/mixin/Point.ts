@@ -3,10 +3,12 @@ import { defaults, isEmpty } from "lodash";
 @Component({
 })
 export class mixinPoint extends Vue {
-
-
     // 点图层配置
-    @Prop()
+    @Prop({
+        default: function () {
+            return { zIndex: 6 }
+        }
+    })
     readonly pointsLayer!: Object;
 
     // 点数据
