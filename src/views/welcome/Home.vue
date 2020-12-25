@@ -10,6 +10,7 @@
         :drawList="map.drawList"
         :modifyData="modifyData"
         :modifyCenter="map.modifyCenter"
+        :imageStaticData="map.imageStaticData"
         @pointclick="onPointclick"
         @drawend="onDrawend"
     >
@@ -73,6 +74,13 @@ export default class index extends Vue {
         //         title: "县级"
         //     }
         // ],
+        imageStaticData: [
+            {
+                imageExtent: ["102.599", "22.79", "163.219", "30.13"],
+                url:
+                    "http://11.1.1.49:18122//warn-data/radar_img//PUZZLE/20200724/202007240648.png"
+            }
+        ],
         point: {
             style: ({ data }: any) => {
                 // console.log(data);
@@ -386,6 +394,35 @@ export default class index extends Vue {
         //         }
         //     });
         // });
+        setTimeout(() => {
+            me.map.imageStaticData = [
+                {
+                    imageExtent: ["106.34", "24.503", "110.484", "28.647"],
+                    url:
+                        "http://11.1.1.49:18122//warn-data/radar_img//RADAR/Z9855/20201203/Z_RADR_I_Z9855_20201203092052_P_DOR_CD_V_10_230_60.855.png"
+                },
+                {
+                    imageExtent: ["102.824", "23.016", "106.968", "27.16"],
+                    url:
+                        "http://11.1.1.49:18122//warn-data/radar_img//RADAR/Z9859/20201203/Z_RADR_I_Z9859_20201203092232_P_DOR_CD_V_10_230_60.859.png"
+                },
+                {
+                    imageExtent: ["103.227", "25.232", "107.371", "29.376"],
+                    url:
+                        "http://11.1.1.49:18122//warn-data/radar_img//RADAR/Z9857/20201203/Z_RADR_I_Z9857_20201203092213_P_DOR_CD_V_10_230_60.857.png"
+                },
+                {
+                    imageExtent: ["104.655", "24.517", "108.799", "28.661"],
+                    url:
+                        "http://11.1.1.49:18122//warn-data/radar_img//RADAR/Z9851/20201203/Z_RADR_I_Z9851_20201203092109_P_DOR_CD_V_10_230_60.851.png"
+                },
+                {
+                    imageExtent: ["104.839", "25.61", "108.983", "29.754"],
+                    url:
+                        "http://11.1.1.49:18122//warn-data/radar_img//RADAR/Z9852/20201203/Z_RADR_I_Z9852_20201203092313_P_DOR_CD_V_10_230_60.852.png"
+                }
+            ];
+        }, 5000);
     }
 }
 </script>

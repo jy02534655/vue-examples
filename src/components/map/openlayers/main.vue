@@ -26,10 +26,20 @@ import { mixinFeature } from "./mixin/Feature";
 import { mixinLayer } from "./mixin/Layer";
 import { mixinStyle } from "./mixin/Style";
 import { mixinPoint } from "./mixin/Point";
-import { mixinOverlay } from "./mixin/Overlay"
+import { mixinOverlay } from "./mixin/Overlay";
+import { mixinImageStatic } from "./mixin/ImageStatic";
 @Component({
     name: "ZbMapOpenlayers",
-    mixins: [mixinDraw, mixinModify, mixinFeature, mixinLayer, mixinStyle, mixinPoint, mixinOverlay]
+    mixins: [
+        mixinDraw,
+        mixinModify,
+        mixinFeature,
+        mixinLayer,
+        mixinStyle,
+        mixinPoint,
+        mixinOverlay,
+        mixinImageStatic
+    ]
 })
 export default class ZbMapOpenlayers extends Vue {
     // #region  基础模块
@@ -317,6 +327,7 @@ export default class ZbMapOpenlayers extends Vue {
         }
         return is ? item : null;
     }
+
     /**
      * 视图绘制完成执行指定方法
      * 参数不能为空

@@ -1,0 +1,55 @@
+import { Component, Vue, Prop, Watch } from 'vue-property-decorator';
+import { defaults } from "lodash"
+@Component({
+})
+export class mixinImageStatic extends Vue {
+    // 静态底图数据
+    @Prop()
+    imageStaticData!: any;
+    // 监听数据
+    @Watch("imageStaticData", { immediate: true })
+    updatedImageStaticData(v: any) {
+        const me = this as any;
+        me.$nextTick(() => {
+            // 添加前移除所有图层
+            me.clearImageStaticlayers();
+            if (!me.isEmpty(v)) {
+                me.addImageStaticlayers(v);
+            }
+        });
+    }
+
+    // 静态图片图层配置
+    @Prop()
+    readonly imageStatic!: Object;
+    // 默认配置
+    defaultImageStatic: any = {
+        zIndex: 6,
+        opacity: 0.7
+    }
+    // 最终配置
+    get finalImageStatic() {
+        return defaults(this.imageStatic, this.defaultImageStatic);
+    }
+    /**
+     * 根据图片数据添加静态图片层
+     *
+     * @param {*} v 图片数据
+     * @memberof mixinImage
+     */
+    addImageStaticlayers(v: any) {
+        const me = this as any, finalImageStatic = me.finalImageStatic;
+        v.forEach((source: any) => {
+            me.addLayer({ name: 'imageStatic', layerType: "ImageStatic", source, ...finalImageStatic }, true);
+        })
+    }
+    /**
+     * 清除所有静态图片层
+     *
+     * @memberof mixinImageStatic
+     */
+    clearImageStaticlayers() {
+        const me = this as any;
+        me.removeLayerByName('imageStatic');
+    }
+}

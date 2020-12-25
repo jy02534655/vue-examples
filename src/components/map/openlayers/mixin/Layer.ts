@@ -6,6 +6,7 @@ import TileWMS from "ol/source/TileWMS";
 // 图片模块
 import ImageLayer from "ol/layer/Image";
 import ImageWMS from "ol/source/ImageWMS";
+import ImageStatic from 'ol/source/ImageStatic'
 
 // 普通图层
 import VectorLayer from "ol/layer/Vector";
@@ -19,7 +20,7 @@ import "ol-layerswitcher/dist/ol-layerswitcher.css";
 import LayerSwitcher from "ol-layerswitcher";
 import { BaseLayerOptions, GroupLayerOptions } from "ol-layerswitcher";
 
-import { groupBy, isEmpty, find } from "lodash";
+import { groupBy, isEmpty, find, filter } from "lodash";
 @Component({
 })
 export class mixinLayer extends Vue {
@@ -170,11 +171,26 @@ export class mixinLayer extends Vue {
     * @return {*}
     * @memberof mixinLayer
     */
-    addLayer(params: any = {}): any {
+    /**
+     * 创建图层->添加图层
+     *
+     * @param {*} {
+     * name 图层名称 必须,
+     * layerType 图层类型 默认为普通图层,
+     * style 图层样式,
+     * source 数据源配置,
+     *  ...params 图层配置
+     * } params
+     * @param {boolean} [isMultiple=false] 是否支持重名
+     * @return {*}  当前图层
+     * @memberof mixinLayer
+     */
+    addLayer(params: any = {}, isMultiple: boolean = false): any {
         const me = this as any,
             { name } = params;
         // 根据图层名称获取图层
-        let layer: any = me.getLayer(name);
+        // 如果支持重名不获取
+        let layer: any = isMultiple ? false : me.getLayer(name);
         if (!layer) {
             // 如果图层不存在，创建图层
             layer = me.createLayer(params).layer;
@@ -215,6 +231,10 @@ export class mixinLayer extends Vue {
                 layer = new ImageLayer(params);
                 layerSource = new ImageWMS(source);
                 break;
+            case "ImageStatic":
+                layer = new ImageLayer(params);
+                layerSource = new ImageStatic(source);
+                break;
             default:
                 layer = new VectorLayer(params);
                 layerSource = new VectorSource(source);
@@ -238,7 +258,7 @@ export class mixinLayer extends Vue {
     getLayer(name: string) {
         const me = this as any,
             // 获取当前所以图层
-            layers = me.getMap().getLayers().getArray();
+            layers = me.getAllLayers();
         // console.log(find(layers, { name }))
         // 根据名称获取图层
         return find(layers, { name });
@@ -247,12 +267,54 @@ export class mixinLayer extends Vue {
     /**
      * 根据名称移除图层
      *
-     * @param {string} name
+     * @param {string} name 图层名称
      * @memberof mixinLayer
      */
-    removeLayer(name: string) {
+    removeLayerByName(name: string) {
+        this.removeLayer({ name })
+    }
+
+    /**
+     * 根据特征移除图层
+     *
+     * @param {*} predicate 特征 (Array|Function|Object|string)
+     * @memberof mixinLayer
+     */
+    removeLayer(predicate: any) {
+        const me = this as any,
+            // 根据特征获取图层集合
+            list = me.getLayers(predicate);
+        list.forEach((layer: any) => {
+            // 移除图层
+            me.getMap().removeLayer(layer);
+        })
+    }
+
+    /**
+     * 根据特征获取图层集合
+     *
+     * @param {*} predicate 特征 (Array|Function|Object|string)
+     * @return {*} 图层集合
+     * @memberof mixinFeature
+     */
+    getLayers(predicate: any): any {
+        const me = this as any,
+            // 获取当前所以图层
+            layers = me.getAllLayers();
+        // 根据名称获取图层
+        return filter(layers, predicate);
+    }
+
+    /**
+     * 获取所以图层
+     *
+     * @return {*} 图层集合
+     * @memberof mixinLayer
+     */
+    getAllLayers(): any {
         const me = this as any;
-        me.getMap().removeLayer(me.getLayer(name));
+        // 获取当前所以图层
+        return me.getMap().getLayers().getArray();
     }
 
     /**
