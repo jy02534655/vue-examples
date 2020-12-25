@@ -1,10 +1,8 @@
 import { Component, Vue, Prop, Emit } from 'vue-property-decorator';
 import { Control } from "ol/control";
 import Draw from "ol/interaction/Draw";
-import Overlay from "ol/Overlay";
 import { unByKey } from "ol/Observable";
 import { getArea, getLength } from "ol/sphere";
-
 import { defaults, assign, isEmpty, chunk } from "lodash";
 @Component({
 })
@@ -12,11 +10,7 @@ export class mixinDraw extends Vue {
     // 绘制结束抛出事件
     @Emit("drawend") drawend() { }
     // 可用绘制组件组
-    @Prop({
-        default: function () {
-            return []
-        }
-    })
+    @Prop()
     readonly drawList!: any;
 
     // 绘制组件组配置
@@ -79,9 +73,9 @@ export class mixinDraw extends Vue {
                     if (type) {
                         // 画布类型发生变化才创建画布
                         if (me.drawType != item) {
+                            me.addDraw(data.type);
                             // 标识当前画布类型
                             me.drawType = item;
-                            me.addDraw(data.type);
                         }
                     } else {
                         // 清除绘制数据
@@ -98,34 +92,21 @@ export class mixinDraw extends Vue {
             me.getMap().addControl(control);
         }
     }
-    // 画布浮动点样式名称
+    // 画布浮动点类型
     // 根据这个来清除浮动点
-    drawOverlayClassName: string = 'draw-overlay';
+    drawOverlayType: string = 'drawOverlay';
     // 清除画布
     clearDraw() {
         const me = this as any,
-            // 获取地图对象
-            map = me.getMap(),
-            // 画布浮动点样式名称
-            drawOverlayClassName = me.drawOverlayClassName,
-            // 当前地图浮动点集合
-            list = map.getOverlays().getArray(),
-            // 集合长度
-            length = list.length - 1;
-        // 清除画布线
-        me.getLayer('drawLayer').getSource().clear();
-        // 遍历删除浮动点
-        // 倒叙辩论避免删除后出现bug
-        for (let i = length; i >= 0; i--) {
-            const item = list[i];
-            // 根据浮动点样式名称来清除浮动点
-            if (drawOverlayClassName == item.options.className) {
-                map.removeOverlay(item)
-            }
+            layer = me.getLayer('drawLayer');
+        if (layer) {
+            // 清除画布线
+            layer.getSource().clear();
+            // 清除相关覆盖物
+            me.removeOverlay({ overlayType: me.drawOverlayType })
+            me.endDraw();
         }
-        me.endDraw();
     }
-
 
     // 画布图层式配置
     @Prop()
@@ -197,13 +178,13 @@ export class mixinDraw extends Vue {
      */
     addDraw(type: any = "LineString"): any {
         const me = this as any,
-        map = me.getMap(),
-         // 添加一个画布图层，用于保存绘制结果集
-        // 绘制点线样式由此图层决定
-        layer = me.addLayer({
-            name: 'drawLayer',
-            ...me.finalDrawLayer
-        });
+            map = me.getMap(),
+            // 添加一个画布图层，用于保存绘制结果集
+            // 绘制点线样式由此图层决定
+            layer = me.addLayer({
+                name: 'drawLayer',
+                ...me.finalDrawLayer
+            });
         // 如果之前有进行绘制，结束绘制
         me.endDraw();
         // 创建画布对象
@@ -234,48 +215,40 @@ export class mixinDraw extends Vue {
         // 监听鼠标移动到视图外事件
         map.getViewport().addEventListener("mouseout", function () {
             // 通过css隐藏提示
-            me.addTooltipElementClass("helpTooltip", "hidden");
+            me.addOverlayElementClass("helpTooltip", "hidden");
         });
 
         // 监听开始绘制事件
         draw.on("drawstart", function (evt: any) {
-            // 获取绘图对象
-            me.sketch = evt.feature;
-            // 获取当前位置
-            let tooltipCoord: any = evt.coordinate;
             // 监听点位绘制事件，动态设值提示语
-            me.listener = me.sketch
+            me.listener = evt.feature
                 .getGeometry()
                 .on("change", function (evt: any) {
-                    const geom = evt.target, type = me.drawType;
-                    let output;
-                    if (type == "polygon") {
-                        // 如果正在绘制多边形
-                        // 计算面积
-                        output = me.formatArea(geom);
-                        // 获取度量提示位置
-                        tooltipCoord = geom.getInteriorPoint().getCoordinates();
-                    } else if (type == "line") {
-                        // 如果正在绘制线
-                        // 计算距离
-                        output = me.formatLength(geom);
-                        // 获取度量提示位置
-                        tooltipCoord = geom.getLastCoordinate();
-                    }
-                    me.geom = geom;
+                    me.geom = evt.target;
+                    const { html,
+                        position } = me.getDrawInfo();
                     // 设值度量提示组件提示语
-                    me.setTooltipElementHtml('measureTooltip', output)
+                    me.setOverlayElementHtml('measureTooltip', html)
                     // 设置度量提示位置
-                    me.measureTooltip.setPosition(tooltipCoord);
+                    me.getOverlayByName('measureTooltip').setPosition(position);
                 });
         });
 
         // 监听绘制结束事件
         draw.on("drawend", function () {
-            // 将提示组件固定
-            me.setTooltipElementClass('measureTooltip', "ol-tooltip ol-tooltip-static")
-            // 设置提示组件偏移坐标
-            me.measureTooltip.setOffset([0, -7]);
+            const { html,
+                position } = me.getDrawInfo();
+            // 显示一个提示组件
+            me.createTooltip({
+                position: position,
+                positioning: "bottom-center",
+                offset: [0, -7]
+            }, {
+                overlayType: 'drawOverlay'
+            }, {
+                innerHTML: html,
+                className: 'ol-tooltip ol-tooltip-static'
+            })
             // 结束绘制
             me.endDraw();
             // 绘制结束抛出点选点位集合
@@ -300,15 +273,41 @@ export class mixinDraw extends Vue {
             map.un("pointermove", me.pointerMoveHandler);
             // 移除画布
             map.removeInteraction(draw);
-            // 移除提示组件
-            me.removeTooltip('helpTooltip');
+            // 移除相关覆盖物
+            me.removeOverlayByName('helpTooltip');
+            me.removeOverlayByName('measureTooltip');
             // 重置画布类型
             me.drawType = null;
             // 清除绘图对象
             me.draw = null;
-            // 清除
-            me.sketch = null;
             // console.log('endDraw');
+        }
+    }
+    /**
+     * 获取当前绘制数据
+     *
+     * @return {*}
+     * @memberof mixinDraw
+     */
+    getDrawInfo(): any {
+        const me = this as any, { geom, drawType } = me;
+        let html, position;
+        if (drawType == "polygon") {
+            // 如果正在绘制多边形
+            // 计算面积
+            html = me.formatArea(geom);
+            // 获取度量提示位置
+            position = geom.getInteriorPoint().getCoordinates();
+        } else if (drawType == "line") {
+            // 如果正在绘制线
+            // 计算距离
+            html = me.formatLength(geom);
+            // 获取度量提示位置
+            position = geom.getLastCoordinate();
+        }
+        return {
+            html,
+            position
         }
     }
     /**
@@ -365,34 +364,32 @@ export class mixinDraw extends Vue {
             return;
         }
         const me: any = this,
-            { sketch, finalDrawControls: options, drawType } = me;
+            { finalDrawControls: options, drawType } = me;
         // 绘制开始提示语
         let helpMsg: string = options.helpMsg;
         // 如果正在绘制中
-        if (sketch) {
+        if (drawType) {
             // 获取对应提示语
             helpMsg = options[drawType].helpMsg;
         }
         // 设置帮助提示语
-        me.setTooltipElementHtml('helpTooltip', helpMsg)
+        me.setOverlayElementHtml('helpTooltip', helpMsg)
         // 设值提示组件位置
-        me.helpTooltip.setPosition(evt.coordinate);
+        me.getOverlayByName("helpTooltip").setPosition(evt.coordinate);
         // 提示组件取消隐藏状态
-        me.removeTooltipElementClass('helpTooltip', "hidden");
+        me.removeOverlayElementClass('helpTooltip', "hidden");
     }
 
 
-    // 帮助提示dom
-    helpTooltip: any;
     /**
      * 创建一个新的帮助提示
      */
     createHelpTooltip() {
-        // 创建前移除已有的帮助提示组件
-        this.removeTooltip("helpTooltip")
         this.createTooltip({
-            tipName: "helpTooltip",
-            cls: "hidden"
+            offset: [15, 0],
+            positioning: "center-left"
+        }, { overlayName: "helpTooltip", overlayType: 'drawOverlay' }, {
+            className: 'hidden'
         });
     }
 
@@ -403,10 +400,9 @@ export class mixinDraw extends Vue {
      */
     createMeasureTooltip() {
         this.createTooltip({
-            tipName: "measureTooltip",
             positioning: "bottom-center",
             offset: [0, -15]
-        });
+        }, { overlayName: 'measureTooltip', overlayType: 'drawOverlay' });
     }
     /**
      * 创建一个提示组件
@@ -419,119 +415,14 @@ export class mixinDraw extends Vue {
      *     }={}]
      * @memberof mixinDraw
      */
-    createTooltip({
-        tipName,
-        cls = "",
-        offset = [15, 0],
-        positioning = "center-left"
-    }: any = {}) {
+    createTooltip(options: any, data: any, elementOptions: any = {}) {
         const me = this as any,
             // 创建一个容器
             element = document.createElement("div");
-        // 设值样式
-        element.className = `ol-tooltip ${cls}`;
+        assign(element, elementOptions);
+        options.element = element;
         // 创建一个提示对象
-        const tooltip = new Overlay({
-            element: element,
-            offset: offset,
-            positioning: positioning,
-            className: me.drawOverlayClassName
-        });
-        // 保存组件
-        me[tipName] = tooltip;
-        // 向地图中添加组件
-        me.getMap().addOverlay(tooltip);
-
-    }
-
-    /**
-     * 移除指定提示组件
-     *
-     * @param {string} name 组件名称
-     * @memberof mixinDraw
-     */
-    removeTooltip(name: string) {
-        const me = this as any, tip = me[name];
-        if (tip) {
-            // 如果组件存在，则移除
-            me.getMap().removeOverlay(tip);
-            // 设置为空
-            me[name] = null;
-        }
-    }
-    /**
-     * 提示组件移除指定样式
-     *
-     * @param {string} name 组件名称
-     * @param {string} cls 待移除样式
-     * @memberof mixinDraw
-     */
-    removeTooltipElementClass(name: string, cls: string) {
-        this.changeTooltipElementClass(name, cls);
-    }
-    /**
-     * 提示组件新增指定样式
-     *
-     * @param {string} name 组件名称
-     * @param {string} cls 待添加样式
-     * @memberof mixinDraw
-     */
-    addTooltipElementClass(name: string, cls: string) {
-        this.changeTooltipElementClass(name, cls, true);
-    }
-    /**
-     * 提示组件新增/移除指定样式
-     *
-     * @param {string} name 组件名称
-     * @param {string} cls 待处理样式
-     * @param {boolean} [isAdd=false] 是否新增
-     * @memberof mixinDraw
-     */
-    changeTooltipElementClass(name: string, cls: string, isAdd: boolean = false): any {
-        const me = this as any, tip = me[name];
-        if (tip) {
-            // 找到组件已有样式
-            const classList = tip.element.firstChild.classList
-            if (isAdd) {
-                // 添加样式
-                classList.add(cls);
-            } else {
-                // 移除样式
-                classList.remove(cls);
-            }
-        }
-    }
-    /**
-     * 提示组件设置样式
-     *
-     * @param {string} name 组件名称
-     * @param {*} className 样式名称
-     * @memberof mixinDraw
-     */
-    setTooltipElementClass(name: string, className: any) {
-        this.setTooltipElement(name, { className })
-    }
-    /**
-     * 提示组件设置html
-     *
-     * @param {string} name 组件名称
-     * @param {*} innerHTML 指定html
-     * @memberof mixinDraw
-     */
-    setTooltipElementHtml(name: string, innerHTML: any) {
-        this.setTooltipElement(name, { innerHTML })
-    }
-    /**
-     * 提示组件设置树形
-     *
-     * @param {string} name 组件名称
-     * @param {*} data 属性配置
-     * @memberof mixinDraw
-     */
-    setTooltipElement(name: string, data: any) {
-        const me = this as any, tip = me[name];
-        if (tip) {
-            assign(tip.element.firstChild, data);
-        }
+        const overlay = me.createOverlay(options, data);
+        me.addOverlay(overlay);
     }
 }

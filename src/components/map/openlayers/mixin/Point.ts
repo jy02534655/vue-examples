@@ -51,4 +51,5 @@ export class mixinPoint extends Vue {
         });
         me.loadLayer({ name: 'pointsLayer', ...me.pointsLayer }, list);
     }
+
 }

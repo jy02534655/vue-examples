@@ -241,4 +241,14 @@ export class mixinLayer extends Vue {
         // 根据名称获取图层
         return find(layers, { name });
     }
+    /**
+     * 根据名称移除图层
+     *
+     * @param {string} name
+     * @memberof mixinLayer
+     */
+    removeLayer(name: string) {
+        const me = this as any;
+        me.getMap().removeLayer(me.getLayer(name));
+    }
 }

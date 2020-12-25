@@ -7,10 +7,24 @@ export class mixinModify extends Vue {
     // 安全射界中心点
     @Prop()
     modifyCenter!: any;
-    @Watch('modifyCenter', { immediate: true })
-    updatemodifyCenter(v: any) {
+
+    // 安全区与禁射区数据
+    @Prop()
+    modifyData!: any;
+    // 综合数据
+    get modifyBigData() {
+        return { list: this.modifyData, center: this.modifyCenter }
+    }
+    // 监听数据
+    @Watch("modifyBigData", { immediate: true })
+    updatedModifyBigData({ list, center }: any) {
         const me = this as any;
-        me.nextTickLoad(me.addModifyLayer, v);
+        if (!isEmpty(list) && !isEmpty(center)) {
+            // 创建图层并绘制安全射界
+            me.nextTickLoad(me.addModifyLayer, center);
+            // 创建图层并绘制安全/禁射区域
+            me.nextTickLoad(me.addModifyArea, { list, center });
+        }
     }
 
     // 安全射界绘制配置
@@ -270,20 +284,7 @@ export class mixinModify extends Vue {
         return defaults(this.modifyArea, this.defaultModifyArea);
     }
 
-    // 安全区与禁射区数据
-    @Prop()
-    modifyData!: any;
-    get modifyBigData() {
-        return { list: this.modifyData, center: this.modifyCenter }
-    }
-    // 监听数据
-    @Watch("modifyBigData", { immediate: true })
-    updatedModifyBigData({ list, center }: any) {
-        const me = this as any;
-        if (!isEmpty(list) && !isEmpty(center)) {
-            me.nextTickLoad(me.addModifyArea, { list, center });
-        }
-    }
+
     /**
      *
      * 添加安全区与禁射区
@@ -357,4 +358,5 @@ export class mixinModify extends Vue {
             style
         }));
     }
+
 }

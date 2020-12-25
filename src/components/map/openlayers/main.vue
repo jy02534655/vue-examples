@@ -26,9 +26,10 @@ import { mixinFeature } from "./mixin/Feature";
 import { mixinLayer } from "./mixin/Layer";
 import { mixinStyle } from "./mixin/Style";
 import { mixinPoint } from "./mixin/Point";
+import { mixinOverlay } from "./mixin/Overlay"
 @Component({
     name: "ZbMapOpenlayers",
-    mixins: [mixinDraw, mixinModify, mixinFeature, mixinLayer, mixinStyle, mixinPoint]
+    mixins: [mixinDraw, mixinModify, mixinFeature, mixinLayer, mixinStyle, mixinPoint, mixinOverlay]
 })
 export default class ZbMapOpenlayers extends Vue {
     // #region  基础模块
@@ -133,7 +134,6 @@ export default class ZbMapOpenlayers extends Vue {
         const feature: any = map.getFeaturesAtPixel(evt.pixel)[0];
         let data;
         if (feature) {
-            console.log(feature.data)
             data = feature.data;
         }
         return { feature, data };
