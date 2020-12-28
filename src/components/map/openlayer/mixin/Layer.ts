@@ -16,46 +16,35 @@ import { groupBy, isEmpty, find, filter } from "lodash";
 @Component({
 })
 export class mixinLayer extends Vue {
-    // #region  基础图层
-    // 基础图层配置
+    // #region  底图组
+    // 底图配置
     @Prop()
-    // 底图配置组
-    // url:请求路径
-    // params: 请求参数
-    // type:  分组类型 base 底图 map 数据图
-    // title: 标题
-    // layertype: 底图类型 Tile 瓦片 Image 图片
-    // layers:[{
-    //     url: "http://11.1.1.92:47880/geoserver/ls/wms",
-    //     layers: "ls:dx",
-    //     type: "base",
-    //     title: "电子"
-    // },
-    // {
-    //     url: "http://11.1.1.92:47880/geoserver/ls/wms",
-    //     layers: "ls:dz",
-    //     type: "base",
-    //     title: "地形"
-    // },
-    // {
-    //     url: "http://11.1.1.92:47880/geoserver/ls/wms",
-    //     layers: "ls:wx",
-    //     type: "base",
-    //     title: "卫星"
-    // },
-    // {
-    //     url: "http://11.1.1.92:47880/geoserver/ls/wms",
-    //     layers: "ls:heliu",
-    //     type: "map",
-    //     title: "河流"
-    // },
-    // {
-    //     url: "http://11.1.1.92:47880/geoserver/ls/wms",
-    //     layers: "ls:xian",
-    //     type: "map",
-    //     title: "区划线"
-    // }];
-    //
+    // layers: [
+    //     {
+    //         // 请求路径
+    //         url: "http://11.1.1.49:9013/geoserver/gzwlw/wms",
+    //         // 请求参数
+    //         params: {
+    //             layers: "gzwlw:city_region"
+    //         },
+    //         // 分组类型 base:底图 map:数据图
+    //         // 设值为base的底图同时只能存在一个
+    //         type: "base",
+    //         // 标题 用于分组显示
+    //         title: "市级",
+    //         // 底图类型 Tile:瓦片 Image:图片
+    //         layertype: "Tile"
+    //     },
+    //     {
+    //         url: "http://11.1.1.49:9013/geoserver/gzwlw/wms",
+    //         params: {
+    //             layers: "gzwlw:county_region"
+    //         },
+    //         type: "base",
+    //         title: "县级",
+    //         layertype: "Tile"
+    //     }
+    // ]
     layers!: any;
     /**
      * 监听底图配置组
@@ -143,7 +132,7 @@ export class mixinLayer extends Vue {
             layerList.push(layer);
         });
         // 生成底图组
-        const maps:any = new LayerGroup({
+        const maps: any = new LayerGroup({
             // 标题
             title: title,
             // 底图组数据
