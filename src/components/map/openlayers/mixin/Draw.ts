@@ -3,6 +3,7 @@ import { Control } from "ol/control";
 import Draw from "ol/interaction/Draw";
 import { unByKey } from "ol/Observable";
 import { getArea, getLength } from "ol/sphere";
+import { lineString as turfLineString, length as turfLength } from '@turf/turf'
 import { defaults, assign, isEmpty, chunk } from "lodash";
 @Component({
 })
@@ -35,6 +36,14 @@ export class mixinDraw extends Vue {
             btn: {
                 title: '绘制多边形',
                 className: "ico ico-polygon"
+            }
+        },
+        circle: {
+            type: 'Circle',
+            helpMsg: '单击此处可继续绘制圆',
+            btn: {
+                title: '绘制圆',
+                className: "ico ico-circle"
             }
         },
         clear: {
@@ -95,18 +104,7 @@ export class mixinDraw extends Vue {
     // 画布浮动点类型
     // 根据这个来清除浮动点
     drawOverlayType: string = 'drawOverlay';
-    // 清除画布
-    clearDraw() {
-        const me = this as any,
-            layer = me.getLayer('drawLayer');
-        if (layer) {
-            // 清除画布线
-            layer.getSource().clear();
-            // 清除相关覆盖物
-            me.removeOverlay({ overlayType: me.drawOverlayType })
-            me.endDraw();
-        }
-    }
+
 
     // 画布图层式配置
     @Prop()
@@ -247,11 +245,28 @@ export class mixinDraw extends Vue {
                 innerHTML: html,
                 className: 'ol-tooltip ol-tooltip-static'
             })
-            // 结束绘制
-            me.endDraw();
             // 绘制结束抛出点选点位集合
             me.drawend(chunk(me.geom.flatCoordinates, 2));
+            // 结束绘制
+            me.endDraw();
         });
+    }
+
+    /**
+     * 清除画布
+     *
+     * @memberof mixinDraw
+     */
+    clearDraw() {
+        const me = this as any,
+            layer = me.getLayer('drawLayer');
+        if (layer) {
+            // 清除画布线
+            layer.getSource().clear();
+            // 清除相关覆盖物
+            me.removeOverlay({ overlayType: me.drawOverlayType })
+            me.endDraw();
+        }
     }
 
     /**
@@ -278,6 +293,8 @@ export class mixinDraw extends Vue {
             me.drawType = null;
             // 清除绘图对象
             me.draw = null;
+            // 清除标点集合
+            me.geom = null;
             // console.log('endDraw');
         }
     }
@@ -290,18 +307,31 @@ export class mixinDraw extends Vue {
     getDrawInfo(): any {
         const me = this as any, { geom, drawType } = me;
         let html, position;
-        if (drawType == "polygon") {
-            // 如果正在绘制多边形
-            // 计算面积
-            html = me.formatArea(geom);
-            // 获取度量提示位置
-            position = geom.getInteriorPoint().getCoordinates();
-        } else if (drawType == "line") {
-            // 如果正在绘制线
-            // 计算距离
-            html = me.formatLength(geom);
-            // 获取度量提示位置
-            position = geom.getLastCoordinate();
+        switch (drawType) {
+            case "polygon":
+                // 如果正在绘制多边形
+                // 计算面积
+                html = me.formatArea(geom);
+                // 获取度量提示位置
+                position = geom.getInteriorPoint().getCoordinates();
+                break;
+            case "line":
+                // 如果正在绘制线
+                // 计算距离
+                html = me.formatLength(geom);
+                console.log(geom)
+                // 获取度量提示位置
+                position = geom.getLastCoordinate();
+                break;
+            case "circle":
+                // 如果正在绘制圆
+                // 计算面积
+                html = me.formatCircle(geom);
+                // 获取度量提示位置
+                position = geom.getFirstCoordinate();
+                break;
+            default:
+                break;
         }
         return {
             html,
@@ -310,15 +340,15 @@ export class mixinDraw extends Vue {
     }
     /**
      * 计算距离
-     * @param {LineString} line The line.
+     * @param {LineString} geom The line.
      * @return {string} The formatted length.
      */
-    formatLength(line: any): string {
+    formatLength(geom: any): string {
         // console.log(line);
         const me = this as any,
             // 计算距离
-            length = getLength(line, { projection: me.projection });
-        var output;
+            length = getLength(geom, { projection: me.projection });
+        let output;
         // 转换单位
         if (length > 100) {
             output = Math.round((length / 1000) * 100) / 100 + " " + "km";
@@ -329,14 +359,28 @@ export class mixinDraw extends Vue {
     }
 
     /**
+     * 计算圆面积
+     *
+     * @param {*} geom
+     * @return {*}
+     * @memberof mixinDraw
+     */
+    formatCircle(geom: any): any {
+        // 根据起点和终点计算圆面积
+        const data: any = turfLineString(chunk(geom.flatCoordinates, 2)),
+            area = (Math.PI * Math.pow(turfLength(data), 2)).toFixed(2);
+        return area + "m<sup>2</sup>";
+    }
+
+    /**
      * 计算面积
-     * @param {Polygon} polygon The polygon.
+     * @param {Polygon} geom The polygon.
      * @return {string} Formatted area.
      */
-    formatArea(polygon: any): string {
+    formatArea(geom: any): string {
         const me = this as any,
             // 计算面积
-            area = getArea(polygon, { projection: me.projection });
+            area = getArea(geom, { projection: me.projection });
         let output;
         // 转换单位
         if (area > 10000) {
@@ -366,7 +410,7 @@ export class mixinDraw extends Vue {
         // 绘制开始提示语
         let helpMsg: string = options.helpMsg;
         // 如果正在绘制中
-        if (drawType) {
+        if (me.geom) {
             // 获取对应提示语
             helpMsg = options[drawType].helpMsg;
         }
@@ -386,7 +430,10 @@ export class mixinDraw extends Vue {
         this.createTooltip({
             offset: [15, 0],
             positioning: "center-left"
-        }, { overlayName: "helpTooltip", overlayType: 'drawOverlay' }, {
+        }, {
+            overlayName: "helpTooltip",
+            overlayType: this.drawOverlayType
+        }, {
             className: 'hidden'
         });
     }
@@ -400,7 +447,10 @@ export class mixinDraw extends Vue {
         this.createTooltip({
             positioning: "bottom-center",
             offset: [0, -15]
-        }, { overlayName: 'measureTooltip', overlayType: 'drawOverlay' });
+        }, {
+            overlayName: 'measureTooltip',
+            overlayType: this.drawOverlayType
+        });
     }
     /**
      * 创建一个提示组件

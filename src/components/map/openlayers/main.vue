@@ -3,12 +3,12 @@
 </template>
 <script lang="ts">
 import { Component, Vue, Prop, Watch, Emit } from "vue-property-decorator";
+// 基础样式
 import "ol/ol.css";
 // 基础模块
 import { Map, View } from "ol";
-
+// 帮助方法
 import { transform, transformExtent } from "ol/proj";
-
 import {
     isEmpty,
     isNumber,
@@ -17,15 +17,24 @@ import {
     defaults,
     get
 } from "lodash";
+// 绘制模块
 import { mixinDraw } from "./mixin/Draw";
+// 安全射界模块
 import { mixinModify } from "./mixin/Modify";
+// 几何对象模块
 import { mixinFeature } from "./mixin/Feature";
+// 图层模块
 import { mixinLayer } from "./mixin/Layer";
+// 样式处理模块
 import { mixinStyle } from "./mixin/Style";
+// 点模块
 import { mixinPoint } from "./mixin/Point";
+// 覆盖物模块
 import { mixinOverlay } from "./mixin/Overlay";
+// 静态底图模块
 import { mixinImageStatic } from "./mixin/ImageStatic";
-import { mixinGeo } from "./mixin/Geo"
+// geo行政区划模块
+import { mixinGeo } from "./mixin/Geo";
 @Component({
     name: "ZbMapOpenlayers",
     mixins: [
@@ -59,6 +68,18 @@ export default class ZbMapOpenlayers extends Vue {
         return this.map;
     }
 
+    // 默认坐标系配置
+    // 有EPSG:4326和EPSG:3857
+    @Prop({
+        default: "EPSG:4326"
+    })
+    projection!: string;
+
+    // 数据源坐标系
+    // 无值则不会转换
+    @Prop()
+    sourceProjection!: string;
+
     // 视图配置
     @Prop()
     readonly viewConfig!: Object;
@@ -71,12 +92,12 @@ export default class ZbMapOpenlayers extends Vue {
     // 最终配置
     get finalViewConfig() {
         const me = this as any,
-            params: any = me.viewConfig,
-            extent = params.extent;
-        if (extent) {
-            // 设置地图范围
-            params.extent = me.transformExtent(extent);
-        }
+            params: any = me.viewConfig;
+            // extent = params.extent;
+        // if (extent) {
+        //     // 设置地图范围
+        //     params.extent = me.transformExtent(extent);
+        // }
         // 设值地图坐标系
         params.projection = me.projection;
         return defaults(params, me.defaultsViewConfig);
@@ -160,7 +181,8 @@ export default class ZbMapOpenlayers extends Vue {
     updatedCenter(v: any) {
         const me = this as any;
         if (v) {
-            me.nextTickLoad(me.setCenter, me.transform(v));
+            me.nextTickLoad(me.setCenter, v);
+            // me.nextTickLoad(me.setCenter, me.transform(v));
         }
     }
     /**
@@ -172,17 +194,6 @@ export default class ZbMapOpenlayers extends Vue {
         this.getView().setCenter(v);
     }
 
-    // 默认坐标系配置
-    // 有EPSG:4326和EPSG:3857
-    @Prop({
-        default: "EPSG:4326"
-    })
-    projection!: string;
-
-    // 数据源坐标系
-    // 无值则不会转换
-    @Prop()
-    sourceProjection!: string;
     // #endregion
 
     // #region  帮助模块
@@ -328,6 +339,9 @@ export default class ZbMapOpenlayers extends Vue {
         }
         .ico-clear:before {
             mask-image: url("ico/clear.svg");
+        }
+        .ico-circle:before {
+            mask-image: url("ico/circle.svg");
         }
     }
 

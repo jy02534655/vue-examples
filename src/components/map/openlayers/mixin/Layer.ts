@@ -1,16 +1,8 @@
 import { Component, Vue, Prop, Watch } from 'vue-property-decorator';
-// 瓦片模块
-import TileLayer from "ol/layer/Tile";
-import TileWMS from "ol/source/TileWMS";
-
-// 图片模块
-import ImageLayer from "ol/layer/Image";
-import ImageWMS from "ol/source/ImageWMS";
-import ImageStatic from 'ol/source/ImageStatic'
-
-// 普通图层
-import VectorLayer from "ol/layer/Vector";
-import VectorSource from "ol/source/Vector";
+// 入场
+import { Tile as TileLayer, Image as ImageLayer, Vector as VectorLayer } from "ol/layer";
+// 数据源
+import { TileWMS, ImageStatic, ImageWMS, Vector as VectorSource } from "ol/source"
 
 // 底图分组
 import LayerGroup from "ol/layer/Group";

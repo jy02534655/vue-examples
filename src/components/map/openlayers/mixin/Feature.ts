@@ -1,9 +1,7 @@
 import { Component, Vue } from 'vue-property-decorator';
 import { circular as circularPolygon } from 'ol/geom/Polygon';
 import Feature from 'ol/Feature';
-import GeomPoint from "ol/geom/Point";
-import GeomLine from 'ol/geom/LineString';
-import GeomPolygon from 'ol/geom/Polygon';
+import { LineString, Point, Polygon } from 'ol/geom';
 import { get, assign, filter, toFinite, reverse } from "lodash";
 import { Base64 } from "js-base64";
 import { rhumbDestination, point as turfPoint, lineArc } from '@turf/turf'
@@ -82,7 +80,7 @@ export class mixinFeature extends Vue {
         })
         // 连接起点
         sPoints.push(sPoints[0]);
-        return new GeomPolygon([sPoints]);
+        return new Polygon([sPoints]);
     }
     // #endregion
 
@@ -128,7 +126,7 @@ export class mixinFeature extends Vue {
         const me = this as any;
         return me.createFeature(
             {
-                geometry: new GeomPoint(coordinate)
+                geometry: new Point(coordinate)
             },
             params
         );
@@ -144,7 +142,7 @@ export class mixinFeature extends Vue {
      */
     createLineFeature(coordinates: any, params: any): any {
         const me = this as any;
-        return me.createFeature(new GeomLine(coordinates), params);
+        return me.createFeature(new LineString(coordinates), params);
     }
 
     /**
