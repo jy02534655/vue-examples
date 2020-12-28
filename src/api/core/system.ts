@@ -15,7 +15,9 @@ export function getSiderBar() {
         { "id": 14, name: '地图', url: 'antvMap', type: 2, parentid: 1 },
 
 
-        { "id": 2, name: 'openlayers', url: 'index', type: 1, parentid: 0 },
+        { "id": 2, name: 'openlayer', url: 'index', type: 1, parentid: 0 },
+        { "id": 21, name: '基础底图', url: 'OpenlayerBase', type: 2, parentid: 2 },
+
 
         { "id": 3, name: 'element', url: '', type: 1, parentid: 0 },
         { "id": 31, name: '进度条动画', url: 'elementProgress', type: 2, parentid: 3 }

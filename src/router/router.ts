@@ -39,6 +39,9 @@ export default [{
             path: 'index', name: "index", meta: { cache: true, title: "首页", noAuth: true },
             component: () => import('@/views/welcome/Home.vue')
         }, {
+            path: 'OpenlayerBase', name: "OpenlayerBase", meta: { cache: true, title: "基础底图", noAuth: true },
+            component: () => import('@/views/openlayer/Base.vue')
+        }, {
             path: 'antvHome', name: "antvHome", meta: { cache: true, title: "简单图表", noAuth: true },
             component: () => import('@/views/antv/Home.vue')
         }, {

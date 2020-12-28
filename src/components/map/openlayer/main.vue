@@ -60,47 +60,13 @@ export default class ZbMapOpenlayers extends Vue {
 
     // 定义地图对象
     map: any = null;
+
     /**
      * 获取地图对象
      * @returns {any}
      */
     getMap() {
         return this.map;
-    }
-
-    // 默认坐标系配置
-    // 有EPSG:4326和EPSG:3857
-    @Prop({
-        default: "EPSG:4326"
-    })
-    projection!: string;
-
-    // 数据源坐标系
-    // 无值则不会转换
-    @Prop()
-    sourceProjection!: string;
-
-    // 视图配置
-    @Prop()
-    readonly viewConfig!: Object;
-    // 默认配置
-    defaultsViewConfig: Object = {
-        minZoom: 0,
-        zoom: 12,
-        maxZoom: 28
-    };
-    // 最终配置
-    get finalViewConfig() {
-        const me = this as any,
-            params: any = me.viewConfig;
-            // extent = params.extent;
-        // if (extent) {
-        //     // 设置地图范围
-        //     params.extent = me.transformExtent(extent);
-        // }
-        // 设值地图坐标系
-        params.projection = me.projection;
-        return defaults(params, me.defaultsViewConfig);
     }
 
     /**
@@ -111,6 +77,31 @@ export default class ZbMapOpenlayers extends Vue {
         return this.getMap().getView();
     }
 
+    // 视图配置
+    @Prop()
+    readonly viewConfig!: Object;
+    // 默认配置
+    defaultsViewConfig: Object = {
+        // 默认坐标系配置
+        // 有EPSG:4326和EPSG:3857
+        // 如无必要请勿修改
+        projection: "EPSG:4326",
+        minZoom: 0,
+        zoom: 12,
+        maxZoom: 28
+    };
+    // 最终配置
+    get finalViewConfig() {
+        const me = this as any,
+            params: any = me.viewConfig;
+        // extent = params.extent;
+        // if (extent) {
+        //     // 设置地图范围
+        //     params.extent = me.transformExtent(extent);
+        // }
+        return defaults(params, me.defaultsViewConfig);
+    }
+
     /**
      * @description
      */
@@ -118,6 +109,7 @@ export default class ZbMapOpenlayers extends Vue {
         // 初始化地图
         this.initMap();
     }
+
     /**
      * 初始化地图
      * @description
@@ -185,6 +177,7 @@ export default class ZbMapOpenlayers extends Vue {
             // me.nextTickLoad(me.setCenter, me.transform(v));
         }
     }
+
     /**
      * 设置中心点
      *
@@ -221,37 +214,6 @@ export default class ZbMapOpenlayers extends Vue {
         return pickBy(o, (item: any) => {
             return !me.isEmpty(item);
         });
-    }
-    /**
-     *  根据配置转换坐标
-     * @param {any} coordinate: any 待转化坐标
-     */
-    transform(coordinate: any) {
-        return this.transformFun(coordinate, transform);
-    }
-    /**
-     *  转换范围坐标
-     * @param {any} coordinate: any 待转化坐标范围
-     */
-    transformExtent(coordinate: any) {
-        return this.transformFun(coordinate, transformExtent);
-    }
-    /**
-     * 根据方法转换坐标
-     * @param {any} coordinate: any 待转化坐标
-     * @param {any} fun: Function 转换方法
-     */
-    transformFun(coordinate: any, fun: Function) {
-        const {
-            // 当前数据格式
-            sourceProjection,
-            // 目标数据格式
-            projection
-        } = this as any;
-        // 当前数据格式不为空或者不相同时则调用转换方法转换数据
-        return !sourceProjection || sourceProjection == projection
-            ? coordinate
-            : fun(coordinate, sourceProjection, projection);
     }
 
     /**
@@ -293,6 +255,57 @@ export default class ZbMapOpenlayers extends Vue {
             });
         }
     }
+
+    // #region  预留模块(暂未使用)
+    // 默认坐标系配置
+    // 有EPSG:4326和EPSG:3857
+    // 暂未使用
+    @Prop({
+        default: "EPSG:4326"
+    })
+    projection!: string;
+
+    // 数据源坐标系
+    // 无值则不会转换
+    // 暂未使用
+    @Prop()
+    sourceProjection!: string;
+    /**
+     *  根据配置转换坐标
+     *  暂未使用
+     * @param {any} coordinate: any 待转化坐标
+     */
+    transform(coordinate: any) {
+        return this.transformFun(coordinate, transform);
+    }
+    /**
+     *  转换范围坐标
+     *  暂未使用
+     * @param {any} coordinate: any 待转化坐标范围
+     */
+    transformExtent(coordinate: any) {
+        return this.transformFun(coordinate, transformExtent);
+    }
+    /**
+     *  根据方法转换坐标
+     *  暂未使用
+     * @param {any} coordinate: any 待转化坐标
+     * @param {any} fun: Function 转换方法
+     */
+    transformFun(coordinate: any, fun: Function) {
+        const {
+            // 当前数据格式
+            sourceProjection,
+            // 目标数据格式
+            projection
+        } = this as any;
+        // 当前数据格式不为空或者不相同时则调用转换方法转换数据
+        return !sourceProjection || sourceProjection == projection
+            ? coordinate
+            : fun(coordinate, sourceProjection, projection);
+    }
+    // #endregion
+
     // #endregion
 }
 </script>

@@ -65,14 +65,34 @@ export class mixinLayer extends Vue {
         const me = this as any;
         me.nextTickLoad(me.addLayers, v);
     }
+
+    // 底图组字段映射配置
+    @Prop({
+        default: function () {
+            return {
+                url: "url",
+                layers: "layers",
+                type: 'type',
+                title: 'title'
+            }
+        }
+    })
+    readonly layersFieldConfig!: number;
+
     /**
      * 根据底图配置组添加底图
      * @param {any} v: any 配置组数据
      */
     addLayers(v: any) {
         const me = this as any,
-            // 将数据根据类型分组
-            data = groupBy(v, "type");
+            fieldConfig = me.layersFieldConfig,
+            list: any = [];
+        // 根据字段映射配置读取数据
+        v.forEach((item: any) => {
+            list.push(me.getDataByConfig(item, fieldConfig));
+        })
+        // 将数据根据类型分组
+        const data = groupBy(list, "type");
         if (!isEmpty(data)) {
             const { map, base } = data;
             // 添加底图
