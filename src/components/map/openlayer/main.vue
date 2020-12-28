@@ -79,9 +79,9 @@ export default class ZbMapOpenlayers extends Vue {
 
     // 视图配置
     @Prop()
-    readonly viewConfig!: Object;
+    readonly view!: Object;
     // 默认配置
-    defaultsViewConfig: Object = {
+    defaultsView: Object = {
         // 默认坐标系配置
         // 有EPSG:4326和EPSG:3857
         // 如无必要请勿修改
@@ -91,15 +91,8 @@ export default class ZbMapOpenlayers extends Vue {
         maxZoom: 28
     };
     // 最终配置
-    get finalViewConfig() {
-        const me = this as any,
-            params: any = me.viewConfig;
-        // extent = params.extent;
-        // if (extent) {
-        //     // 设置地图范围
-        //     params.extent = me.transformExtent(extent);
-        // }
-        return defaults(params, me.defaultsViewConfig);
+    get finalView() {
+        return defaults(this.view, this.defaultsView);
     }
 
     /**
@@ -121,7 +114,7 @@ export default class ZbMapOpenlayers extends Vue {
             // 在当前视图中直接绘制
             // 不使用id是为了避免id重复
             target: me.$el,
-            view: new View(me.finalViewConfig),
+            view: new View(me.finalView),
             ...me.mapConfig
         }));
 
@@ -179,7 +172,7 @@ export default class ZbMapOpenlayers extends Vue {
     }
 
     /**
-     * 设置中心点
+     * 设置中心点,同center配置
      *
      * @param {any}  v 中心点
      */
