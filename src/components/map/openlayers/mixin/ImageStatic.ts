@@ -25,7 +25,11 @@ export class mixinImageStatic extends Vue {
     // 默认配置
     defaultImageStatic: any = {
         zIndex: 6,
-        opacity: 0.7
+        opacity: 0.7,
+        fieldConfig: {
+            imageExtent: "imageExtent",
+            url: "url"
+        }
     }
     // 最终配置
     get finalImageStatic() {
@@ -39,8 +43,9 @@ export class mixinImageStatic extends Vue {
      */
     addImageStaticlayers(v: any) {
         const me = this as any,
-            params = me.finalImageStatic;
+          { fieldConfig, ...params } = me.finalImageStatic;
         v.forEach((source: any) => {
+            source = me.getDataByConfig(source, fieldConfig);
             me.addLayer({ name: 'imageStatic', layerType: "ImageStatic", source, ...params }, true);
         })
     }
