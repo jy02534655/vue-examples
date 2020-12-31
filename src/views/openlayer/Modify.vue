@@ -143,6 +143,7 @@ export default class OpenlayerModify extends Vue {
         // 安全射界绘制配置
         // 以下为默认配置
         // 为了展示效果interval配置不是默认配置
+        // 还可以配置createLayer方法中的普通图层配置参数
         modify: {
             // 图层名称
             name: "modifyLayer",
@@ -196,6 +197,7 @@ export default class OpenlayerModify extends Vue {
         // 安全区与禁射区透明度
         modifyAreaOpacity: 0.5,
         // 安全区与禁射区绘制配置
+        // 还可以配置createLayer方法中的普通图层配置参数
         defaultModifyArea: {
             // 字段映射配置
             // 对应modifyData中的数据，任何一字段没值都不会显示
