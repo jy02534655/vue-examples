@@ -1,5 +1,5 @@
 import { Component, Vue, Watch, Prop } from 'vue-property-decorator';
-import { isEmpty, defaults, cloneDeep, toFinite } from "lodash";
+import { isEmpty, set, defaultsDeep, cloneDeep, toFinite } from "lodash";
 import { bearingToAzimuth } from "@turf/turf"
 @Component({
 })
@@ -20,6 +20,8 @@ export class mixinModify extends Vue {
     updatedModifyBigData({ list, center }: any) {
         const me = this as any;
         if (!isEmpty(list) && !isEmpty(center)) {
+            // 清除旧数据
+            me.nextTickLoad(me.clearModify);
             // 创建图层并绘制安全射界
             me.nextTickLoad(me.addModifyLayer, center);
             // 创建图层并绘制安全/禁射区域
@@ -35,8 +37,8 @@ export class mixinModify extends Vue {
         // 图层名称
         name: "modifyLayer",
         // 画圆间隔(米)
-        interval: 10000,
-        // 圆配置
+        interval: 1000,
+        // 圆样式配置
         circle: {
             // 线
             line: {
@@ -58,7 +60,7 @@ export class mixinModify extends Vue {
                 }
             }
         },
-        // 辐射线
+        // 辐样式射线
         line: {
             // 线
             line: {
@@ -81,8 +83,9 @@ export class mixinModify extends Vue {
     }
     // 最终配置
     get finalModify() {
-        return defaults(this.modify, this.defaultModify);
+        return defaultsDeep(this.modify, this.defaultModify);
     }
+
     /**
      * 以中心点绘制安全射界
      *
@@ -100,6 +103,7 @@ export class mixinModify extends Vue {
         // 画辐射线
         me.addModifyLine({ name, center, interval }, line);
     }
+
     /**
      * 绘制安全射界范围
      *
@@ -127,6 +131,7 @@ export class mixinModify extends Vue {
             }
         }
     }
+
     /**
      * 添加距离标识
      *
@@ -149,6 +154,7 @@ export class mixinModify extends Vue {
         // 添加距离标识
         me.addFeature(name, me.createPoint(center, { style }));
     }
+
     /**
      *
      *
@@ -186,6 +192,10 @@ export class mixinModify extends Vue {
         //     me.changeModifyAnglesText(name);
         // }, 1000);
     }
+
+    // 安全射界角度标识类型
+    modifyFeatureType: string = 'modifyAngle';
+
     /**
      * 添加角度标识
      *
@@ -208,7 +218,7 @@ export class mixinModify extends Vue {
         // 添加角度标识
         me.addFeature(name, me.createPoint(textPoint, {
             // 标识，用于查询
-            featureType: 'modifyAngle',
+            featureType: me.modifyFeatureType,
             // 实际角度
             azimuth: azimuth,
             // 当前样式
@@ -216,6 +226,7 @@ export class mixinModify extends Vue {
             style
         }));
     }
+
     /**
      * 改变角度标识显示文字
      *
@@ -225,7 +236,7 @@ export class mixinModify extends Vue {
      */
     changeModifyAnglesText(name: string, isdensity: boolean = true) {
         const me = this as any,
-            list = me.getFeatures(name, { featureType: 'modifyAngle' });
+            list = me.getFeatures(name, { featureType: me.modifyFeatureType });
         list.forEach((feature: any) => {
             const {
                 // 实际角度
@@ -247,15 +258,16 @@ export class mixinModify extends Vue {
         })
     }
 
-    // 安全射界透明度
+    // 安全区与禁射区透明度
     @Prop({ default: 0.5 })
     readonly modifyAreaOpacity!: number;
-    // 安全区与禁射区
+    // 安全区与禁射区绘制配置
     @Prop()
     readonly modifyArea!: Object;
     // 默认配置
     defaultModifyArea: any = {
         // 字段映射配置
+        // 对应modifyData中的数据，任何一字段没值都不会显示
         fieldConfig: {
             type: "type",
             label: "name",
@@ -281,9 +293,8 @@ export class mixinModify extends Vue {
     }
     // 最终配置
     get finalModifyArea() {
-        return defaults(this.modifyArea, this.defaultModifyArea);
+        return defaultsDeep(this.modifyArea, this.defaultModifyArea);
     }
-
 
     /**
      *
@@ -326,7 +337,7 @@ export class mixinModify extends Vue {
                 // 区域样式
                 const style = cloneDeep(area);
                 // 根据类型设值区域颜色
-                style.fill.color = areaColors[data.type]
+                set(style, 'fill.color', areaColors[data.type])
                 // 创建扇形区域
                 const feature = me.createFanShapedFeature(data, { style })
                 // 添加扇形
@@ -336,6 +347,7 @@ export class mixinModify extends Vue {
             }
         })
     }
+
     /**
      *
      * 添加区域标识
@@ -349,8 +361,8 @@ export class mixinModify extends Vue {
      */
     addModifyAreaLabel({ name, feature, label, style }: any) {
         const me = this as any;
-        // 设值文字
-        style.text.text = label;
+        // 设置文字
+        set(style, 'text.text', label);
         me.addFeature(name, me.createFeature({
             // 区域对象中心点
             geometry: feature.getGeometry().getInteriorPoint()
@@ -359,4 +371,24 @@ export class mixinModify extends Vue {
         }));
     }
 
+    /**
+     * 清除所有安全射界
+     * 注意这是根据modify.name图层名称配置来清除对应的图层
+     * 在开发中图层命名不要以此名称开头，否则会被清除掉
+     *
+     * @memberof mixinModify
+     */
+    clearModify() {
+        const me = this as any,
+            // 安全射界图层名称
+            layerName = me.finalModify.name;
+        me.removeLayer(function (item: any) {
+            const name = item.name;
+            if (name) {
+                // 凡是以安全射界图层名称开头的图层都被移除掉
+                return name.indexOf(layerName) == 0;
+            }
+            return false
+        })
+    }
 }

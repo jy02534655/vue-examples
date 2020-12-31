@@ -48,6 +48,9 @@ export default [{
             path: 'OpenlayerDraw', name: "OpenlayerDraw", meta: { cache: true, title: "绘制插件", noAuth: true },
             component: () => import('@/views/openlayer/Draw.vue')
         }, {
+            path: 'OpenlayerModify', name: "OpenlayerModify", meta: { cache: true, title: "安全射界", noAuth: true },
+            component: () => import('@/views/openlayer/Modify.vue')
+        }, {
             path: 'antvHome', name: "antvHome", meta: { cache: true, title: "简单图表", noAuth: true },
             component: () => import('@/views/antv/Home.vue')
         }, {

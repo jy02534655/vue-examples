@@ -19,6 +19,7 @@ export function getSiderBar() {
         { "id": 21, name: '基础底图', url: 'OpenlayerBase', type: 2, parentid: 2 },
         { "id": 22, name: '行政区划', url: 'OpenlayerGeo', type: 2, parentid: 2 },
         { "id": 23, name: '绘制插件', url: 'OpenlayerDraw', type: 2, parentid: 2 },
+        { "id": 24, name: '安全射界', url: 'OpenlayerModify', type: 2, parentid: 2 },
 
 
         { "id": 3, name: 'element', url: '', type: 1, parentid: 0 },

@@ -5,7 +5,7 @@
     :drawControls="map.drawControls" 绘制组件组配置
     :drawLayer="map.drawLayer" 画布图层配置
     :drawConfig="map.drawConfig" 画布配置
-    :geoCode="map.geoCode" 行政区划编码
+    :geoCode="map.geoCode" 行政区划编码 geoCode/layers必须配置一个
     :drawList="map.drawList" 画布可用模块
     @drawend="onDrawend" 绘制结束后抛出事件
     -->
