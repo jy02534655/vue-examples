@@ -35,6 +35,8 @@ import { mixinOverlay } from "./mixin/Overlay";
 import { mixinImageStatic } from "./mixin/ImageStatic";
 // geo行政区划模块
 import { mixinGeo } from "./mixin/Geo";
+// 交互扩展模块
+import { mixinInteraction } from "./mixin/Interaction";
 @Component({
     name: "ZbMapOpenlayers",
     mixins: [
@@ -46,7 +48,8 @@ import { mixinGeo } from "./mixin/Geo";
         mixinPoint,
         mixinOverlay,
         mixinImageStatic,
-        mixinGeo
+        mixinGeo,
+        mixinInteraction
     ]
 })
 export default class ZbMapOpenlayers extends Vue {
