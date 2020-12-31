@@ -8,6 +8,7 @@
         :geoCode="map.geoCode"
         :point="map.point"
         :drawList="map.drawList"
+        :modify="map.modify"
         :modifyData="modifyData"
         :modifyCenter="map.modifyCenter"
         :imageStaticData="map.imageStaticData"
@@ -24,37 +25,40 @@ import zbMapOpenlayers from "@/components/map/openlayer/main.vue";
 export default class index extends Vue {
     map: any = {
         modifyCenter: [107, 27],
+        modify: {
+            interval: 10000
+        },
         // center: [0, 0],
         viewConfig: {
             // extent: [100, 25, 110, 35]
         },
         // 底图配置组
-        layers: [
-            {
-                // 请求路径
-                url: "http://11.1.1.49:9013/geoserver/gzwlw/wms",
-                // 请求参数
-                params: {
-                    layers: "gzwlw:city_region"
-                },
-                // 分组类型 base:底图 map:数据图
-                // 设值为base的底图同时只能存在一个
-                type: "base",
-                // 标题 用于分组显示
-                title: "市级",
-                // 底图类型 Tile:瓦片 Image:图片
-                layertype: "Tile"
-            },
-            {
-                url: "http://11.1.1.49:9013/geoserver/gzwlw/wms",
-                params: {
-                    layers: "gzwlw:county_region"
-                },
-                type: "base",
-                title: "县级",
-                layertype: "Tile"
-            }
-        ],
+        // layers: [
+        //     {
+        //         // 请求路径
+        //         url: "http://11.1.1.49:9013/geoserver/gzwlw/wms",
+        //         // 请求参数
+        //         params: {
+        //             layers: "gzwlw:city_region"
+        //         },
+        //         // 分组类型 base:底图 map:数据图
+        //         // 设值为base的底图同时只能存在一个
+        //         type: "base",
+        //         // 标题 用于分组显示
+        //         title: "市级",
+        //         // 底图类型 Tile:瓦片 Image:图片
+        //         layertype: "Tile"
+        //     },
+        //     {
+        //         url: "http://11.1.1.49:9013/geoserver/gzwlw/wms",
+        //         params: {
+        //             layers: "gzwlw:county_region"
+        //         },
+        //         type: "base",
+        //         title: "县级",
+        //         layertype: "Tile"
+        //     }
+        // ],
         imageStaticData: [
             {
                 imageExtent: ["102.599", "22.79", "163.219", "30.13"],
@@ -345,24 +349,7 @@ export default class index extends Vue {
     created() {
         const me = this as any,
             data = me.pointData;
-        //   {
-        //     id: 1,
-        //     name: "农牧场作业点",
-        //     code: "520181012",
-        //     deptcode: "520181",
-        //     deptname: "清镇市",
-        //     longitude: "MTA3LjQ2NjY2NjY3",
-        //     latitude: "MjUuMzQ5OTk5OTk5OTk5OTk4",
-        //     altitude: "",
-        //     wlwid: 37,
-        //     jobid: null,
-        //     state: "0",
-        //     spare1: null,
-        //     spare2: null,
-        //     spare3: null,
-        //     spare4: null
-        // },
-        // me.map.point.data = data;
+        me.map.point.data = data;
         // // 读取全国数据用来生成下载指令去下载geo数据
         // // https://github.com/GitWuJun/GeoJsonFileCrawler 这里的工具下载
         // jsonStore.getGeo("230100").then(({ features }: any) => {
