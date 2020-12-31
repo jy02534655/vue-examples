@@ -28,20 +28,33 @@ export default class index extends Vue {
         viewConfig: {
             // extent: [100, 25, 110, 35]
         },
-        // layers: [
-        //     {
-        //         url: "http://11.1.1.49:9013/geoserver/gzwlw/wms",
-        //         layers: "gzwlw:city_region",
-        //         type: "base",
-        //         title: "市级"
-        //     },
-        //     {
-        //         url: "http://11.1.1.49:9013/geoserver/gzwlw/wms",
-        //         layers: "gzwlw:county_region",
-        //         type: "base",
-        //         title: "县级"
-        //     }
-        // ],
+        // 底图配置组
+        layers: [
+            {
+                // 请求路径
+                url: "http://11.1.1.49:9013/geoserver/gzwlw/wms",
+                // 请求参数
+                params: {
+                    layers: "gzwlw:city_region"
+                },
+                // 分组类型 base:底图 map:数据图
+                // 设值为base的底图同时只能存在一个
+                type: "base",
+                // 标题 用于分组显示
+                title: "市级",
+                // 底图类型 Tile:瓦片 Image:图片
+                layertype: "Tile"
+            },
+            {
+                url: "http://11.1.1.49:9013/geoserver/gzwlw/wms",
+                params: {
+                    layers: "gzwlw:county_region"
+                },
+                type: "base",
+                title: "县级",
+                layertype: "Tile"
+            }
+        ],
         imageStaticData: [
             {
                 imageExtent: ["102.599", "22.79", "163.219", "30.13"],
@@ -349,7 +362,7 @@ export default class index extends Vue {
         //     spare3: null,
         //     spare4: null
         // },
-        me.map.point.data = data;
+        // me.map.point.data = data;
         // // 读取全国数据用来生成下载指令去下载geo数据
         // // https://github.com/GitWuJun/GeoJsonFileCrawler 这里的工具下载
         // jsonStore.getGeo("230100").then(({ features }: any) => {
@@ -391,7 +404,6 @@ export default class index extends Vue {
         //         }
         //     ];
         // }, 5000);
-
     }
 }
 </script>

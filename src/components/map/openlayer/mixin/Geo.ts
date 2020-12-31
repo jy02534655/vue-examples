@@ -1,7 +1,7 @@
 import { Component, Vue, Prop, Watch } from 'vue-property-decorator';
 // geo模块
 import GeoJSON from "ol/format/GeoJSON";
-import { defaults, set } from "lodash"
+import { defaultsDeep, set } from "lodash"
 @Component({
 })
 export class mixinGeo extends Vue {
@@ -34,7 +34,7 @@ export class mixinGeo extends Vue {
     }
     // 最终配置
     get finalGeoStyle() {
-        return defaults(this.geoStyle, this.defaultGeoStyle);
+        return defaultsDeep(this.geoStyle, this.defaultGeoStyle);
     }
 
     /**
@@ -51,6 +51,7 @@ export class mixinGeo extends Vue {
             { layer, source } = me.createLayer({
                 name: 'geoLayer',
                 style: ({ values_: data }: any) => {
+                    // 设置行政区域名称
                     set(style, 'text.text', data.name);
                     return style;
                 },
@@ -62,7 +63,7 @@ export class mixinGeo extends Vue {
             });
         // 监听事件
         source.once("change", function () {
-            // 数据加载完毕后居中地图
+            // 数据加载完毕自动居中地图并放调整到合适大小
             if (source.getState() == "ready") {
                 me.getView().fit(source.getExtent(), me.getMap().getSize());
             }

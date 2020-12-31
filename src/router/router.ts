@@ -45,6 +45,9 @@ export default [{
             path: 'OpenlayerGeo', name: "OpenlayerGeo", meta: { cache: true, title: "行政区划", noAuth: true },
             component: () => import('@/views/openlayer/Geo.vue')
         }, {
+            path: 'OpenlayerDraw', name: "OpenlayerDraw", meta: { cache: true, title: "绘制插件", noAuth: true },
+            component: () => import('@/views/openlayer/Draw.vue')
+        }, {
             path: 'antvHome', name: "antvHome", meta: { cache: true, title: "简单图表", noAuth: true },
             component: () => import('@/views/antv/Home.vue')
         }, {

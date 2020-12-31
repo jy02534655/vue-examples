@@ -1,10 +1,10 @@
 import { Component, Vue, Prop, Emit } from 'vue-property-decorator';
 import { Control } from "ol/control";
-import Draw from "ol/interaction/Draw";
+import { Draw } from 'ol/interaction';
 import { unByKey } from "ol/Observable";
 import { getArea, getLength } from "ol/sphere";
 import { lineString as turfLineString, length as turfLength } from '@turf/turf'
-import { defaults, assign, isEmpty, chunk } from "lodash";
+import { cloneDeep, defaultsDeep, assign, isEmpty, chunk } from "lodash";
 @Component({
 })
 export class mixinDraw extends Vue {
@@ -21,15 +21,24 @@ export class mixinDraw extends Vue {
     defaultDrawControls: any = {
         // 绘制开始提示语
         helpMsg: '单击此处开始绘图',
+        // 绘制线配置
         line: {
+            // 绘制类型
+            // 可用绘制类型如下
+            // 请勿随意更改
+            // https://openlayers.org/en/latest/apidoc/module-ol_geom_GeometryType.html
             type: 'LineString',
             // 绘制提示语
             helpMsg: '单击此处可继续绘制线条',
+            // 控件按钮
             btn: {
+                // 提示文案
                 title: '绘制线',
+                // 按钮样式
                 className: "ico ico-line"
             }
         },
+        // 绘制多边形配置
         polygon: {
             type: 'Polygon',
             helpMsg: '单击此处可继续绘制多边形',
@@ -38,6 +47,7 @@ export class mixinDraw extends Vue {
                 className: "ico ico-polygon"
             }
         },
+        // 绘制圆配置
         circle: {
             type: 'Circle',
             helpMsg: '单击此处可继续绘制圆',
@@ -46,6 +56,7 @@ export class mixinDraw extends Vue {
                 className: "ico ico-circle"
             }
         },
+        // 清除功能
         clear: {
             btn: {
                 title: '清除',
@@ -55,7 +66,7 @@ export class mixinDraw extends Vue {
     }
     // 最终配置
     get finalDrawControls() {
-        return defaults(this.drawControls, this.defaultDrawControls);
+        return defaultsDeep(this.drawControls, this.defaultDrawControls);
     }
 
     // 添加扩展组件组
@@ -99,14 +110,16 @@ export class mixinDraw extends Vue {
             const control = new Control({ element: element });
             // 向地图中添加组件
             me.getMap().addControl(control);
+            // 禁用鼠标双击缩放
+            me.changeInteractionActive('doubleClickZoom')
         }
     }
+
     // 画布浮动点类型
     // 根据这个来清除浮动点
     drawOverlayType: string = 'drawOverlay';
 
-
-    // 画布图层式配置
+    // 画布图层配置
     @Prop()
     readonly drawLayer!: Object;
     // 默认配置
@@ -123,35 +136,37 @@ export class mixinDraw extends Vue {
     };
     // 最终配置
     get finalDrawLayer() {
-        return defaults(this.drawLayer, this.defaultsDrawLayer);
+        return defaultsDeep(this.drawLayer, this.defaultsDrawLayer);
     }
 
-    // 画布样式配置
+    // 画布配置
     @Prop()
-    readonly drawStyle!: Object;
+    readonly drawConfig!: Object;
     // 默认配置
-    defaultsDrawStyle: Object = {
-        fill: {
-            color: "rgba(255, 255, 255, 0.2)"
-        },
-        stroke: {
-            color: "rgba(0, 0, 0, 0.5)",
-            lineDash: [10, 10],
-            width: 2
-        },
-        image: {
-            radius: 5,
-            stroke: {
-                color: "rgba(0, 0, 0, 0.7)"
-            },
+    defaultsDrawdrawConfig: Object = {
+        style: {
             fill: {
                 color: "rgba(255, 255, 255, 0.2)"
+            },
+            stroke: {
+                color: "rgba(0, 0, 0, 0.5)",
+                lineDash: [10, 10],
+                width: 2
+            },
+            image: {
+                radius: 5,
+                stroke: {
+                    color: "rgba(0, 0, 0, 0.7)"
+                },
+                fill: {
+                    color: "rgba(255, 255, 255, 0.2)"
+                }
             }
         }
     };
     // 最终配置
-    get finalDrawStyle() {
-        return defaults(this.drawStyle, this.defaultsDrawStyle);
+    get finalDrawdrawConfig() {
+        return defaultsDeep(this.drawConfig, this.defaultsDrawdrawConfig);
     }
 
     // 当前画布对象
@@ -159,11 +174,13 @@ export class mixinDraw extends Vue {
     // 当前画布类型
     drawType!: string;
     // 当前绘制点位对象
-    geom: any;
+    drawGeom: any;
+
     // 获取当前画布对象
     getDraw() {
         return this.draw;
     }
+
     /**
      * 添加画布
      *
@@ -180,19 +197,19 @@ export class mixinDraw extends Vue {
             layer = me.addLayer({
                 name: 'drawLayer',
                 ...me.finalDrawLayer
-            });
+            }), params = cloneDeep(me.finalDrawdrawConfig);
         // 如果之前有进行绘制，结束绘制
         me.endDraw();
+        // 数据源和画布图层数据源一致
+        // 这样画布画的线才能保存
+        // 保存的画布线样式由这个图层决定
+        params.source = layer.getSource();
+        // 绘制类型
+        params.type = type;
+        // 样式
+        params.style = me.getStyle(params.style);
         // 创建画布对象
-        const draw = new Draw({
-            // 数据源和画布图层数据源一致
-            // 这样画布画的线才能保存
-            // 保存的画布线样式由这个图层决定
-            source: layer.getSource(),
-            type: type,
-            style: me.getStyle(me.finalDrawStyle)
-        });
-
+        const draw = new Draw(params);
         // 把画布添加到地图中
         map.addInteraction(draw);
 
@@ -209,10 +226,7 @@ export class mixinDraw extends Vue {
         map.on("pointermove", me.pointerMoveHandler);
 
         // 监听鼠标移动到视图外事件
-        map.getViewport().addEventListener("mouseout", function () {
-            // 通过css隐藏提示
-            me.addOverlayElementClass("helpTooltip", "hidden");
-        });
+        map.getViewport().addEventListener("mouseout", me.onDrawMouseout);
 
         // 监听开始绘制事件
         draw.on("drawstart", function (evt: any) {
@@ -220,7 +234,7 @@ export class mixinDraw extends Vue {
             me.listener = evt.feature
                 .getGeometry()
                 .on("change", function (evt: any) {
-                    me.geom = evt.target;
+                    me.drawGeom = evt.target;
                     const { html,
                         position } = me.getDrawInfo();
                     // 设值度量提示组件提示语
@@ -246,14 +260,14 @@ export class mixinDraw extends Vue {
                 className: 'ol-tooltip ol-tooltip-static'
             })
             // 绘制结束抛出点选点位集合
-            me.drawend(chunk(me.geom.flatCoordinates, 2));
+            me.drawend(me.drawType, chunk(me.drawGeom.flatCoordinates, 2));
             // 结束绘制
             me.endDraw();
         });
     }
 
     /**
-     * 清除画布
+     * 结束绘制并清除画布
      *
      * @memberof mixinDraw
      */
@@ -265,6 +279,7 @@ export class mixinDraw extends Vue {
             layer.getSource().clear();
             // 清除相关覆盖物
             me.removeOverlay({ overlayType: me.drawOverlayType })
+            // 结束绘制
             me.endDraw();
         }
     }
@@ -284,20 +299,24 @@ export class mixinDraw extends Vue {
             unByKey(me.listener);
             // 移除监听鼠标移动到点事件
             map.un("pointermove", me.pointerMoveHandler);
+            // 移除监听鼠标移动到视图外事件
+            map.getViewport().removeEventListener("mouseout", me.onDrawMouseout);
             // 移除画布
             map.removeInteraction(draw);
             // 移除相关覆盖物
             me.removeOverlayByName('helpTooltip');
             me.removeOverlayByName('measureTooltip');
+
             // 重置画布类型
             me.drawType = null;
             // 清除绘图对象
             me.draw = null;
             // 清除标点集合
-            me.geom = null;
+            me.drawGeom = null;
             // console.log('endDraw');
         }
     }
+
     /**
      * 获取当前绘制数据
      *
@@ -305,7 +324,7 @@ export class mixinDraw extends Vue {
      * @memberof mixinDraw
      */
     getDrawInfo(): any {
-        const me = this as any, { geom, drawType } = me;
+        const me = this as any, { drawGeom: geom, drawType } = me;
         let html, position;
         switch (drawType) {
             case "polygon":
@@ -319,7 +338,6 @@ export class mixinDraw extends Vue {
                 // 如果正在绘制线
                 // 计算距离
                 html = me.formatLength(geom);
-                console.log(geom)
                 // 获取度量提示位置
                 position = geom.getLastCoordinate();
                 break;
@@ -338,16 +356,18 @@ export class mixinDraw extends Vue {
             position
         }
     }
+
     /**
      * 计算距离
      * @param {LineString} geom The line.
      * @return {string} The formatted length.
      */
     formatLength(geom: any): string {
-        // console.log(line);
         const me = this as any,
             // 计算距离
             length = getLength(geom, { projection: me.projection });
+        // me.distance(geom.flatCoordinates)
+        // console.log('openlayer计算距离', length);
         let output;
         // 转换单位
         if (length > 100) {
@@ -393,6 +413,7 @@ export class mixinDraw extends Vue {
         }
         return output;
     }
+
     /**
      * 监听鼠标移动到点事件
      *
@@ -422,6 +443,16 @@ export class mixinDraw extends Vue {
         me.removeOverlayElementClass('helpTooltip', "hidden");
     }
 
+    /**
+     *鼠标移动到视图外
+     *
+     * @memberof mixinDraw
+     */
+    onDrawMouseout() {
+        const me = this as any;
+        // console.log("onDrawMouseout");
+        me.addOverlayElementClass("helpTooltip", "hidden");
+    }
 
     /**
      * 创建一个新的帮助提示
@@ -452,15 +483,14 @@ export class mixinDraw extends Vue {
             overlayType: this.drawOverlayType
         });
     }
+
     /**
-     * 创建一个提示组件
+     * 创建一个提示覆盖物
      *
-     * @param {*} [{
-     *         tipName, 组件名称
-     *         cls, 组件样式
-     *         offset = [15, 0], 组件偏移度
-     *         positioning = "center-left" 组件定位
-     *     }={}]
+     * @param {*} options 覆盖物配置
+     * https://openlayers.org/en/latest/apidoc/module-ol_Overlay-Overlay.html
+     * @param {*} data 额外数据
+     * @param {*} [elementOptions={}] 覆盖物内置div元素配置
      * @memberof mixinDraw
      */
     createTooltip(options: any, data: any, elementOptions: any = {}) {

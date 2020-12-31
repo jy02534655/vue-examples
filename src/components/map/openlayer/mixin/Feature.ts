@@ -4,7 +4,7 @@ import Feature from 'ol/Feature';
 import { LineString, Point, Polygon } from 'ol/geom';
 import { get, assign, filter, toFinite, reverse } from "lodash";
 import { Base64 } from "js-base64";
-import { rhumbDestination, point as turfPoint, lineArc } from '@turf/turf'
+import { rhumbDestination, point as turfPoint, lineArc, distance } from '@turf/turf'
 @Component({
 })
 export class mixinFeature extends Vue {
@@ -19,6 +19,21 @@ export class mixinFeature extends Vue {
     transformBearing(v: number): any {
         v = toFinite(v);
         return v > 180 ? v - 360 : v;
+    }
+
+    /**
+     * 计算距离
+     *
+     * @param {*} [p1 开始经度, p2 开始纬度, p3 结束经度, p4 结束纬度]
+     * @return {*} 距离(km)
+     * @memberof mixinFeature
+     */
+    distance([p1, p2, p3, p4]: any): any {
+        const from = turfPoint([p1, p2]),
+            to = turfPoint([p3, p4]),
+            count = distance(from, to);
+        // console.log('turf计算距离', count);
+        return count;
     }
 
     /**
@@ -193,7 +208,6 @@ export class mixinFeature extends Vue {
         // 数据源添加几何对象
         source.addFeature(feature);
     }
-
 
     /**
      * 根据特征获取几何对象集合

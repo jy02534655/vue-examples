@@ -78,6 +78,7 @@ export default class OpenlayerBase extends Vue {
         ],
         // 底图数据字段映射配置
         // 以下为默认配置
+        // 如果配置必须全部配置
         layersFieldConfig: {
             url: "url",
             params: "params",
