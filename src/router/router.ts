@@ -51,6 +51,12 @@ export default [{
             path: 'OpenlayerModify', name: "OpenlayerModify", meta: { cache: true, title: "安全射界", noAuth: true },
             component: () => import('@/views/openlayer/Modify.vue')
         }, {
+            path: 'OpenlayerImage', name: "OpenlayerImage", meta: { cache: true, title: "静态底图", noAuth: true },
+            component: () => import('@/views/openlayer/Image.vue')
+        }, {
+            path: 'OpenlayerOverlay', name: "OpenlayerOverlay", meta: { cache: true, title: "覆盖物", noAuth: true },
+            component: () => import('@/views/openlayer/Overlay.vue')
+        }, {
             path: 'antvHome', name: "antvHome", meta: { cache: true, title: "简单图表", noAuth: true },
             component: () => import('@/views/antv/Home.vue')
         }, {

@@ -249,7 +249,7 @@ export class mixinDraw extends Vue {
             const { html,
                 position } = me.getDrawInfo();
             // 显示一个提示组件
-            me.createTooltip({
+            me.addElementOverlay({
                 position: position,
                 positioning: "bottom-center",
                 offset: [0, -7]
@@ -458,49 +458,29 @@ export class mixinDraw extends Vue {
      * 创建一个新的帮助提示
      */
     createHelpTooltip() {
-        this.createTooltip({
+        const me = this as any;
+        me.addElementOverlay({
             offset: [15, 0],
             positioning: "center-left"
         }, {
             overlayName: "helpTooltip",
-            overlayType: this.drawOverlayType
+            overlayType: me.drawOverlayType
         }, {
             className: 'hidden'
         });
     }
 
-    // 度量提示
-    measureTooltip: any;
     /**
      * 创建一个新的度量提示
      */
     createMeasureTooltip() {
-        this.createTooltip({
+        const me = this as any;
+        me.addElementOverlay({
             positioning: "bottom-center",
             offset: [0, -15]
         }, {
             overlayName: 'measureTooltip',
-            overlayType: this.drawOverlayType
+            overlayType: me.drawOverlayType
         });
-    }
-
-    /**
-     * 创建一个提示覆盖物
-     *
-     * @param {*} options 覆盖物配置
-     * https://openlayers.org/en/latest/apidoc/module-ol_Overlay-Overlay.html
-     * @param {*} data 额外数据
-     * @param {*} [elementOptions={}] 覆盖物内置div元素配置
-     * @memberof mixinDraw
-     */
-    createTooltip(options: any, data: any, elementOptions: any = {}) {
-        const me = this as any,
-            // 创建一个容器
-            element = document.createElement("div");
-        assign(element, elementOptions);
-        options.element = element;
-        // 创建一个提示对象
-        const overlay = me.createOverlay(options, data);
-        me.addOverlay(overlay);
     }
 }

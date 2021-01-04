@@ -195,8 +195,10 @@ export default class OpenlayerModify extends Vue {
             }
         },
         // 安全区与禁射区透明度
+        // 以下为默认配置
         modifyAreaOpacity: 0.5,
         // 安全区与禁射区绘制配置
+        // 以下为默认配置
         // 还可以配置createLayer方法中的普通图层配置参数
         defaultModifyArea: {
             // 字段映射配置

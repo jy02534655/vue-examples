@@ -8,9 +8,10 @@ export class mixinOverlay extends Vue {
     /**
      * 创建覆盖物->设置额外数据
      *
-     * @param {*} options 配置
+     * @param {*} options 覆盖物配置
+     * https://openlayers.org/en/latest/apidoc/module-ol_Overlay-Overlay.html
      * @param {*} data 额外数据
-     * @return {*}
+     * @return {*} 覆盖物对象
      * @memberof mixinOverlay
      */
     createOverlay(options: any, data: any): any {
@@ -20,8 +21,9 @@ export class mixinOverlay extends Vue {
         // 返回几何对象
         return overlay;
     }
+
     /**
-     * 添加覆盖物
+     * 添加覆盖物到地图中
      *
      * @param {*} overlay 覆盖物对象
      * @memberof mixinOverlay
@@ -35,7 +37,7 @@ export class mixinOverlay extends Vue {
     * 根据名称获取覆盖物
     *
     * @param {*} overlayName 名称
-    * @return {*} 覆盖物
+    * @return {*} 覆盖物对象
     * @memberof mixinLayer
     */
     getOverlayByName(overlayName: any): any {
@@ -46,7 +48,7 @@ export class mixinOverlay extends Vue {
     * 根据特征获取覆盖物
     *
     * @param {*} predicate 特征 (Array|Function|Object|string)
-    * @return {*} 覆盖物
+    * @return {*} 覆盖物对象
     * @memberof mixinLayer
     */
     getOverlay(predicate: any): any {
@@ -87,7 +89,7 @@ export class mixinOverlay extends Vue {
      * 根据特征获取覆盖物集合
      *
      * @param {*} predicate 特征 (Array|Function|Object|string)
-     * @return {*} 覆盖物集合
+     * @return {*} 覆盖物对象集合
      * @memberof mixinLayer
      */
     getOverlays(predicate: any): any {
@@ -96,9 +98,10 @@ export class mixinOverlay extends Vue {
         return filter(list, predicate);
     }
 
-    // #region  操作覆盖物html
+    // #region  操作覆盖物
+
     /**
-     * 提示组件移除指定样式
+     * 覆盖物html元素移除指定样式
      *
      * @param {string} name 组件名称
      * @param {string} cls 待移除样式
@@ -109,7 +112,7 @@ export class mixinOverlay extends Vue {
     }
 
     /**
-     * 提示组件新增指定样式
+     * 覆盖物html元素新增指定样式
      *
      * @param {string} name 组件名称
      * @param {string} cls 待添加样式
@@ -120,7 +123,7 @@ export class mixinOverlay extends Vue {
     }
 
     /**
-     * 提示组件新增/移除指定样式
+     * 覆盖物html元素新增/移除指定样式
      *
      * @param {string} name 组件名称
      * @param {string} cls 待处理样式
@@ -143,7 +146,7 @@ export class mixinOverlay extends Vue {
     }
 
     /**
-     * 提示组件设置样式
+     * 覆盖物html元素设置样式
      *
      * @param {string} name 组件名称
      * @param {*} className 样式名称
@@ -154,7 +157,7 @@ export class mixinOverlay extends Vue {
     }
 
     /**
-     * 提示组件设置html
+     * 覆盖物html元素设置html
      *
      * @param {string} name 组件名称
      * @param {*} innerHTML 指定html
@@ -165,7 +168,7 @@ export class mixinOverlay extends Vue {
     }
 
     /**
-     * 提示组件设置属性
+     * 覆盖物html元素设置属性
      *
      * @param {string} name 组件名称
      * @param {*} data 属性配置
@@ -177,6 +180,26 @@ export class mixinOverlay extends Vue {
         if (overlay) {
             assign(overlay.getElement(), data);
         }
+    }
+
+    /**
+     * 创建覆盖物->设置覆盖物element属性->设置额外数据->将覆盖物添加到地图中
+     *
+     * @param {*} options 覆盖物配置
+     * https://openlayers.org/en/latest/apidoc/module-ol_Overlay-Overlay.html
+     * @param {*} data 额外数据
+     * @param {*} [elementOptions={}] 覆盖物内置div元素配置
+     * @memberof mixinDraw
+     */
+    addElementOverlay(options: any, data: any, elementOptions: any = {}) {
+        const me = this as any,
+            // 创建一个容器
+            element = document.createElement("div");
+        assign(element, elementOptions);
+        options.element = element;
+        // 创建一个提示对象
+        const overlay = me.createOverlay(options, data);
+        me.addOverlay(overlay);
     }
     // #endregion
 }

@@ -19,7 +19,7 @@ export class mixinImageStatic extends Vue {
         });
     }
 
-    // 静态图片图层配置
+    // 静态底图图层配置
     @Prop()
     readonly imageStatic!: Object;
     // 默认配置
@@ -36,7 +36,7 @@ export class mixinImageStatic extends Vue {
         return defaults(this.imageStatic, this.defaultImageStatic);
     }
     /**
-     * 根据图片数据添加静态图片层
+     * 根据图片数据添加静态底图层
      *
      * @param {*} v 图片数据
      * @memberof mixinImage
@@ -52,7 +52,7 @@ export class mixinImageStatic extends Vue {
         })
     }
     /**
-     * 清除所有静态图片层
+     * 清除所有静态底图层
      *
      * @memberof mixinImageStatic
      */
