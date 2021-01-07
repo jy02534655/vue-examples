@@ -2,7 +2,7 @@ import { Component, Vue } from 'vue-property-decorator';
 import { circular as circularPolygon } from 'ol/geom/Polygon';
 import Feature from 'ol/Feature';
 import { LineString, Point, Polygon } from 'ol/geom';
-import { get, assign, filter, toFinite, reverse } from "lodash";
+import { assign, filter, toFinite, reverse } from "lodash";
 import { Base64 } from "js-base64";
 import { rhumbDestination, point as turfPoint, lineArc, distance } from '@turf/turf'
 @Component({
@@ -119,9 +119,9 @@ export class mixinFeature extends Vue {
      * @return {*} 几何对象
      * @memberof mixinFeature
      */
-    createPointByData(data: any, { lonName, latName, isBase64Points, style }: any): any {
-        let lon = get(data, lonName),
-            lat = get(data, latName);
+    createPointByData(data: any, { fieldConfig, isBase64Points, style }: any): any {
+        const me = this as any;
+        let { lon, lat } = me.getDataByConfig(data, fieldConfig);
         if (isBase64Points) {
             lon = (Base64.decode(lon) as any) * 1 - 1;
             lat = (Base64.decode(lat) as any) * 1 + 1;

@@ -22,6 +22,7 @@ export function getSiderBar() {
         { "id": 24, name: '安全射界', url: 'OpenlayerModify', type: 2, parentid: 2 },
         { "id": 25, name: '静态底图', url: 'OpenlayerImage', type: 2, parentid: 2 },
         { "id": 26, name: '覆盖物', url: 'OpenlayerOverlay', type: 2, parentid: 2 },
+        { "id": 27, name: '标点', url: 'OpenlayerPoint', type: 2, parentid: 2 },
 
 
         { "id": 3, name: 'element', url: '', type: 1, parentid: 0 },

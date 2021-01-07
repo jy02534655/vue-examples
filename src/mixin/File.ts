@@ -49,7 +49,7 @@ export class mixinFile extends Vue {
     }
     // 获取真实url(排除了前缀)
     getRealUrl(url: string) {
-        const basisUrl = process.env.VUE_APP_SHOWURL;
+        const basisUrl: any = process.env.VUE_APP_SHOWURL;
         return url.replace(basisUrl, '');
     }
 }

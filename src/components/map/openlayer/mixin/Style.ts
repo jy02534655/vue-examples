@@ -21,11 +21,11 @@ export class mixinStyle extends Vue {
      * 根据配置获取style对象
      *
      * @param {*} style 配置或者方法
-     * @return {*}
+     * https://openlayers.org/en/latest/apidoc/module-ol_style_Style-Style.html
+     * @return {*} style对象
      * @memberof mixinStyle
      */
     getStyle(style: any): any {
-        // https://openlayers.org/en/latest/apidoc/module-ol_style_Style-Style.html
         const me = this as any;
         // 如果style是一个方法
         if (isFunction(style)) {
@@ -41,17 +41,21 @@ export class mixinStyle extends Vue {
     /**
      * 根据参数生成配置
      * 适用与需要生成各种样式配置的场景
-     *
+     * 简化了style以下配置，无须创建对象直接配置即可
      * @param {*} [{
      *         fill, 填充配置
-     *         image, 图片配置
+     *         https://openlayers.org/en/latest/apidoc/module-ol_style_Fill-Fill.html
+     *         image, 图片配置 通过自定义type配置即可创建对应的图形对象，具体说明见getImg方法
+     *         https://openlayers.org/en/latest/apidoc/module-ol_style_Image-ImageStyle.html
      *         stroke, 边框配置
+     *         https://openlayers.org/en/latest/apidoc/module-ol_style_Stroke-Stroke.html
      *         text, 文字配置
-     *         backgroundFill, 填充背景配置
-     *         backgroundStroke, 边框背景配置
+     *         https://openlayers.org/en/latest/apidoc/module-ol_style_Text-Text.html
+     *         backgroundFill, 填充背景配置 同fill
+     *         backgroundStroke, 边框背景配置 同stroke
      *         ...param 其他配置
      *     }={}]
-     * @return {*}
+     * @return {*} 具体配置
      * @memberof mixinStyle
      */
     createStyle({
@@ -78,30 +82,65 @@ export class mixinStyle extends Vue {
         return data;
     }
 
-    // 获取边框对象
-    getStroke(param: any) {
+    /**
+     * 获取边框对象
+     *
+     * @param {*} param 具体配置
+     * https://openlayers.org/en/latest/apidoc/module-ol_style_Stroke-Stroke.html
+     * @return {*} 边框对象
+     * @memberof mixinStyle
+     */
+    getStroke(param: any): any {
         if (isPlainObject(param)) {
             return new Stroke(param);
         }
         return param;
     }
-    // 获取填充对象
-    getFill(param: any) {
+
+    /**
+     * 获取填充对象
+     *
+     * @param {*} param 具体配置
+     * https://openlayers.org/en/latest/apidoc/module-ol_style_Fill-Fill.html
+     * @return {*} 填充对象
+     * @memberof mixinStyle
+     */
+    getFill(param: any): any {
         if (isPlainObject(param)) {
             return new Fill(param);
         }
         return param;
     }
-    // 获取文字对象
-    getText(param: any) {
+
+    /**
+     * 获取文字对象
+     *
+     * @param {*} param 具体配置
+     * https://openlayers.org/en/latest/apidoc/module-ol_style_Text-Text.html
+     * @return {*} 文字对象
+     * @memberof mixinStyle
+     */
+    getText(param: any): any {
         if (isPlainObject(param)) {
             return new Text(this.createStyle(param));
         }
         return param;
     }
 
-    // 获取图片对象
-    getImg({ type, ...param }: any = {}) {
+    /**
+     * 获取图片对象
+     *
+     * @param {*} [{
+     * type 图片类型
+     *   默认获取圆形
+     *   regularShape 获取正方形
+     *   icon 获取图标,
+     *   对应图形对象其他参数
+     *   ...param }={}]
+     * @return {*} 图片对象
+     * @memberof mixinStyle
+     */
+    getImg({ type, ...param }: any = {}): any {
         const me = this as any;
         if (me.isEmpty(param)) {
             return null;
@@ -123,19 +162,40 @@ export class mixinStyle extends Vue {
         }
         return img;
     }
-    // 获取圆形
-    getCircle(param: any) {
-        // https://openlayers.org/en/latest/apidoc/module-ol_style_Circle-CircleStyle.html
+
+    /**
+     * 获取圆形对象
+     *
+     * @param {*} param 具体配置
+     * https://openlayers.org/en/latest/apidoc/module-ol_style_Circle-CircleStyle.html
+     * @return {*} 圆形对象
+     * @memberof mixinStyle
+     */
+    getCircle(param: any): any {
         return new Circle(this.createStyle(param));
     }
-    // 获取正方形
-    getRegularShape(param: any) {
-        // https://openlayers.org/en/latest/apidoc/module-ol_style_RegularShape-RegularShape.html
+
+    /**
+     * 获取正方形对象
+     *
+     * @param {*} param 具体配置
+     * https://openlayers.org/en/latest/apidoc/module-ol_style_RegularShape-RegularShape.html
+     * @return {*} 正方形对象
+     * @memberof mixinStyle
+     */
+    getRegularShape(param: any): any {
         return new RegularShape(this.createStyle(param));
     }
-    // 获取图标
-    getIcon(param: any) {
-        // https://openlayers.org/en/latest/apidoc/module-ol_style_Icon-Icon.html
+
+    /**
+     * 获取图标对象
+     *
+     * @param {*} param 具体配置
+     * https://openlayers.org/en/latest/apidoc/module-ol_style_Icon-Icon.html
+     * @return {*} 图标对象
+     * @memberof mixinStyle
+     */
+    getIcon(param: any): any {
         return new Icon(this.createStyle(param));
     }
 }

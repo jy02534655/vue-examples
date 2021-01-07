@@ -57,6 +57,11 @@ export default [{
             path: 'OpenlayerOverlay', name: "OpenlayerOverlay", meta: { cache: true, title: "覆盖物", noAuth: true },
             component: () => import('@/views/openlayer/Overlay.vue')
         }, {
+            path: 'OpenlayerPoint', name: "OpenlayerPoint", meta: { cache: true, title: "标点", noAuth: true },
+            component: () => import('@/views/openlayer/Point.vue')
+        },
+
+        {
             path: 'antvHome', name: "antvHome", meta: { cache: true, title: "简单图表", noAuth: true },
             component: () => import('@/views/antv/Home.vue')
         }, {
