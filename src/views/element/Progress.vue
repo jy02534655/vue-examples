@@ -12,7 +12,6 @@
 </template>
 <script lang="ts">
 import { Component, Vue } from "vue-property-decorator";
-import antvChart from "@/components/antv/chart/Line.vue";
-@Component({ name: "elementProgress", components: { antvChart } })
+@Component({ name: "elementProgress" })
 export default class elementProgress extends Vue {}
 </script>

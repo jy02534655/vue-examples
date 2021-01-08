@@ -13,7 +13,7 @@
 </template>
 <script lang="ts">
 import { Component, Vue } from "vue-property-decorator";
-import antvChart from "@/components/antv/chart/Pie.vue";
+import antvChart from "@/components/chart/antv/Pie.vue";
 @Component({ name: "antvPie", components: { antvChart } })
 export default class antvPie extends Vue {
     chart: any = {

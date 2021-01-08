@@ -5,7 +5,7 @@ import Bar from "./Bar.vue";
     name: "ZbAntvChartLine"
 })
 export default class ZbAntvChartLine extends Bar {
-        // 图表类型 默认为interval
+    // 图表类型 默认为interval
     @Prop({
         default: "line"
     })

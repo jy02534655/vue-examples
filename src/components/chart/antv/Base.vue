@@ -14,7 +14,9 @@ export default class ZbAntvChartBase extends Vue {
     // 定义地图对象
     chart: any = null;
 
-    // 图表类型 默认为interval
+    // 图表类型
+    // interval 柱状图饼状图
+    // line     折线图
     @Prop({
         default: "interval"
     })

@@ -64,7 +64,7 @@
 </template>
 <script lang="ts">
 import { Component, Vue } from "vue-property-decorator";
-import antvMapC from "@/components/antv/map/Base.vue";
+import antvMapC from "@/components/map/antv/Base.vue";
 
 @Component({ name: "antvMap", components: { antvMapC } })
 export default class antvMap extends Vue {
