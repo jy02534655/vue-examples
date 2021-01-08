@@ -1,4 +1,12 @@
 <template>
+    <!--
+    ref="map"
+    class="h_100" 高度100%
+    :pointsLayer="map.pointsLayer" 点图层配置
+    :point="map.point" 点配置
+    :geoCode="map.geoCode" 行政区划编码 geoCode/layers必须配置一个
+    @pointclick="onPointclick" 点击点位抛出事件
+    -->
     <zbMapOpenlayers
         ref="map"
         class="h_100"
@@ -107,10 +115,11 @@ export default class OpenlayerPoint extends Vue {
 
     // data 数据
     // coordinates 点击坐标
+    // evt 事件对象
     // map map对象
     // t 组件对象
-    onPointclick(data: any, coordinates: any, map: any, t: any) {
-        console.log("onPointclick", data, coordinates, map, t);
+    onPointclick(data: any, coordinates: any, evt: any, map: any, t: any) {
+        console.log("onPointclick", data, coordinates, evt, map, t);
     }
 
     // 点数据

@@ -130,6 +130,7 @@ export default class ZbMapOpenlayers extends Vue {
                 me.pointclick(
                     data,
                     feature.getGeometry().getCoordinates(),
+                    evt,
                     map,
                     me
                 );

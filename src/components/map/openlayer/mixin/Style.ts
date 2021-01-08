@@ -17,6 +17,7 @@ import {
 @Component({
 })
 export class mixinStyle extends Vue {
+
     /**
      * 根据配置获取style对象
      *
@@ -83,11 +84,11 @@ export class mixinStyle extends Vue {
     }
 
     /**
-     * 获取边框对象
+     * 获取描边对象
      *
      * @param {*} param 具体配置
      * https://openlayers.org/en/latest/apidoc/module-ol_style_Stroke-Stroke.html
-     * @return {*} 边框对象
+     * @return {*} 描边对象
      * @memberof mixinStyle
      */
     getStroke(param: any): any {
@@ -145,7 +146,7 @@ export class mixinStyle extends Vue {
         if (me.isEmpty(param)) {
             return null;
         }
-        let img;
+        let img: any;
         switch (type) {
             case "regularShape":
                 // 获取正方形
