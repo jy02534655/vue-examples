@@ -2,9 +2,9 @@
     <antvChart
         class="h_100"
         :data="chart.data"
+        :render="chart.render"
         :displayField="chart.displayField"
         :valueField="chart.valueField"
-        :isTranspose="chart.isTranspose"
     >
     </antvChart>
 </template>
@@ -14,7 +14,11 @@ import antvChart from "@/components/chart/antv/Bar.vue";
 @Component({ name: "antvHome", components: { antvChart } })
 export default class antvHome extends Vue {
     chart: any = {
-        // isTranspose: true,
+        render: {
+            coordinate: {
+                actions: [["transpose"]]
+            }
+        },
         displayField: "genre",
         valueField: "sold",
         data: [

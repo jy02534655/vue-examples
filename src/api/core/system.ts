@@ -11,6 +11,7 @@ export function getSiderBar() {
         { "id": 1, name: '阿里图表', url: '', type: 1, parentid: 0 },
         { "id": 11, name: '柱状图', url: 'antvHome', type: 2, parentid: 1 },
         { "id": 12, name: '饼状图', url: 'antvPie', type: 2, parentid: 1 },
+        { "id": 15, name: '玫瑰环图', url: 'antvPieRose', type: 2, parentid: 1 },
         { "id": 13, name: '折线图', url: 'antvLine', type: 2, parentid: 1 },
         { "id": 14, name: '地图', url: 'antvMap', type: 2, parentid: 1 },
 

@@ -512,7 +512,7 @@ export default class ZbAntvMapBase extends Vue {
                 layer[key](field, value);
             } else {
                 // 普通模式调用
-                layer = layer[key](data);
+                layer[key](data);
             }
         }
     }

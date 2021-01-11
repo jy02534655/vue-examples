@@ -70,6 +70,11 @@ export default [{
             },
             component: () => import('@/views/antv/Pie.vue')
         }, {
+            path: 'antvPieRose', name: "antvPieRose", meta: {
+                cache: true, title: "玫瑰环图", noAuth: true
+            },
+            component: () => import('@/views/antv/pie/Rose.vue')
+        }, {
             path: 'antvLine', name: "antvLine", meta: {
                 cache: true, title: "折线图", noAuth: true
             },
@@ -79,7 +84,10 @@ export default [{
                 cache: true, title: "地图", noAuth: true
             },
             component: () => import('@/views/antv/Map.vue')
-        }, {
+        },
+
+
+        {
             path: 'elementProgress', name: "elementProgress", meta: {
                 cache: true, title: "进度条动画", noAuth: true
             },
