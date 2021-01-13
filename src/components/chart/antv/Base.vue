@@ -17,7 +17,7 @@ export default class ZbAntvChartBase extends Vue {
     // 点击标注点抛出事件
     @Emit("elementclick") elementclick() {}
 
-    // 定义图表对象
+    // 图表对象
     chart: any = null;
     // 获取图表对象
     getChart() {
@@ -31,7 +31,9 @@ export default class ZbAntvChartBase extends Vue {
     // 默认配置
     // 可覆盖
     defaultConfig: Object = {
+        // 图表是否自适应容器宽高
         autoFit: true,
+        // 图表的内边距
         padding: [20, 20, 95, 80]
         // 这样设置可以解决图表内容太小变形问题
         // padding: "auto"
@@ -47,12 +49,40 @@ export default class ZbAntvChartBase extends Vue {
     // 默认配置
     // 可覆盖
     defaultDraw: Object = {
-        // 图表类型 只能是字符串类型
-        // interval 柱状图饼状图
-        // line     折线图
-        // area 面积图
-        // 可以为数组
+        // 图表类型 string或者string数组
+        // https://g2.antv.vision/zh/docs/api/general/geometry/#chartpointoptions
+        // interval 柱状图、直方图、南丁格尔玫瑰图、饼图、条形环图（玉缺图）、漏斗图
+        // point 点图、折线图中的点等
+        // line 折线图、曲线图、阶梯线图等
+        // area 区域图（面积图）、层叠区域图、区间区域图等
+        // path 路径图，地图上的路径等
+        // polygon 色块图（像素图）、热力图、地图等
+        // edge 流程图、树、弧长连接图、和弦图、桑基图等
+        // heatmap 热力图
+        // schema  k 线图，箱型图
         type: "interval",
+        // 图形配置
+        // typeParams: null,
+        // 颜色映射配置
+        // 支持动态设值颜色
+        // color: [
+        //     "value",
+        //     function (value) {
+        //         if (value > 50) {
+        //             return "red";
+        //         }
+        //         return "green";
+        //     }
+        // ],
+        // 或者指定用什么字段来自动映射颜色
+        // color: 'label',
+        // 坐标系配置
+        // https://g2.antv.vision/zh/docs/manual/concepts/geometry/overview
+        // 在组件中做了数据映射，所以一般情况下只有以下两种配置
+        // xy坐标系如下配置，如柱状图、折线图、南丁格尔玫瑰图
+        // position:'label*value',
+        // 只有一个坐标系的如下配置，如饼状图
+        // position:'value',
         // 数据调整方式
         // https://g2.antv.vision/zh/docs/api/general/adjust/#gatsby-focus-wrapper
         adjust: "stack"
@@ -112,11 +142,18 @@ export default class ZbAntvChartBase extends Vue {
     }
 
     // 文本字段名称
-    displayField: string = "label";
+    displayField: any = "label";
     // 值字段名称
     valueField: any = "value";
 
     // 字段映射配置
+    // 通过此配置将数据转为固定的格式
+    // data:any=[{
+    //     label: 'label',
+    //     value: 1
+    //     // 其他参数
+    //     // ...params
+    // }]
     @Prop()
     readonly fieldConfig!: Object;
     // 默认配置
@@ -294,21 +331,25 @@ export default class ZbAntvChartBase extends Vue {
     /**
      * 绘制图表
      * @param {any} chart 图表对象/绘制对象
-     * @param {any} type 渲染类型
-     * @param {any} params 配置
+     * @param {any} type 图表类型 string或者string数组
+     * @param {any} {
+     * typeParams 图形配置,
+     * https://g2.antv.vision/zh/docs/api/general/geometry/#chartpointoptions
+     * ...params 配置
+     * }
      */
-    drawChart(chart: any, type: any, params: any) {
+    drawChart(chart: any, type: any, { typeParams = {}, ...params } = {}) {
         if (isString(type)) {
             type = [type];
         }
         type.forEach((name: any) => {
-            const container = chart[name]();
+            const container = chart[name](typeParams);
             // 初始化绘制配置
             this.initChart(container, params);
         });
     }
 
-    // 图例配置
+    // 坐标系配置
     // 默认返回valueField配置值
     // 1 返回 displayField配置值*valueField配置值
     // 不同的坐标系需要返回不同的值
