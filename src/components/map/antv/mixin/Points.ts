@@ -28,10 +28,10 @@ export class mixinPoints extends Vue {
     @Watch("bigPointsData", { immediate: true })
 
     updatedPointsData({ data, isLoaded }: any) {
-        const me = this as any;
-        if (isLoaded && !isEmpty(data)) {
-            me.addPoints(data);
-        }
+        // const me = this as any;
+        // if (isLoaded && !isEmpty(data)) {
+        //     me.addPoints(data);
+        // }
     }
 
     // 附属图层样式

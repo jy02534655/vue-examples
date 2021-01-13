@@ -4,7 +4,7 @@ import { Draw } from 'ol/interaction';
 import { unByKey } from "ol/Observable";
 import { getArea, getLength } from "ol/sphere";
 import { lineString as turfLineString, length as turfLength } from '@turf/turf'
-import { cloneDeep, defaultsDeep, assign, isEmpty, chunk } from "lodash";
+import { cloneDeep, defaultsDeep, assign, isEmpty, chunk, forEach } from "lodash";
 @Component({
 })
 export class mixinDraw extends Vue {
@@ -325,7 +325,7 @@ export class mixinDraw extends Vue {
      */
     getDrawInfo(): any {
         const me = this as any, { drawGeom: geom, drawType } = me;
-        let html, position;
+        let html: any, position: any;
         switch (drawType) {
             case "polygon":
                 // 如果正在绘制多边形
@@ -368,7 +368,7 @@ export class mixinDraw extends Vue {
             length = getLength(geom, { projection: me.projection });
         // me.distance(geom.flatCoordinates)
         // console.log('openlayer计算距离', length);
-        let output;
+        let output: string;
         // 转换单位
         if (length > 100) {
             output = Math.round((length / 1000) * 100) / 100 + " " + "km";
@@ -401,7 +401,7 @@ export class mixinDraw extends Vue {
         const me = this as any,
             // 计算面积
             area = getArea(geom, { projection: me.projection });
-        let output;
+        let output: string;
         // 转换单位
         if (area > 10000) {
             output =

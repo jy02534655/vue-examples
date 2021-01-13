@@ -27,10 +27,10 @@ export class mixinRoute extends Vue {
      * @param {any} v: any
      */
     updatedRouteData({ data, isLoaded }: any) {
-        const me = this as any;
-        if (isLoaded && !isEmpty(data)) {
-            me.addRoutes(data);
-        }
+        // const me = this as any;
+        // if (isLoaded && !isEmpty(data)) {
+        //     me.addRoutes(data);
+        // }
     }
 
     /**

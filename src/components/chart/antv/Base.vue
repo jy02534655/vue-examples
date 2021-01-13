@@ -2,7 +2,7 @@
     <div></div>
 </template>
 <script lang="ts">
-import { Component, Vue, Prop, Watch } from "vue-property-decorator";
+import { Component, Vue, Prop, Watch, Emit } from "vue-property-decorator";
 import { Chart } from "@antv/g2";
 import {
     defaultsDeep,
@@ -11,13 +11,18 @@ import {
     has,
     isString,
     forEach,
-    isBoolean
+    isBoolean,
+    isFunction
 } from "lodash";
 import DataSet from "@antv/data-set";
 @Component({
     name: "ZbAntvChartBase"
 })
 export default class ZbAntvChartBase extends Vue {
+    // #region  基础模块
+    // 点击标注点抛出事件
+    @Emit("elementclick") elementclick() {}
+
     // 定义图表对象
     chart: any = null;
     // 获取图表对象
@@ -189,17 +194,97 @@ export default class ZbAntvChartBase extends Vue {
                 container: me.$el,
                 ...finalConfig
             });
-        // 解决宽度自适应问题
-        const e = document.createEvent("Event");
-        e.initEvent("resize", true, true);
-        window.dispatchEvent(e);
         // 初始化渲染配置
         me.initChart(chart, me.finalRender);
         // 开始绘制
         me.drawChart(chart, type, params);
         me.initMap && me.initMap(chart);
+        // 初始化事件
+        me.initEvent(chart, me.finalOn);
         // 储存图表对象
         me.chart = chart;
+
+        // 重新绘制图表,避免布局错乱
+        chart.onResize();
+        // 不使用以下方案是因为抛出的事件可能会被其他组件接收到，会出现bug
+        // const e = document.createEvent("Event");
+        // e.initEvent("resize", true, true);
+        // window.dispatchEvent(e);
+    }
+
+    /**
+     * 事件监听
+     * https://g2.antv.vision/zh/docs/api/general/event
+     *
+     * on:{
+     *  // eventName 事件名称
+     *  // 监听触发事件
+     *  eventName:function(){}
+     * }
+     * 或者
+     * on:{
+     *  // eventName 事件名称
+     *  eventName:{
+     *      // 是否只监听一次
+     *      isOnce:true,
+     *      // 监听触发事件
+     *      handler:function(){}
+     *  }
+     * }
+     */
+    @Prop()
+    readonly on!: Object;
+    // 默认配置
+    // 可覆盖
+    defaultOn: Object = {
+        "element:click": (ev) => {
+            const me = this as any,
+                shape = ev.gEvent.shape,
+                element = shape.get("element"),
+                data = element.getModel().data;
+            me.elementclick(data, ev);
+        }
+    };
+    // 最终配置
+    get finalOn() {
+        return defaultsDeep(this.on, this.defaultOn);
+    }
+
+    /**
+     * 监听图表事件
+     * https://g2.antv.vision/zh/docs/api/general/event
+     * @param {any} chart 图表对象
+     * @param {any} on 事件集合
+     * on:{
+     *  // eventName 事件名称
+     *  // 监听触发事件
+     *  eventName:function(){}
+     * }
+     * 或者
+     * on:{
+     *  // eventName 事件名称
+     *  eventName:{
+     *      // 是否只监听一次
+     *      isOnce:true,
+     *      // 监听触发事件
+     *      handler:function(){}
+     *  }
+     * }
+     */
+    initEvent(chart: any, on: any) {
+        forEach(on, (item: any, key: string) => {
+            let onFun = "on",
+                handler;
+            if (isFunction(item)) {
+                handler = item;
+            } else {
+                handler = item.handler;
+                if (item.isOnce) {
+                    onFun = "once";
+                }
+            }
+            chart[onFun](key, handler);
+        });
     }
 
     /**
@@ -261,21 +346,31 @@ export default class ZbAntvChartBase extends Vue {
         }
     }
 
+    // 深度合并配置与默认配置
+    // params 配置
+    // defaultParams 默认配置
     defaultsDeep(params: any, defaultParams) {
-        if (isBoolean(params)) {
+        // 如果配置是布尔类型/字符串类型，直接返回配置
+        if (isBoolean(params) || isString(params)) {
             return params;
         }
         return defaultsDeep(params, defaultParams);
     }
 
+    // 展开数据
     // https://g2.antv.vision/zh/docs/manual/dataset/overview
+    // data 数据源
+    // fields 需要展开的字段
     transformFoldData(data: any, fields: any) {
         const dv = new DataSet.DataView().source(data);
         dv.transform({
             type: "fold",
-            fields, // 展开字段集
-            key: "type", // key字段
-            value: "value" // value字段
+            // 展开字段集
+            fields,
+            // key字段
+            key: "type",
+            // value字段
+            value: "value"
         });
         return dv.rows;
     }

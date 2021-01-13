@@ -12,8 +12,8 @@
 <script lang="ts">
 import { Component, Vue } from "vue-property-decorator";
 import antvChart from "@/components/chart/antv/line/Area.vue";
-@Component({ name: "antvArea", components: { antvChart } })
-export default class antvArea extends Vue {
+@Component({ name: "antvLineArea", components: { antvChart } })
+export default class antvLineArea extends Vue {
     chart: any = {
         displayField: "year",
         render: {
