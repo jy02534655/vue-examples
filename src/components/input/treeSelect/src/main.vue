@@ -68,7 +68,7 @@
 <script lang="ts">
 import { Component, Vue, Prop, Watch } from "vue-property-decorator";
 import { on } from "@/components/util/dom";
-import util from "@/components/util/index";
+import { eachTree } from "@/components/util";
 import { construct } from "@aximario/json-tree";
 
 @Component({
@@ -430,7 +430,7 @@ export default class ZbTreeSelect extends Vue {
     // 下拉框移除tag时触发
     _selectRemoveTag(tag: any) {
         const { data, propsValue, propsLabel, propsChildren } = this;
-        util.eachTree(
+       eachTree(
             data,
             (item: any) => {
                 if (item[propsLabel] === tag) {

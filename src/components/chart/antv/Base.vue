@@ -4,17 +4,11 @@
 <script lang="ts">
 import { Component, Vue, Prop, Watch, Emit } from "vue-property-decorator";
 import { Chart } from "@antv/g2";
-import {
-    defaultsDeep,
-    isEmpty,
-    isArray,
-    has,
-    isString,
-    forEach,
-    isBoolean,
-    isFunction
-} from "lodash";
+import { defaultsDeep, getListByConfig } from "@/components/util";
+import { isEmpty, isArray, has, isString, forEach, isFunction } from "lodash";
+
 import DataSet from "@antv/data-set";
+
 @Component({
     name: "ZbAntvChartBase"
 })
@@ -117,17 +111,25 @@ export default class ZbAntvChartBase extends Vue {
         return defaultsDeep(this.render, this.defaultRender);
     }
 
-    // 类型字段名称
-    @Prop({
-        default: "label"
-    })
-    displayField!: string;
-
+    // 文本字段名称
+    displayField: string = "label";
     // 值字段名称
-    @Prop({
-        default: "value"
-    })
-    valueField!: any;
+    valueField: any = "value";
+
+    // 字段映射配置
+    @Prop()
+    fieldConfig!: Object;
+    // 默认配置
+    // 可覆盖
+    defaultFieldConfig: Object = {
+        label: "label",
+        value: "value"
+    };
+    // 最终配置
+    get finalFieldConfig() {
+        // console.log(defaultsDeep(this.render, this.defaultRender));
+        return defaultsDeep(this.fieldConfig, this.defaultFieldConfig);
+    }
 
     // 数据源
     @Prop()
@@ -145,7 +147,7 @@ export default class ZbAntvChartBase extends Vue {
                     forEach(v, me.transform);
                 }
                 // 初始化数据
-                me.superSetData(v);
+                me.superSetData(getListByConfig(v, me.finalFieldConfig));
             }
         });
     }
@@ -153,6 +155,7 @@ export default class ZbAntvChartBase extends Vue {
     transformData(data: any) {
         return data;
     }
+
     // 设置图表数据
     superSetData(data: any) {
         const me = this as any,
@@ -205,7 +208,9 @@ export default class ZbAntvChartBase extends Vue {
         me.chart = chart;
 
         // 重新绘制图表,避免布局错乱
-        chart.onResize();
+        me.$nextTick(() => {
+            chart.onResize();
+        });
         // 不使用以下方案是因为抛出的事件可能会被其他组件接收到，会出现bug
         // const e = document.createEvent("Event");
         // e.initEvent("resize", true, true);
@@ -344,17 +349,6 @@ export default class ZbAntvChartBase extends Vue {
                 chart[key](data);
             }
         }
-    }
-
-    // 深度合并配置与默认配置
-    // params 配置
-    // defaultParams 默认配置
-    defaultsDeep(params: any, defaultParams) {
-        // 如果配置是布尔类型/字符串类型，直接返回配置
-        if (isBoolean(params) || isString(params)) {
-            return params;
-        }
-        return defaultsDeep(params, defaultParams);
     }
 
     // 展开数据

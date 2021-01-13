@@ -4,9 +4,7 @@
             class="h_100"
             :data="chart.data"
             :draw="chart.draw"
-            :render="chart.render"
-            :displayField="chart.displayField"
-            :valueField="chart.valueField"
+            :fieldConfig="chart.fieldConfig"
             @elementclick="onElementclick"
         >
         </antvChart>
@@ -18,20 +16,22 @@ import antvChart from "@/components/chart/antv/pie/Base.vue";
 @Component({ name: "antvPieBase", components: { antvChart } })
 export default class antvPieBase extends Vue {
     chart: any = {
-        displayField: "item",
-        valueField: "count",
         draw: {
             label: [
-                "count",
+                "value",
                 {
                     style: {
                         fill: "red"
                     },
                     content: (data: any) => {
-                        return `${data.item}: ${data.count}`;
+                        return `${data.label}: ${data.value}`;
                     }
                 }
             ]
+        },
+        fieldConfig: {
+            label: "item",
+            value: "count"
         },
         data: [
             { item: "组件-Openlayer", count: 7 },

@@ -1,11 +1,10 @@
 <template>
     <antvChart
         class="h_100"
-        :data="chart.data"
         :render="chart.render"
-        :displayField="chart.displayField"
-        :valueField="chart.valueField"
+        :fieldConfig="chart.fieldConfig"
         :transform="chart.transform"
+        :data="chart.data"
     >
     </antvChart>
 </template>
@@ -15,12 +14,14 @@ import antvChart from "@/components/chart/antv/bar/Stack.vue";
 @Component({ name: "antvBarStackTranspose", components: { antvChart } })
 export default class antvBarStackTranspose extends Vue {
     chart: any = {
-        displayField: "year",
         render: {
             coordinate: {
                 actions: [["transpose"]]
             },
             scale: { value: { nice: true }}
+        },
+        fieldConfig: {
+            label: "year"
         },
         // 转换数据
         transform: function (item) {

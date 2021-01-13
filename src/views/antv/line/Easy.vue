@@ -1,10 +1,9 @@
 <template>
     <antvChart
         class="h_100"
-        :data="chart.data"
         :render="chart.render"
-        :displayField="chart.displayField"
-        :valueField="chart.valueField"
+        :fieldConfig="chart.fieldConfig"
+        :data="chart.data"
     >
     </antvChart>
 </template>
@@ -14,8 +13,10 @@ import antvChart from "@/components/chart/antv/line/Easy.vue";
 @Component({ name: "antvLineEasy", components: { antvChart } })
 export default class antvLineEasy extends Vue {
     chart: any = {
-        displayField: "genre",
-        valueField: "sold",
+        fieldConfig: {
+            label: "genre",
+            value: "sold"
+        },
         data: [
             { genre: "Sports", sold: 275 },
             { genre: "Strategy", sold: 115 },

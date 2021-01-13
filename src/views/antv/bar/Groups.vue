@@ -1,11 +1,10 @@
 <template>
     <antvChart
         class="h_100"
-        :data="chart.data"
         :render="chart.render"
-        :displayField="chart.displayField"
-        :valueField="chart.valueField"
+        :fieldConfig="chart.fieldConfig"
         :transform="chart.transform"
+        :data="chart.data"
     >
     </antvChart>
 </template>
@@ -15,10 +14,11 @@ import antvChart from "@/components/chart/antv/bar/Groups.vue";
 @Component({ name: "antvBarGroups", components: { antvChart } })
 export default class antvBarGroups extends Vue {
     chart: any = {
-        displayField: "year",
-        valueField: "value",
         render: {
             scale: { value: { nice: true }}
+        },
+        fieldConfig: {
+            label: "year"
         },
         // 转换数据
         transform: function (item) {

@@ -1,11 +1,10 @@
 <template>
     <antvChart
         class="h_100"
-        :data="chart.data"
         :render="chart.render"
-        :displayField="chart.displayField"
-        :valueField="chart.valueField"
         :transform="chart.transform"
+        :fieldConfig="chart.fieldConfig"
+        :data="chart.data"
     >
     </antvChart>
 </template>
@@ -15,9 +14,11 @@ import antvChart from "@/components/chart/antv/line/Area.vue";
 @Component({ name: "antvLineArea", components: { antvChart } })
 export default class antvLineArea extends Vue {
     chart: any = {
-        displayField: "year",
         render: {
-            scale: { year: { range: [0, 1] }, value: { nice: true }}
+            scale: { label: { range: [0, 1] }, value: { nice: true }}
+        },
+        fieldConfig: {
+            label: "year"
         },
         // 转换数据
         transform: function (item) {

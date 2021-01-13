@@ -6,8 +6,7 @@ import Base from "../bar/Stack.vue";
 })
 export default class ZbAntvChartLineBase extends Base {
     defaultDraw: Object = {
-        type: "line",
-        color: "type"
+        type: "line"
     };
 
     defaultRender: Object = {

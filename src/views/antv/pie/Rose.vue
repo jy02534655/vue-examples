@@ -4,9 +4,7 @@
             class="h_100"
             :data="chart.data"
             :draw="chart.draw"
-            :render="chart.render"
-            :displayField="chart.displayField"
-            :valueField="chart.valueField"
+            :fieldConfig="chart.fieldConfig"
         >
         </antvChart>
     </div>
@@ -27,10 +25,14 @@ export default class antvPieRose extends Vue {
                         fill: "red"
                     },
                     content: (data: any) => {
-                        return `${data.item}: ${data.percent * 100}%`;
+                        return `${data.label}: ${data.percent * 100}%`;
                     }
                 }
             ]
+        },
+        fieldConfig: {
+            label: "item",
+            value: "count"
         },
         data: [
             { item: "事例一", count: 40, percent: 0.4 },

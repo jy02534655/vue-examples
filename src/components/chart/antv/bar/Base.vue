@@ -1,6 +1,6 @@
 <script lang="ts">
 import { Component, Prop } from "vue-property-decorator";
-import { defaultsDeep, isBoolean } from "lodash";
+import { defaultsDeep } from "@/components/util"
 import Base from "../Base.vue";
 @Component({
     name: "ZbAntvChartBarBase"
@@ -29,12 +29,13 @@ export default class ZbAntvChartBarBase extends Base {
             }
         }
     };
+
     @Prop()
     readonly xAxis!: any;
     // 最终配置
     get finalXAxis() {
         const me = this as any;
-        return me.defaultsDeep(me.xAxis, me.defaultAxis);
+        return defaultsDeep(me.xAxis, me.defaultAxis);
     }
 
     @Prop()
@@ -42,7 +43,7 @@ export default class ZbAntvChartBarBase extends Base {
     // 最终配置
     get finalYAxis() {
         const me = this as any;
-        return me.defaultsDeep(me.yAxis, me.defaultAxis);
+        return defaultsDeep(me.yAxis, me.defaultAxis);
     }
 
     initMap(chart: any) {
