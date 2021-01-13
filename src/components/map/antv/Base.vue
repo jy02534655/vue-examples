@@ -58,6 +58,7 @@ export default class ZbAntvMapBase extends Vue {
     mounted() {
         // 延迟执行，避免布局错乱
         // 可能有避免性能损耗的作用
+        // 按F12开启调试模式时，会有性能问题，关闭后正常
         setTimeout(() => {
             // 初始化地图
             this.superInitMap();
