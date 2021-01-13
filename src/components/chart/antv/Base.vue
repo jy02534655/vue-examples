@@ -118,7 +118,7 @@ export default class ZbAntvChartBase extends Vue {
 
     // 字段映射配置
     @Prop()
-    fieldConfig!: Object;
+    readonly fieldConfig!: Object;
     // 默认配置
     // 可覆盖
     defaultFieldConfig: Object = {
@@ -127,7 +127,6 @@ export default class ZbAntvChartBase extends Vue {
     };
     // 最终配置
     get finalFieldConfig() {
-        // console.log(defaultsDeep(this.render, this.defaultRender));
         return defaultsDeep(this.fieldConfig, this.defaultFieldConfig);
     }
 
