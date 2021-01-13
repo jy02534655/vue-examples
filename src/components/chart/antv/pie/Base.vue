@@ -1,10 +1,10 @@
 <script lang="ts">
 import { Component } from "vue-property-decorator";
-import Base from "./Base.vue";
+import Base from "../Base.vue";
 @Component({
-    name: "ZbAntvChartPie"
+    name: "ZbAntvChartPieBase"
 })
-export default class ZbAntvChartPie extends Base {
+export default class ZbAntvChartPieBase extends Base {
     defaultRender: Object = {
         coordinate: {
             // 饼状图使用这种坐标系

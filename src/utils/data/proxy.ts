@@ -57,7 +57,6 @@ export default {
             set(params, proxy.pageParam, page);
             params.params = list;
         }
-
         return params;
     }
 }

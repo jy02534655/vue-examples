@@ -92,6 +92,9 @@ npm install --save js-base64
  # antv
 npm install @antv/g2 --save
 
+:: 处理数据
+npm install @antv/data-set
+
 :: L7 依赖
 npm install --save @antv/l7
 

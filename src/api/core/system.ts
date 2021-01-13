@@ -9,10 +9,16 @@ export function getSiderBar() {
     // 更改后需要退出登录
     return getJson([
         { "id": 1, name: '阿里图表', url: '', type: 1, parentid: 0 },
-        { "id": 11, name: '柱状图', url: 'antvHome', type: 2, parentid: 1 },
-        { "id": 12, name: '饼状图', url: 'antvPie', type: 2, parentid: 1 },
+        { "id": 11, name: '柱状图', url: 'antvBarBase', type: 2, parentid: 1 },
+        { "id": 18, name: '堆叠柱状图', url: 'antvBarStack', type: 2, parentid: 1 },
+        { "id": 20, name: '堆叠柱状图(展开数据)', url: 'antvBarStackFold', type: 2, parentid: 1 },
+        { "id": 21, name: '堆叠柱状图(翻转xy轴)', url: 'antvBarStackTranspose', type: 2, parentid: 1 },
+        { "id": 19, name: '分组柱状图', url: 'antvBarGroups', type: 2, parentid: 1 },
+        { "id": 12, name: '饼状图', url: 'antvPieBase', type: 2, parentid: 1 },
         { "id": 15, name: '玫瑰环图', url: 'antvPieRose', type: 2, parentid: 1 },
-        { "id": 13, name: '折线图', url: 'antvLine', type: 2, parentid: 1 },
+        { "id": 13, name: '简单折线图', url: 'antvLineEasy', type: 2, parentid: 1 },
+        { "id": 17, name: '折线图', url: 'antvLineBase', type: 2, parentid: 1 },
+        { "id": 16, name: '面积图', url: 'antvLineArea', type: 2, parentid: 1 },
         { "id": 14, name: '地图', url: 'antvMap', type: 2, parentid: 1 },
 
 

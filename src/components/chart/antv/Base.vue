@@ -1,11 +1,19 @@
-<template
->
+<template>
     <div></div>
 </template>
 <script lang="ts">
 import { Component, Vue, Prop, Watch } from "vue-property-decorator";
 import { Chart } from "@antv/g2";
-import { defaultsDeep, isEmpty, isArray, has } from "lodash";
+import {
+    defaultsDeep,
+    isEmpty,
+    isArray,
+    has,
+    isString,
+    forEach,
+    isBoolean
+} from "lodash";
+import DataSet from "@antv/data-set";
 @Component({
     name: "ZbAntvChartBase"
 })
@@ -26,6 +34,8 @@ export default class ZbAntvChartBase extends Vue {
     defaultConfig: Object = {
         autoFit: true,
         padding: [20, 20, 95, 80]
+        // 这样设置可以解决图表内容太小变形问题
+        // padding: "auto"
     };
     // 最终配置
     get finalConfig() {
@@ -41,6 +51,8 @@ export default class ZbAntvChartBase extends Vue {
         // 图表类型 只能是字符串类型
         // interval 柱状图饼状图
         // line     折线图
+        // area 面积图
+        // 可以为数组
         type: "interval",
         // 数据调整方式
         // https://g2.antv.vision/zh/docs/api/general/adjust/#gatsby-focus-wrapper
@@ -114,6 +126,9 @@ export default class ZbAntvChartBase extends Vue {
 
     // 数据源
     @Prop()
+    transform!: Function;
+    // 数据源
+    @Prop()
     data!: any;
     // 监听数据源变化，实时设值数据
     @Watch("data", { immediate: true })
@@ -121,10 +136,17 @@ export default class ZbAntvChartBase extends Vue {
         const me = this as any;
         me.$nextTick(() => {
             if (!isEmpty(v)) {
+                if (me.transform) {
+                    forEach(v, me.transform);
+                }
                 // 初始化数据
                 me.superSetData(v);
             }
         });
+    }
+    // 预留方法，供子类使用
+    transformData(data: any) {
+        return data;
     }
     // 设置图表数据
     superSetData(data: any) {
@@ -167,15 +189,34 @@ export default class ZbAntvChartBase extends Vue {
                 container: me.$el,
                 ...finalConfig
             });
+        // 解决宽度自适应问题
+        const e = document.createEvent("Event");
+        e.initEvent("resize", true, true);
+        window.dispatchEvent(e);
         // 初始化渲染配置
         me.initChart(chart, me.finalRender);
         // 开始绘制
-        const container = chart[type]();
-        // 初始化绘制配置
-        me.initChart(container, params);
-        // me.initMap && me.initMap(chart);
+        me.drawChart(chart, type, params);
+        me.initMap && me.initMap(chart);
         // 储存图表对象
         me.chart = chart;
+    }
+
+    /**
+     * 绘制图表
+     * @param {any} chart 图表对象/绘制对象
+     * @param {any} type 渲染类型
+     * @param {any} params 配置
+     */
+    drawChart(chart: any, type: any, params: any) {
+        if (isString(type)) {
+            type = [type];
+        }
+        type.forEach((name: any) => {
+            const container = chart[name]();
+            // 初始化绘制配置
+            this.initChart(container, params);
+        });
     }
 
     // 图例配置
@@ -218,6 +259,25 @@ export default class ZbAntvChartBase extends Vue {
                 chart[key](data);
             }
         }
+    }
+
+    defaultsDeep(params: any, defaultParams) {
+        if (isBoolean(params)) {
+            return params;
+        }
+        return defaultsDeep(params, defaultParams);
+    }
+
+    // https://g2.antv.vision/zh/docs/manual/dataset/overview
+    transformFoldData(data: any, fields: any) {
+        const dv = new DataSet.DataView().source(data);
+        dv.transform({
+            type: "fold",
+            fields, // 展开字段集
+            key: "type", // key字段
+            value: "value" // value字段
+        });
+        return dv.rows;
     }
 }
 </script>

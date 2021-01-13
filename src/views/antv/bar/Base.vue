@@ -10,10 +10,18 @@
 </template>
 <script lang="ts">
 import { Component, Vue } from "vue-property-decorator";
-import antvChart from "@/components/chart/antv/Line.vue";
-@Component({ name: "antvLine", components: { antvChart } })
-export default class antvLine extends Vue {
+import antvChart from "@/components/chart/antv/bar/Base.vue";
+@Component({ name: "antvBarBase", components: { antvChart } })
+export default class antvBarBase extends Vue {
     chart: any = {
+        render: {
+            scale: {
+                sold: {
+                    alias: "现金流(亿)",
+                    nice: true
+                }
+            }
+        },
         displayField: "genre",
         valueField: "sold",
         data: [

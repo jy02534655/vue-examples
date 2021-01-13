@@ -13,9 +13,9 @@
 </template>
 <script lang="ts">
 import { Component, Vue } from "vue-property-decorator";
-import antvChart from "@/components/chart/antv/Pie.vue";
-@Component({ name: "antvPie", components: { antvChart } })
-export default class antvPie extends Vue {
+import antvChart from "@/components/chart/antv/pie/Base.vue";
+@Component({ name: "antvPieBase", components: { antvChart } })
+export default class antvPieBase extends Vue {
     chart: any = {
         displayField: "item",
         valueField: "percent",

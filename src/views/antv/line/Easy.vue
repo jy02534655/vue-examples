@@ -10,15 +10,10 @@
 </template>
 <script lang="ts">
 import { Component, Vue } from "vue-property-decorator";
-import antvChart from "@/components/chart/antv/Bar.vue";
-@Component({ name: "antvHome", components: { antvChart } })
-export default class antvHome extends Vue {
+import antvChart from "@/components/chart/antv/line/Easy.vue";
+@Component({ name: "antvLineEasy", components: { antvChart } })
+export default class antvLineEasy extends Vue {
     chart: any = {
-        render: {
-            coordinate: {
-                actions: [["transpose"]]
-            }
-        },
         displayField: "genre",
         valueField: "sold",
         data: [

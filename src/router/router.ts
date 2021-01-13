@@ -62,23 +62,45 @@ export default [{
         },
 
         {
-            path: 'antvHome', name: "antvHome", meta: { cache: true, title: "简单图表", noAuth: true },
-            component: () => import('@/views/antv/Home.vue')
+            path: 'antvBarBase', name: "antvBarBase", meta: { cache: true, title: "柱状图", noAuth: true },
+            component: () => import('@/views/antv/bar/Base.vue')
         }, {
-            path: 'antvPie', name: "antvPie", meta: {
+            path: 'antvBarStack', name: "antvBarStack", meta: { cache: true, title: "堆叠柱状图", noAuth: true },
+            component: () => import('@/views/antv/bar/Stack.vue')
+        }, {
+            path: 'antvBarStackFold', name: "antvBarStackFold", meta: { cache: true, title: "堆叠柱状图(展开数据)", noAuth: true },
+            component: () => import('@/views/antv/bar/StackFold.vue')
+        }, {
+            path: 'antvBarStackTranspose', name: "antvBarStackTranspose", meta: { cache: true, title: "堆叠柱状图(翻转xy轴)", noAuth: true },
+            component: () => import('@/views/antv/bar/StackTranspose.vue')
+        }, {
+            path: 'antvBarGroups', name: "antvBarGroups", meta: { cache: true, title: "分组柱状图", noAuth: true },
+            component: () => import('@/views/antv/bar/Groups.vue')
+        }, {
+            path: 'antvPieBase', name: "antvPieBase", meta: {
                 cache: true, title: "饼状图", noAuth: true
             },
-            component: () => import('@/views/antv/Pie.vue')
+            component: () => import('@/views/antv/pie/Base.vue')
         }, {
             path: 'antvPieRose', name: "antvPieRose", meta: {
                 cache: true, title: "玫瑰环图", noAuth: true
             },
             component: () => import('@/views/antv/pie/Rose.vue')
         }, {
-            path: 'antvLine', name: "antvLine", meta: {
+            path: 'antvLineEasy', name: "antvLineEasy", meta: {
+                cache: true, title: "简单折线图", noAuth: true
+            },
+            component: () => import('@/views/antv/line/Easy.vue')
+        }, {
+            path: 'antvLineBase', name: "antvLineBase", meta: {
                 cache: true, title: "折线图", noAuth: true
             },
-            component: () => import('@/views/antv/Line.vue')
+            component: () => import('@/views/antv/line/Base.vue')
+        }, {
+            path: 'antvLineArea', name: "antvLineArea", meta: {
+                cache: true, title: "面积图", noAuth: true
+            },
+            component: () => import('@/views/antv/line/Area.vue')
         }, {
             path: 'antvMap', name: "antvMap", meta: {
                 cache: true, title: "地图", noAuth: true

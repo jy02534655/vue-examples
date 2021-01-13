@@ -1,16 +1,22 @@
 <script lang="ts">
 import { Component } from "vue-property-decorator";
-import Bar from "./Bar.vue";
+import Base from "../bar/Base.vue";
 @Component({
-    name: "ZbAntvChartLine"
+    name: "ZbAntvChartLineEasy"
 })
-export default class ZbAntvChartLine extends Bar {
+export default class ZbAntvChartLineEasy extends Base {
     defaultDraw: Object = {
         // 图表类型
         // line 折线图
         type: "line",
         // 单个折线图不需要设置
         color: ""
+    };
+
+    defaultRender: Object = {
+        tooltip: {
+            showMarkers: true
+        }
     };
 }
 </script>
