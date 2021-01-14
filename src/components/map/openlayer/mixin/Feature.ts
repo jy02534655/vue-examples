@@ -4,7 +4,8 @@ import Feature from 'ol/Feature';
 import { LineString, Point, Polygon } from 'ol/geom';
 import { assign, filter, toFinite, reverse } from "lodash";
 import { Base64 } from "js-base64";
-import { rhumbDestination, point as turfPoint, lineArc, distance } from '@turf/turf'
+import { rhumbDestination, point as turfPoint, lineArc, distance } from '@turf/turf';
+import { getDataByConfig } from "@/components/util";
 @Component({
 })
 export class mixinFeature extends Vue {
@@ -120,8 +121,7 @@ export class mixinFeature extends Vue {
      * @memberof mixinFeature
      */
     createPointByData(data: any, { fieldConfig, isBase64Points, style }: any): any {
-        const me = this as any;
-        let { lon, lat } = me.getDataByConfig(data, fieldConfig);
+        let { lon, lat } = getDataByConfig(data, fieldConfig);
         if (isBase64Points) {
             lon = (Base64.decode(lon) as any) * 1 - 1;
             lat = (Base64.decode(lat) as any) * 1 + 1;

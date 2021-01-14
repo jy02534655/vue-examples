@@ -1,5 +1,6 @@
 import { Component, Vue, Prop, Watch } from 'vue-property-decorator';
 import { defaults } from "lodash"
+import { getDataByConfig, isEmpty } from "@/components/util";
 @Component({
 })
 export class mixinImageStatic extends Vue {
@@ -13,7 +14,7 @@ export class mixinImageStatic extends Vue {
         me.$nextTick(() => {
             // 添加前移除所有图层
             me.clearImageStaticlayers();
-            if (!me.isEmpty(v)) {
+            if (!isEmpty(v)) {
                 me.addImageStaticlayers(v);
             }
         });
@@ -47,7 +48,7 @@ export class mixinImageStatic extends Vue {
         const me = this as any,
             { fieldConfig, ...params } = me.finalImageStatic;
         v.forEach((source: any) => {
-            source = me.getDataByConfig(source, fieldConfig);
+            source = getDataByConfig(source, fieldConfig);
             // 关闭图像平滑(解决雷达图添加模糊问题)
             source.imageSmoothing = false;
             me.addLayer({ name: 'imageStatic', layerType: "ImageStatic", source, ...params }, true);

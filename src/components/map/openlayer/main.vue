@@ -11,11 +11,7 @@ import { Map, View } from "ol";
 import { transform, transformExtent } from "ol/proj";
 import {
     isEmpty,
-    isNumber,
-    pickBy,
-    isPlainObject,
-    defaults,
-    get
+    defaults
 } from "lodash";
 // 绘制模块
 import { mixinDraw } from "./mixin/Draw";
@@ -190,57 +186,6 @@ export default class ZbMapOpenlayers extends Vue {
 
     // #region  帮助模块
     /**
-     * 判断是否为空对象，空字符串，null
-     * {},[],'',null会返回true
-     * {a:''}这种也会返回true
-     * @param {*} v
-     * @returns
-     */
-    isEmpty(v: any) {
-        if (isNumber(v)) {
-            // 只要是数字就不算空
-            return false;
-        } else if (isPlainObject(v)) {
-            // 如果是obj类型，清除掉里面的空数据
-            v = this.clearObject(v);
-        }
-        return isEmpty(v);
-    }
-
-    // 清除对象中空数据
-    clearObject(o: any) {
-        const me = this as any;
-        return pickBy(o, (item: any) => {
-            return !me.isEmpty(item);
-        });
-    }
-
-    /**
-     * 根据映射配置获取数据
-     * 有一个字段无值则返回null
-     * @param {*} data 原始数据
-     * @param {*} config 映射配置
-     */
-    getDataByConfig(data: any, config: any) {
-        const me = this,
-            item: any = {};
-        let is = true;
-        for (const name in config) {
-            // 根据映射配置获取值
-            const value = get(data, [config[name]]);
-            // 如果数据为空
-            if (me.isEmpty(value)) {
-                // 标识并跳出循环
-                is = false;
-                break;
-            } else {
-                item[name] = value;
-            }
-        }
-        return is ? item : null;
-    }
-
-    /**
      * 视图绘制完成执行指定方法
      * 参数不能为空
      * @param {Function} fun 方法
@@ -248,7 +193,7 @@ export default class ZbMapOpenlayers extends Vue {
      */
     nextTickLoad(fun: Function, data: any) {
         const me = this as any;
-        if (!me.isEmpty(data)) {
+        if (!isEmpty(data)) {
             me.$nextTick(() => {
                 fun(data);
             });

@@ -1,5 +1,6 @@
 import { Component, Vue, Watch, Prop } from 'vue-property-decorator';
-import { defaults, isEmpty } from "lodash";
+import { defaults } from "lodash";
+import { isEmpty } from "@/components/util";
 @Component({
 })
 export class mixinPoint extends Vue {
@@ -41,7 +42,7 @@ export class mixinPoint extends Vue {
         me.$nextTick(() => {
             // 数据更新前清除点图层
             me.clearPointsLayer();
-            if (!me.isEmpty(v)) {
+            if (!isEmpty(v)) {
                 // 添加点数据
                 me.addPoints(v);
             }

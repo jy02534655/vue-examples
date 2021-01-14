@@ -13,6 +13,7 @@ import {
 import {
     isPlainObject, isFunction
 } from "lodash";
+import { isEmpty, clearObject } from "@/components/util";
 
 @Component({
 })
@@ -70,7 +71,7 @@ export class mixinStyle extends Vue {
     }: any = {}): any {
         const me = this as any,
             // 返回配置并清除空值
-            data = me.clearObject({
+            data = clearObject({
                 fill: me.getFill(fill),
                 image: me.getImg(image),
                 stroke: me.getStroke(stroke),
@@ -143,7 +144,7 @@ export class mixinStyle extends Vue {
      */
     getImg({ type, ...param }: any = {}): any {
         const me = this as any;
-        if (me.isEmpty(param)) {
+        if (isEmpty(param)) {
             return null;
         }
         let img: any;

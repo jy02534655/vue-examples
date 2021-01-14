@@ -50,7 +50,7 @@ export function isEmpty(v: any): any {
         return false;
     } else if (isPlainObject(v)) {
         // 如果是obj类型，清除掉里面的空数据
-        v = this.clearObject(v);
+        v = clearObject(v);
     }
     return lodashIsEmpty(v);
 }
@@ -63,9 +63,8 @@ export function isEmpty(v: any): any {
  * @return {*} 新数据
  */
 export function clearObject(o: any): any {
-    const me = this as any;
     return pickBy(o, (item: any) => {
-        return !me.isEmpty(item);
+        return !isEmpty(item);
     });
 }
 

@@ -12,6 +12,7 @@ import "ol-layerswitcher/dist/ol-layerswitcher.css";
 import LayerSwitcher from "ol-layerswitcher";
 import { BaseLayerOptions, GroupLayerOptions } from "ol-layerswitcher";
 
+import { getDataByConfig } from "@/components/util";
 import { groupBy, isEmpty, find, filter } from "lodash";
 @Component({
 })
@@ -81,7 +82,7 @@ export class mixinLayer extends Vue {
             list: any = [];
         // 根据字段映射配置读取数据
         v.forEach((item: any) => {
-            item = me.getDataByConfig(item, fieldConfig);
+            item = getDataByConfig(item, fieldConfig);
             if (item) {
                 list.push(item);
             }

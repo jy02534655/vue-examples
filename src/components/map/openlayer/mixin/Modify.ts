@@ -1,6 +1,7 @@
 import { Component, Vue, Watch, Prop } from 'vue-property-decorator';
 import { isEmpty, set, defaultsDeep, cloneDeep, toFinite } from "lodash";
-import { bearingToAzimuth } from "@turf/turf"
+import { bearingToAzimuth } from "@turf/turf";
+import { getDataByConfig } from "@/components/util";
 @Component({
 })
 export class mixinModify extends Vue {
@@ -327,7 +328,7 @@ export class mixinModify extends Vue {
         });
         // 遍历数据源
         list.forEach((item: any) => {
-            const data = me.getDataByConfig(item, fieldConfig);
+            const data = getDataByConfig(item, fieldConfig);
             if (data) {
                 // 设值数据
                 data.coordinate = center;
