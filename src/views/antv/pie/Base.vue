@@ -1,14 +1,19 @@
 <template>
-    <div class="h_100">
-        <antvChart
-            class="h_100"
-            :data="chart.data"
-            :draw="chart.draw"
-            :fieldConfig="chart.fieldConfig"
-            @elementclick="onElementclick"
-        >
-        </antvChart>
-    </div>
+    <!--
+        class="h_100" 高度100%
+        :draw="chart.draw" 绘制配置
+        :fieldConfig="chart.fieldConfig" 字段映射配置
+        :data="chart.data" 数据源
+         @elementclick="onElementclick" 点击数据块事件
+         -->
+    <antvChart
+        class="h_100"
+        :draw="chart.draw"
+        :fieldConfig="chart.fieldConfig"
+        :data="chart.data"
+        @elementclick="onElementclick"
+    >
+    </antvChart>
 </template>
 <script lang="ts">
 import { Component, Vue } from "vue-property-decorator";
@@ -16,19 +21,27 @@ import antvChart from "@/components/chart/antv/pie/Base.vue";
 @Component({ name: "antvPieBase", components: { antvChart } })
 export default class antvPieBase extends Vue {
     chart: any = {
+        // 绘制配置
         draw: {
+            // 数据标签
             label: [
+                // 通过fieldConfig把数据映射到了value上
+                // 所以这里配置value即可
                 "value",
                 {
+                    // 样式
                     style: {
+                        // 填充色
                         fill: "red"
                     },
+                    // 内容
                     content: (data: any) => {
                         return `${data.label}: ${data.value}`;
                     }
                 }
             ]
         },
+        // 字段映射配置
         fieldConfig: {
             label: "item",
             value: "count"

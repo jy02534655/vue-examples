@@ -6,9 +6,9 @@ import { Component, Vue, Prop, Watch, Emit } from "vue-property-decorator";
 import { Chart } from "@antv/g2";
 import { defaultsDeep, getListByConfig } from "@/components/util";
 import { isEmpty, isArray, has, isString, forEach, isFunction } from "lodash";
-
 import DataSet from "@antv/data-set";
-
+// 图表基类
+// 所有图表均扩展与此类
 @Component({
     name: "ZbAntvChartBase"
 })
@@ -234,10 +234,11 @@ export default class ZbAntvChartBase extends Vue {
                 ...finalConfig
             });
         // 初始化渲染配置
-        me.initChart(chart, me.finalRender);
+        me.initChartByParams(chart, me.finalRender);
         // 开始绘制
         me.drawChart(chart, type, params);
-        me.initMap && me.initMap(chart);
+        // 如果存在初始化方法则执行
+        me.initChart && me.initChart(chart);
         // 初始化事件
         me.initEvent(chart, me.finalOn);
         // 储存图表对象
@@ -278,11 +279,14 @@ export default class ZbAntvChartBase extends Vue {
     // 默认配置
     // 可覆盖
     defaultOn: Object = {
+        // 监听点击事件
         "element:click": (ev) => {
+            // 获取具体数据
             const me = this as any,
                 shape = ev.gEvent.shape,
                 element = shape.get("element"),
                 data = element.getModel().data;
+            // 抛出事件
             me.elementclick(data, ev);
         }
     };
@@ -313,17 +317,24 @@ export default class ZbAntvChartBase extends Vue {
      * }
      */
     initEvent(chart: any, on: any) {
+        // 遍历事件配置对象
         forEach(on, (item: any, key: string) => {
             let onFun = "on",
+                // 事件处理方法
                 handler;
+            // 如果配置的是方法
             if (isFunction(item)) {
+                // 直接赋值
                 handler = item;
             } else {
+                // 如果是对象
                 handler = item.handler;
+                // 是否只监听一次
                 if (item.isOnce) {
                     onFun = "once";
                 }
             }
+            // 根据配置监听事件
             chart[onFun](key, handler);
         });
     }
@@ -339,13 +350,17 @@ export default class ZbAntvChartBase extends Vue {
      * }
      */
     drawChart(chart: any, type: any, { typeParams = {}, ...params } = {}) {
+        // 如果是字符串类型
         if (isString(type)) {
+            // 转换为数组
             type = [type];
         }
+        // 遍历数组
         type.forEach((name: any) => {
+            // 根据类型进行绘制
             const container = chart[name](typeParams);
             // 初始化绘制配置
-            this.initChart(container, params);
+            this.initChartByParams(container, params);
         });
     }
 
@@ -372,7 +387,7 @@ export default class ZbAntvChartBase extends Vue {
      * @param {any} chart 图表对象/绘制对象
      * @param {any} params 配置
      */
-    initChart(chart: any, params: any = {}) {
+    initChartByParams(chart: any, params: any = {}) {
         // 遍历配置
         for (const key in params) {
             // 获取配置

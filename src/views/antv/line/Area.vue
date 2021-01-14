@@ -1,9 +1,16 @@
 <template>
+    <!--
+        class="h_100" 高度100%
+        :render="chart.render" 渲染配置
+        :fieldConfig="chart.fieldConfig" 字段映射配置
+        :transform="chart.transform" 数据处理方法
+        :data="chart.data" 数据源
+         -->
     <antvChart
         class="h_100"
         :render="chart.render"
-        :transform="chart.transform"
         :fieldConfig="chart.fieldConfig"
+        :transform="chart.transform"
         :data="chart.data"
     >
     </antvChart>
@@ -14,9 +21,25 @@ import antvChart from "@/components/chart/antv/line/Area.vue";
 @Component({ name: "antvLineArea", components: { antvChart } })
 export default class antvLineArea extends Vue {
     chart: any = {
+        // 渲染配置
         render: {
-            scale: { label: { range: [0, 1] }, value: { nice: true }}
+            // 度量配置
+            scale: {
+                // 通过fieldConfig把数据映射到了label上
+                // 所以这里配置label即可
+                label: {
+                    // 输出域、值域，表示在绘图范围内可用于绘制的范围。
+                    range: [0, 1]
+                },
+                // 通过fieldConfig把数据映射到了value上
+                // 所以这里配置value即可
+                value: {
+                    // 自动调整 min、max
+                    nice: true
+                }
+            }
         },
+        // 字段映射配置
         fieldConfig: {
             label: "year"
         },

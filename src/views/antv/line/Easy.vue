@@ -1,7 +1,11 @@
 <template>
+    <!--
+        class="h_100" 高度100%
+        :fieldConfig="chart.fieldConfig" 字段映射配置
+        :data="chart.data" 数据源
+         -->
     <antvChart
         class="h_100"
-        :render="chart.render"
         :fieldConfig="chart.fieldConfig"
         :data="chart.data"
     >
@@ -13,10 +17,12 @@ import antvChart from "@/components/chart/antv/line/Easy.vue";
 @Component({ name: "antvLineEasy", components: { antvChart } })
 export default class antvLineEasy extends Vue {
     chart: any = {
+        // 字段映射配置
         fieldConfig: {
             label: "genre",
             value: "sold"
         },
+        // 数据
         data: [
             { genre: "Sports", sold: 275 },
             { genre: "Strategy", sold: 115 },

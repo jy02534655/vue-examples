@@ -1,6 +1,7 @@
 <script lang="ts">
 import { Component, Prop } from "vue-property-decorator";
 import Base from "./Base.vue";
+// 南丁格尔玫瑰环图，继承基础饼图
 @Component({
     name: "ZbAntvChartPieRose"
 })
@@ -9,12 +10,14 @@ export default class ZbAntvChartPieRose extends Base {
     // 可覆盖
     defaultRender: Object = {
         coordinate: {
-            // 饼状图使用这种坐标系
+            // 南丁格尔玫瑰环图使用这种坐标系
             type: "polar",
             cfg: {
+                // 内圆大小
                 innerRadius: 0.6
             }
         },
+        // 不显示坐标轴
         axis: false
     };
 

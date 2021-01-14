@@ -1,4 +1,12 @@
 <template>
+    <!--
+        ref="antvChart"
+        class="h_100" 高度100%
+        :render="chart.render" 渲染配置
+        :fieldConfig="chart.fieldConfig" 字段映射配置
+        :transform="chart.transform" 数据处理方法
+        :data="chart.data" 数据源
+         -->
     <antvChart
         ref="antvChart"
         class="h_100"
@@ -15,13 +23,23 @@ import antvChart from "@/components/chart/antv/bar/Stack.vue";
 @Component({ name: "antvBarStackFold", components: { antvChart } })
 export default class antvBarStackFold extends Vue {
     chart: any = {
+        // 渲染配置
         render: {
-            scale: { value: { nice: true }}
+            // 度量配置
+            scale: {
+                // 通过fieldConfig把数据映射到了value上
+                // 所以这里配置value即可
+                value: {
+                    // 自动调整 min、max
+                    nice: true
+                }
+            }
         },
+        // 字段映射配置
         fieldConfig: {
             label: "year"
         },
-        // 转换数据
+        // 数据处理方法
         transform: function (item) {
             // 转换展开后数据将type转换为中文
             item.type = item.type == "north" ? "北方" : "南方";
@@ -29,6 +47,7 @@ export default class antvBarStackFold extends Vue {
         // 数据
         data: []
     };
+    // 在mounted中对数据做了处理
     data: any = [
         { year: "1996", north: 322, south: 162 },
         { year: "1997", north: 324, south: 90 },

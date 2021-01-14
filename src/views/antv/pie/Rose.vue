@@ -1,13 +1,17 @@
 <template>
-    <div class="h_100">
-        <antvChart
-            class="h_100"
-            :data="chart.data"
-            :draw="chart.draw"
-            :fieldConfig="chart.fieldConfig"
-        >
-        </antvChart>
-    </div>
+    <!--
+        class="h_100" 高度100%
+        :draw="chart.draw" 绘制配置
+        :fieldConfig="chart.fieldConfig" 字段映射配置
+        :data="chart.data" 数据源
+         -->
+    <antvChart
+        class="h_100"
+        :draw="chart.draw"
+        :fieldConfig="chart.fieldConfig"
+        :data="chart.data"
+    >
+    </antvChart>
 </template>
 <script lang="ts">
 import { Component, Vue } from "vue-property-decorator";
@@ -18,18 +22,25 @@ export default class antvPieRose extends Vue {
         displayField: "item",
         valueField: "percent",
         draw: {
+            // 数据标签
             label: [
-                "percent",
+                // 通过fieldConfig把数据映射到了value上
+                // 所以这里配置value即可
+                "value",
                 {
+                    // 样式
                     style: {
+                        // 填充色
                         fill: "red"
                     },
+                    // 内容
                     content: (data: any) => {
                         return `${data.label}: ${data.percent * 100}%`;
                     }
                 }
             ]
         },
+        // 字段映射配置
         fieldConfig: {
             label: "item",
             value: "count"

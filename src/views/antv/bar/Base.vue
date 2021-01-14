@@ -1,7 +1,11 @@
 <template>
+    <!--
+        class="h_100" 高度100%
+        :fieldConfig="chart.fieldConfig" 字段映射配置
+        :data="chart.data" 数据源
+         -->
     <antvChart
         class="h_100"
-        :render="chart.render"
         :fieldConfig="chart.fieldConfig"
         :data="chart.data"
     >
@@ -13,18 +17,12 @@ import antvChart from "@/components/chart/antv/bar/Base.vue";
 @Component({ name: "antvBarBase", components: { antvChart } })
 export default class antvBarBase extends Vue {
     chart: any = {
-        render: {
-            scale: {
-                sold: {
-                    alias: "现金流(亿)",
-                    nice: true
-                }
-            }
-        },
+        // 字段映射配置
         fieldConfig: {
             label: "genre",
             value: "sold"
         },
+        // 数据源
         data: [
             { genre: "Sports", sold: 275 },
             { genre: "Strategy", sold: 115 },

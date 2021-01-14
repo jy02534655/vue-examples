@@ -1,27 +1,27 @@
 <script lang="ts">
 import { Component } from "vue-property-decorator";
 import Base from "../Base.vue";
+// 基础饼图，继承基础图表
 @Component({
     name: "ZbAntvChartPieBase"
 })
 export default class ZbAntvChartPieBase extends Base {
+    // 默认渲染配置
     defaultRender: Object = {
+        // 坐标系配置
         coordinate: {
             // 饼状图使用这种坐标系
             type: "theta",
             cfg: {
+                // 圆环大小
                 radius: 0.75
             }
         },
-        scale: {
-            formatter: (val: any) => {
-                val = val * 100 + "%";
-                return val;
-            }
-        },
-        // 默认提示信息配置
+        // 提示
         tooltip: {
+            // 是否展示 tooltip 标题。
             showTitle: false,
+               // 是否渲染 tooltipMarkers
             showMarkers: false
         },
         //  交互模式
