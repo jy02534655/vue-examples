@@ -28,17 +28,6 @@ export default class OpenlayerPoint extends Vue {
         pointsLayer: { zIndex: 6 },
         // 点配置
         point: {
-            // 图层名称 默认配置
-            name: "pointsLayer",
-            // 坐标点是否Base64数据 默认配置
-            isBase64Points: true,
-            // 字段映射配置 以下为默认配置
-            fieldConfig: {
-                // 经度字段名称
-                lon: "longitude",
-                // 纬度字段名称
-                lat: "latitude"
-            },
             // 简化了style以下配置，无须创建对象直接配置即可
             // fill, 填充配置 https://openlayers.org/en/latest/apidoc/module-ol_style_Fill-Fill.html
             // image, 图片配置 通过自定义type配置即可创建对应的图形对象 https://openlayers.org/en/latest/apidoc/module-ol_style_Image-ImageStyle.html

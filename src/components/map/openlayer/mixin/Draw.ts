@@ -4,13 +4,13 @@ import { Draw } from 'ol/interaction';
 import { unByKey } from "ol/Observable";
 import { getArea, getLength } from "ol/sphere";
 import { lineString as turfLineString, length as turfLength } from '@turf/turf'
-import { cloneDeep, defaultsDeep, assign, isEmpty, chunk, forEach } from "lodash";
+import { cloneDeep, defaultsDeep, assign, isEmpty, chunk } from "lodash";
 @Component({
 })
 export class mixinDraw extends Vue {
     // 绘制结束抛出事件
     @Emit("drawend") drawend() { }
-    // 可用绘制组件组
+    // 画布可用模块,对应drawControls配置第一级名称
     @Prop()
     readonly drawList!: any;
 
@@ -120,8 +120,10 @@ export class mixinDraw extends Vue {
     drawOverlayType: string = 'drawOverlay';
 
     // 画布图层配置
+    // 用于绘制结束后显示
     @Prop()
     readonly drawLayer!: Object;
+    // 对应createLayer方法中的普通图层配置参数
     // 默认配置
     defaultsDrawLayer: Object = {
         style: {
@@ -143,6 +145,8 @@ export class mixinDraw extends Vue {
     @Prop()
     readonly drawConfig!: Object;
     // 默认配置
+    // https://openlayers.org/en/latest/apidoc/module-ol_layer_Layer-Layer.html
+    // 不可配置source、type
     defaultsDrawdrawConfig: Object = {
         style: {
             fill: {

@@ -56,6 +56,8 @@ export class mixinLayer extends Vue {
     }
 
     // 底图数据字段映射配置
+    // 以下为默认配置
+    // 如果配置必须全部配置
     @Prop({
         default: function () {
             return {
@@ -67,7 +69,7 @@ export class mixinLayer extends Vue {
             }
         }
     })
-    readonly layersFieldConfig!: number;
+    readonly layersFieldConfig!: any;
 
     /**
      * 根据底图配置组添加底图

@@ -57,7 +57,8 @@ export default class ZbMapOpenlayers extends Vue {
     // 点击标注点抛出事件
     @Emit("pointclick") pointclick() {}
 
-    // 地图配置
+    // openlayer-map配置,请勿配置target与view配置,具体可用配置
+    // https://openlayers.org/en/latest/apidoc/module-ol_Map-Map.html
     @Prop()
     mapConfig!: any;
 
@@ -80,7 +81,8 @@ export default class ZbMapOpenlayers extends Vue {
         return this.getMap().getView();
     }
 
-    // 视图配置
+    // openlayer-view配置,具体可用配置
+    // https://openlayers.org/en/latest/apidoc/module-ol_View-View.html
     @Prop()
     readonly view!: Object;
     // 默认配置

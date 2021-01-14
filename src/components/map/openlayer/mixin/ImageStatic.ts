@@ -26,6 +26,8 @@ export class mixinImageStatic extends Vue {
     defaultImageStatic: any = {
         zIndex: 6,
         opacity: 0.7,
+        // 字段映射配置
+        // 对应imageStaticData中的数据，任何一字段没值都不会显示
         fieldConfig: {
             imageExtent: "imageExtent",
             url: "url"
