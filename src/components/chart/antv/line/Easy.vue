@@ -1,7 +1,7 @@
 <script lang="ts">
 import { Component } from "vue-property-decorator";
 import Base from "../bar/Base.vue";
-// 简单折线图,继承基础状图
+// 简单折线图,继承基础柱状图
 @Component({
     name: "ZbAntvChartLineEasy"
 })
