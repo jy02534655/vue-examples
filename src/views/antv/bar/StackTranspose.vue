@@ -25,7 +25,7 @@ export default class antvBarStackTranspose extends Vue {
         render: {
             // 坐标系配置
             coordinate: {
-                // 翻转xy轴
+                // 翻转xy轴，柱状图、折线图、面积图均可翻转
                 actions: [["transpose"]]
             },
             // 度量配置

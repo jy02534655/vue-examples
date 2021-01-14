@@ -205,7 +205,7 @@ export default class ZbMapOpenlayers extends Vue {
         return isEmpty(v);
     }
 
-    // 清楚对象中空数据
+    // 清除对象中空数据
     clearObject(o: any) {
         const me = this as any;
         return pickBy(o, (item: any) => {
@@ -252,6 +252,7 @@ export default class ZbMapOpenlayers extends Vue {
             });
         }
     }
+    // #endregion
 
     // #region  预留模块(暂未使用)
     // 默认坐标系配置
@@ -301,8 +302,6 @@ export default class ZbMapOpenlayers extends Vue {
             ? coordinate
             : fun(coordinate, sourceProjection, projection);
     }
-    // #endregion
-
     // #endregion
 }
 </script>

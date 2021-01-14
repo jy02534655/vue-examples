@@ -19,8 +19,6 @@ import antvChart from "@/components/chart/antv/pie/Rose.vue";
 @Component({ name: "antvPieRose", components: { antvChart } })
 export default class antvPieRose extends Vue {
     chart: any = {
-        displayField: "item",
-        valueField: "percent",
         draw: {
             // 数据标签
             label: [

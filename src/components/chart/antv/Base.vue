@@ -119,21 +119,18 @@ export default class ZbAntvChartBase extends Vue {
         // 度量配置
         // https://g2.antv.vision/zh/docs/api/general/scale
         // scale: null,
-        // 提示
+        // 提示配置
         // https://g2.antv.vision/zh/docs/api/general/tooltip
         // tooltip: null,
-        // 图例
+        // 图例配置
         // https://g2.antv.vision/zh/docs/api/general/legend
         // legend: null,
-        // 坐标轴
+        // 坐标轴配置
         // https://g2.antv.vision/zh/docs/api/general/axis
         // axis: null,
-        //  交互模式
+        //  交互模式配置
         // https://g2.antv.vision/zh/docs/api/general/interaction
-        // interaction:null,
-        // 图例
-        // https://g2.antv.vision/zh/docs/api/general/legend
-        // legend: null
+        // interaction:null
     };
     // 最终配置
     get finalRender() {
@@ -151,7 +148,7 @@ export default class ZbAntvChartBase extends Vue {
     // data:any=[{
     //     label: 'label',
     //     value: 1
-    //     // 其他参数
+    //     // 其他字段
     //     // ...params
     // }]
     @Prop()
@@ -406,10 +403,13 @@ export default class ZbAntvChartBase extends Vue {
         }
     }
 
-    // 展开数据
-    // https://g2.antv.vision/zh/docs/manual/dataset/overview
-    // data 数据源
-    // fields 需要展开的字段
+    /** 展开数据
+     * https://g2.antv.vision/zh/docs/manual/dataset/overview
+     * 初始化图表 渲染/绘制 配置
+     * @param {any} data 数据源
+     * @param {any} fields 需要展开的字段
+     * @return {*} 展开后数据
+     */
     transformFoldData(data: any, fields: any) {
         const dv = new DataSet.DataView().source(data);
         dv.transform({

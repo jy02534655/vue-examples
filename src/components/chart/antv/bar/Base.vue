@@ -28,7 +28,8 @@ export default class ZbAntvChartBarBase extends Base {
         interaction: "active-region"
     };
 
-    // 默认坐标轴配置
+    // 柱状图、折线图等图表坐标轴一般为xy坐标系
+    // 推荐直接使用xAxis和yAxis配置对应坐标轴
     // https://g2.antv.vision/zh/docs/api/general/axis
     defaultAxis: Object = {
         // 坐标轴线
