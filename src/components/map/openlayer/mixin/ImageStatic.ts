@@ -49,7 +49,7 @@ export class mixinImageStatic extends Vue {
             { fieldConfig, ...params } = me.finalImageStatic;
         v.forEach((source: any) => {
             source = getDataByConfig(source, fieldConfig);
-            // 关闭图像平滑(解决雷达图添加模糊问题)
+            // 关闭图像平滑(解决雷达图显示模糊问题)
             source.imageSmoothing = false;
             me.addLayer({ name: 'imageStatic', layerType: "ImageStatic", source, ...params }, true);
         })

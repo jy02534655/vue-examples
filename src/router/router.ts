@@ -87,6 +87,11 @@ export default [{
             },
             component: () => import('@/views/antv/pie/Rose.vue')
         }, {
+            path: 'antvPieDouble', name: "antvPieDouble", meta: {
+                cache: true, title: "双层饼图", noAuth: true
+            },
+            component: () => import('@/views/antv/pie/Double.vue')
+        }, {
             path: 'antvLineEasy', name: "antvLineEasy", meta: {
                 cache: true, title: "简单折线图", noAuth: true
             },

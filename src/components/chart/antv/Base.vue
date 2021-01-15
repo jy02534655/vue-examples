@@ -179,8 +179,9 @@ export default class ZbAntvChartBase extends Vue {
                 if (me.transform) {
                     forEach(v, me.transform);
                 }
+                const data = getListByConfig(v, me.finalFieldConfig);
                 // 初始化数据
-                me.superSetData(getListByConfig(v, me.finalFieldConfig));
+                me.superSetData(me.transformData(data), data);
             }
         });
     }
@@ -190,12 +191,12 @@ export default class ZbAntvChartBase extends Vue {
     }
 
     // 设置图表数据
-    superSetData(data: any) {
+    superSetData(data: any, originalData: any) {
         const me = this as any,
             chart = me.chart;
         // 设置数据
         chart.data(data);
-        // me.setData && me.setData(chart, data);
+        me.setData && me.setData(chart, data, originalData);
         // 展示图表
         chart.render();
     }

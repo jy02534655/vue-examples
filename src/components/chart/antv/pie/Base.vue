@@ -6,6 +6,12 @@ import Base from "../Base.vue";
     name: "ZbAntvChartPieBase"
 })
 export default class ZbAntvChartPieBase extends Base {
+    // 默认图表基础配置
+    defaultConfig: Object = {
+        // 设置为自动或内边距完全一致
+        // 这样避免有其他子图表时定位错误
+        padding: "auto"
+    };
     // 默认渲染配置
     defaultRender: Object = {
         // 坐标系配置
