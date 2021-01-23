@@ -3,9 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "serve": "vue-cli-service serve  --progress --mode dev",
+    "serve": "vue-cli-service serve --progress --mode dev",
     "build": "vue-cli-service build --mode prod",
-    "local": "vue-cli-service serve  --progress --mode local",
+    "local": "vue-cli-service serve --progress --mode local",
     "test": "vue-cli-service build --mode test"
   },
   "dependencies": {

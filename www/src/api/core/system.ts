@@ -16,7 +16,7 @@ export function getSiderBar() {
         { "id": 19, name: '分组柱状图', url: 'antvBarGroups', type: 2, parentid: 1 },
         { "id": 12, name: '饼状图', url: 'antvPieBase', type: 2, parentid: 1 },
         { "id": 15, name: '玫瑰环图', url: 'antvPieRose', type: 2, parentid: 1 },
-        { "id": 114, name: '双层饼图', url: 'antvPieDouble', type: 2, parentid: 1 },
+        // { "id": 114, name: '双层饼图', url: 'antvPieDouble', type: 2, parentid: 1 },
         { "id": 13, name: '简单折线图', url: 'antvLineEasy', type: 2, parentid: 1 },
         { "id": 17, name: '折线图', url: 'antvLineBase', type: 2, parentid: 1 },
         { "id": 16, name: '面积图', url: 'antvLineArea', type: 2, parentid: 1 },
@@ -34,6 +34,7 @@ export function getSiderBar() {
 
 
         { "id": 3, name: 'element', url: '', type: 1, parentid: 0 },
-        { "id": 31, name: '进度条动画', url: 'elementProgress', type: 2, parentid: 3 }
+        { "id": 31, name: '进度条动画', url: 'elementProgress', type: 2, parentid: 3 },
+        { "id": 32, name: 'Switch增强', url: 'elementSwitch', type: 2, parentid: 3 }
     ])
 }

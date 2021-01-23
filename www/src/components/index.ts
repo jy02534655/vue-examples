@@ -16,6 +16,7 @@ import ZbImgList from './img/list'
 import ZbImgDetails from './img/details'
 import ZbHeaderSearch from './header/search'
 import ZbProgress from './progress'
+import ZbSwitch from './switch'
 const components = [
     ZbTree,
     ZbTreeSelect,
@@ -34,7 +35,8 @@ const components = [
     ZbImgList,
     ZbImgDetails,
     ZbHeaderSearch,
-    ZbProgress
+    ZbProgress,
+    ZbSwitch
 ]
 
 const install = (Vue: any) => {
@@ -65,5 +67,6 @@ export default {
     ZbDividing,
     ZbImgList,
     ZbImgDetails,
-    ZbHeaderSearch
+    ZbHeaderSearch,
+    ZbSwitch
 }

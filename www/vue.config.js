@@ -1,7 +1,7 @@
 module.exports = {
     // 解决打包后css,js资源找不到问题
     publicPath: './',
-    outputDir: process.env.VUE_APP_PACKAGE_NAME,
+    // outputDir: process.env.VUE_APP_PACKAGE_NAME,
     // 浏览器兼容处理ie、edge支持es6
     configureWebpack: config => {
         config.entry.app = ["babel-polyfill", "./src/main.ts"];

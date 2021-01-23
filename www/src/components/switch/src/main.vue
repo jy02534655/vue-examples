@@ -1,5 +1,3 @@
-
-
 <script lang="ts">
 import { Component, Vue, Prop } from "vue-property-decorator";
 import { Switch } from "element-ui";
@@ -24,19 +22,21 @@ export default class ZbSwitch extends Vue {
     @Prop() beforChange!: Function;
     // 异步拦截change事件
     @Prop() beforPromiseChange!: Function;
+    // 额外绑定的值
     @Prop() data!: any;
     // 重写方法,支持拦截状态改变
     handleChange() {
         const me = this as any,
-            val = me.checked ? me.inactiveValue : me.activeValue;
+            val = me.checked ? me.inactiveValue : me.activeValue,
+            data = me.data;
         // 如果有配置beforChange那么return true才不会拦截后续动作
         if (me.beforChange) {
-            if (me.beforChange(me.data)) {
+            if (me.beforChange(data)) {
                 me.checkChange(val);
             }
         } else if (me.beforPromiseChange) {
             // 如果有配置beforPromiseChange那么resolve();才不会拦截后续动作
-            me.beforPromiseChange(me.data).then(() => {
+            me.beforPromiseChange(data).then(() => {
                 me.checkChange(val);
             });
         } else {
@@ -46,7 +46,7 @@ export default class ZbSwitch extends Vue {
     // 拦截拦截状态改变后处理相关逻辑
     checkChange(val: any) {
         const me = this as any;
-        // 抛出时间
+        // 抛出事件
         me.$emit("input", val);
         me.$emit("change", val);
         me.$nextTick(() => {

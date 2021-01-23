@@ -87,11 +87,6 @@ export default [{
             },
             component: () => import('@/views/antv/pie/Rose.vue')
         }, {
-            path: 'antvPieDouble', name: "antvPieDouble", meta: {
-                cache: true, title: "双层饼图", noAuth: true
-            },
-            component: () => import('@/views/antv/pie/Double.vue')
-        }, {
             path: 'antvLineEasy', name: "antvLineEasy", meta: {
                 cache: true, title: "简单折线图", noAuth: true
             },
@@ -119,6 +114,12 @@ export default [{
                 cache: true, title: "进度条动画", noAuth: true
             },
             component: () => import('@/views/element/Progress.vue')
+        },
+        {
+            path: 'elementSwitch', name: "elementSwitch", meta: {
+                cache: true, title: "Switch增强", noAuth: true
+            },
+            component: () => import('@/views/element/Switch.vue')
         }
     ]
 }]
