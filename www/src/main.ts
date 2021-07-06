@@ -10,6 +10,8 @@ import './init/multi';
 import './init/custom';
 // 引入验证模块
 import './init/validate';
+// 引入i18n国际化插件
+import i18n from "./i18n";
 
 // 获取路由数据
 import routerData from '@/router/router'
@@ -19,6 +21,7 @@ Vue.config.productionTip = false
 new Vue({
     router,
     store,
+    i18n,
     render: h => h(App),
     created() {
         // 初始化路由设置，用于处理tab选项卡

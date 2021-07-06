@@ -1,0 +1,19 @@
+{
+    "language": "中文",
+    "message": {
+        "hello": "你好!!",
+        "plural": "你{n, plural, =0{没有消息} other{有 # 条消息}}.",
+        "select": "{gender, select, male{他} female{她} other{它}}喜欢这个.",
+        "number": "当前百分比: {current, number, percent}",
+        "time": "现在是: {current, time, short}",
+        "the_world": "这个单词",
+        "dio": "DIO:",
+        "linked": "@:message.dio @:message.the_world !!!!",
+        "company":"子公司名称"
+    },
+    "car": "车 | 很多车",
+    "apple": "没有苹果 | 1个苹果 | {count} 个苹果",
+    "rules": {
+        "required": "请输入{0}"
+    }
+}

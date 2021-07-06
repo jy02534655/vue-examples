@@ -1,0 +1,19 @@
+{
+    "language": "English",
+    "message": {
+        "hello": "hello!!",
+        "plural": "You have {n, plural, =0{no messages} other{# messages}}.",
+        "select": "{gender, select, male{He} female{She} other{They}} liked this.",
+        "number": "Current Percent: {current, number, percent}",
+        "time": "Current Time: {current, time, short}",
+        "the_world": "the world",
+        "dio": "DIO:",
+        "linked": "@:message.dio @:message.the_world !!!!",
+        "company":"company Name"
+    },
+    "car": "car|cars",
+    "apple": "no apples|one apple|{count} apples",
+    "rules": {
+        "required": "{0} is required"
+    }
+}

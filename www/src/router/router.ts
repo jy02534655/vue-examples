@@ -120,6 +120,13 @@ export default [{
                 cache: true, title: "Switch增强", noAuth: true
             },
             component: () => import('@/views/element/Switch.vue')
+        },
+
+        {
+            path: 'i18nIcu', name: "i18nIcu", meta: {
+                cache: true, title: "icu语法", noAuth: true
+            },
+            component: () => import('@/views/i18n/Icu.vue')
         }
     ]
 }]
