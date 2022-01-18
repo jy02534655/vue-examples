@@ -1,5 +1,5 @@
 <script lang="ts">
-import { Component, Prop } from "vue-property-decorator";
+import { Component } from "vue-property-decorator";
 import Base from "./Base.vue";
 @Component({
     name: "ZbAntvChartPieDouble"
