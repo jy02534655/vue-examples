@@ -13,7 +13,7 @@
         </div>
         <!-- 中间导航模块 -->
         <div class="middle">
-            <zb-scroll>
+            <zb-scroll ref="scroll">
                 <el-menu
                     mode="horizontal"
                     :default-active="activeMenu"
@@ -120,6 +120,7 @@ export default class LayoutMainToobar extends Vue {
         if (item) {
             me.activeMenu = item.id.toString();
             me.setActiveMenu(item);
+            this.$refs.scroll.scrollToActiveTab();
         }
     }
 }

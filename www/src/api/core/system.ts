@@ -35,6 +35,39 @@ export function getSiderBar() {
 
         { "id": 3, name: 'element', url: '', type: 1, parentid: 0 },
         { "id": 31, name: '进度条动画', url: 'elementProgress', type: 2, parentid: 3 },
-        { "id": 32, name: 'Switch增强', url: 'elementSwitch', type: 2, parentid: 3 }
+        { "id": 32, name: 'Switch增强', url: 'elementSwitch', type: 2, parentid: 3 },
+
+        { "id": 4, name: '视图', url: '', type: 1, parentid: 0 },
+        { "id": 41, name: '竖向滚动', url: 'scrollVertical', type: 2, parentid: 4 },
+
+        { "id": 42, name: '视图1', url: '', type: 1, parentid: 0 },
+
+        { "id": 43, name: '视图2', url: '', type: 1, parentid: 0 },
+
+        { "id": 44, name: '视图3', url: '', type: 1, parentid: 0 },
+
+        { "id": 45, name: '视图4', url: '', type: 1, parentid: 0 },
+
+        { "id": 46, name: '视图5', url: '', type: 1, parentid: 0 },
+
+        { "id": 47, name: '视图6', url: '', type: 1, parentid: 0 },
+
+        { "id": 48, name: '视图7', url: '', type: 1, parentid: 0 },
+
+        { "id": 49, name: '视图8', url: '', type: 1, parentid: 0 },
+
+        { "id": 411, name: '视图9', url: '', type: 1, parentid: 0 },
+
+        { "id": 412, name: '视图10', url: '', type: 1, parentid: 0 },
+
+        { "id": 413, name: '视图11', url: '', type: 1, parentid: 0 },
+
+        { "id": 414, name: '视图12', url: '', type: 1, parentid: 0 },
+
+        { "id": 415, name: '视图13', url: '', type: 1, parentid: 0 },
+
+        { "id": 416, name: '视图14', url: '', type: 1, parentid: 0 },
+
+        { "id": 417, name: '视图15', url: '', type: 1, parentid: 0 }
     ])
 }
