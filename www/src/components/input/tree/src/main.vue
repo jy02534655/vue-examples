@@ -133,7 +133,7 @@ export default class ZbTree extends Vue {
 $el-tree-line-color: #cccccc !default;
 //折叠展开按钮颜色
 $el-tree-ico-color: #c0c4cc !default;
-.el-tree /deep/ {
+.el-tree ::v-deep {
     .el-tree-node__children {
         padding-left: 16px;
     }

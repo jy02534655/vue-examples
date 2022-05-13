@@ -46,7 +46,7 @@ export default class SystemControlGrid extends Vue {
     color: $navigation-font-color;
     padding: 0 0 0 24px;
 }
-/deep/.el-menu {
+::v-deep.el-menu {
     border: 0;
     .el-menu-item {
         &.is-active {

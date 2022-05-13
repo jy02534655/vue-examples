@@ -261,7 +261,7 @@ export default class ZbMapOpenlayers extends Vue {
     mask-repeat: no-repeat;
     mask-position: $position;
 }
-/deep/.ol-viewport {
+::v-deep.ol-viewport {
     // 切换图层组件样式
     .layer-switcher {
         li {

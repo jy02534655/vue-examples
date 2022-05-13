@@ -129,7 +129,7 @@ export default class ZbBtnGroup extends Vue {
 }
 </script>
 <style scoped lang="scss">
-/deep/.el-dropdown {
+::v-deep.el-dropdown {
     margin-left: 7px;
 }
 </style>

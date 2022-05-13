@@ -218,6 +218,17 @@ export default [
           noAuth: true
         },
         component: () => import('@/views/scroll/Vertical.vue')
+      },
+
+      {
+        path: 'elementCountTo',
+        name: 'elementCountTo',
+        meta: {
+          cache: true,
+          title: '数字翻牌器',
+          noAuth: true
+        },
+        component: () => import('@/views/element/CountTo.vue')
       }
     ]
   }

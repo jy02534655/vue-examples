@@ -53,7 +53,7 @@ export default class ZbImgDetails extends Vue {
 }
 </script>
 <style scoped lang="scss">
-/deep/ .el-checkbox__label {
+::v-deep .el-checkbox__label {
     display: none;
 }
 .image {

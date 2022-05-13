@@ -32,7 +32,7 @@
     margin-bottom: 18px;
 }
 
-/deep/.form {
+::v-deep.form {
     @include placeholder(15px, #999);
 
     .el-form-item {

@@ -198,7 +198,7 @@ export default {
 
 <style lang="scss">
 .tabs-container {
-    /deep/.el-tabs__header {
+    ::v-deep.el-tabs__header {
         margin: 0;
         border-bottom: 1px solid rgba(63, 120, 255, 0.5);
         overflow: hidden;

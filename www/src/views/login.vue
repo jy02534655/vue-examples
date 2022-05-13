@@ -160,7 +160,7 @@ export default class Login extends Vue {
 <style lang="scss" scoped>
 @import "~@/assets/sass/login.scss";
 
-/deep/.form {
+::v-deep.form {
     .sm-input,
     .form-input {
         .el-input__inner {

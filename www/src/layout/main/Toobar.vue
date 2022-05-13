@@ -120,7 +120,7 @@ export default class LayoutMainToobar extends Vue {
         if (item) {
             me.activeMenu = item.id.toString();
             me.setActiveMenu(item);
-            this.$refs.scroll.scrollToActiveTab();
+            me.$refs.scroll.scrollToActiveTab();
         }
     }
 }
@@ -139,7 +139,7 @@ export default class LayoutMainToobar extends Vue {
     }
 
     //导航菜单
-    /deep/.el-menu--horizontal {
+    ::v-deep.el-menu--horizontal {
         border: 0;
         background-color: $navigation-top-background-color;
         // 子元素禁止换行
@@ -229,7 +229,7 @@ export default class LayoutMainToobar extends Vue {
         margin: 0 10px;
     }
     .post-select {
-        /deep/.el-input__inner {
+        ::v-deep.el-input__inner {
             border: 0;
             background-color: transparent;
             color: $navigation-font-color;

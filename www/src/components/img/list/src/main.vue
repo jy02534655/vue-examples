@@ -175,7 +175,7 @@ export default class ZbImgList extends Vue {
 }
 </script>
 <style scoped lang="scss">
-/deep/.el-checkbox-group {
+::v-deep.el-checkbox-group {
     font-size: 16px;
 }
 </style>
