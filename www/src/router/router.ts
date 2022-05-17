@@ -229,6 +229,17 @@ export default [
           noAuth: true
         },
         component: () => import('@/views/element/CountTo.vue')
+      },
+
+      {
+        path: 'bpmnBase',
+        name: 'bpmnBase',
+        meta: {
+          cache: true,
+          title: 'bpmn',
+          noAuth: true
+        },
+        component: () => import('@/views/bpmn/Base.vue')
       }
     ]
   }
