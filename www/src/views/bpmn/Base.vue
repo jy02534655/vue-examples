@@ -4,6 +4,7 @@
 <script>
 import uxBpmn from '@/components/bpmn/Base.vue';
 export default {
+  name: "BpmnBase",
   components: { uxBpmn },
   data() {
     return {

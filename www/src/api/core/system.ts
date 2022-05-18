@@ -54,10 +54,10 @@ export function getSiderBar() {
 
     { id: 4, name: '容器', url: '', type: 1, parentid: 0 },
     { id: 41, name: '竖向滚动', url: 'scrollVertical', type: 2, parentid: 4 },
+    { id: 42, name: '折叠表单', url: 'collapseForm', type: 2, parentid: 4 },
 
     { id: 5, name: 'bpmn', url: '', type: 1, parentid: 0 },
     { id: 51, name: '基础', url: 'bpmnBase', type: 2, parentid: 5 }
-    // { "id": 42, name: '视图1', url: '', type: 1, parentid: 0 },
     // { "id": 43, name: '视图2', url: '', type: 1, parentid: 0 },
     // { "id": 44, name: '视图3', url: '', type: 1, parentid: 0 },
     // { "id": 45, name: '视图4', url: '', type: 1, parentid: 0 },

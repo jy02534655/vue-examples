@@ -240,6 +240,17 @@ export default [
           noAuth: true
         },
         component: () => import('@/views/bpmn/Base.vue')
+      },
+
+      {
+        path: 'collapseForm',
+        name: 'collapseForm',
+        meta: {
+          cache: true,
+          title: '折叠表单',
+          noAuth: true
+        },
+        component: () => import('@/views/collapse/Form.vue')
       }
     ]
   }

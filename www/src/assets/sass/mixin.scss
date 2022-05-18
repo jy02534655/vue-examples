@@ -1,87 +1,93 @@
 /*#region 圆角*/
 @mixin border-radius($radius) {
-    -webkit-border-radius: $radius;
-    -moz-border-radius: $radius;
-    -ms-border-radius: $radius;
-    border-radius: $radius;
+  -webkit-border-radius: $radius;
+  -moz-border-radius: $radius;
+  -ms-border-radius: $radius;
+  border-radius: $radius;
 }
 
 /*#endregion*/
 
 /*#region 输入提示*/
-@mixin placeholder($font-size:null, $color:null, $font-family:font-family, $opacity:null, $text-align:null) {
-    @if $opacity==null {
-        $opacity: 1;
-    }
+@mixin placeholder(
+  $font-size: null,
+  $color: null,
+  $font-family: font-family,
+  $opacity: null,
+  $text-align: null
+) {
+  @if $opacity==null {
+    $opacity: 1;
+  }
 
-    @if $text-align==null {
-        $text-align: left;
-    }
+  @if $text-align==null {
+    $text-align: left;
+  }
 
-    @if $font-family==null {
-        $font-family: $default-font-family;
-    }
+  @if $font-family==null {
+    $font-family: $default-font-family;
+  }
 
-    ::-webkit-input-placeholder {
-        font-size: $font-size !important;
-        color: $color !important;
-        opacity: $opacity !important;
-        text-align: $text-align !important;
-        font-family: $font-family;
-    }
+  ::-webkit-input-placeholder {
+    font-size: $font-size !important;
+    color: $color !important;
+    opacity: $opacity !important;
+    text-align: $text-align !important;
+    font-family: $font-family;
+  }
 
-    ::-moz-placeholder {
-        font-size: $font-size !important;
-        color: $color !important;
-        opacity: $opacity !important;
-        text-align: $text-align !important;
-        font-family: $font-family;
-    }
+  ::-moz-placeholder {
+    font-size: $font-size !important;
+    color: $color !important;
+    opacity: $opacity !important;
+    text-align: $text-align !important;
+    font-family: $font-family;
+  }
 
-    :-ms-input-placeholder {
-        font-size: $font-size !important;
-        color: $color !important;
-        opacity: $opacity !important;
-        text-align: $text-align !important;
-        font-family: $font-family;
-    }
+  :-ms-input-placeholder {
+    font-size: $font-size !important;
+    color: $color !important;
+    opacity: $opacity !important;
+    text-align: $text-align !important;
+    font-family: $font-family;
+  }
 
-    ::placeholder {
-        font-size: $font-size !important;
-        color: $color !important;
-        opacity: $opacity !important;
-        text-align: $text-align !important;
-        font-family: $font-family;
-    }
+  ::placeholder {
+    font-size: $font-size !important;
+    color: $color !important;
+    opacity: $opacity !important;
+    text-align: $text-align !important;
+    font-family: $font-family;
+  }
 }
 
 /*#endregion*/
 
 /*#region 阴影*/
 @mixin box-shadow($value) {
-    -webkit-box-shadow: $value;
-    -moz-box-shadow: $value;
-    -ms-box-shadow: $value;
-    box-shadow: $value;
+  -webkit-box-shadow: $value;
+  -moz-box-shadow: $value;
+  -ms-box-shadow: $value;
+  box-shadow: $value;
 }
 
 /*#endregion*/
 
 /*#region 旋转*/
 @mixin rotate($value) {
-    transform: rotate($value);
-    -ms-transform: rotate($value);
-    -moz-transform: rotate($value);
-    -webkit-transform: rotate($value);
-    -o-transform: rotate($value);
+  transform: rotate($value);
+  -ms-transform: rotate($value);
+  -moz-transform: rotate($value);
+  -webkit-transform: rotate($value);
+  -o-transform: rotate($value);
 }
 
 @mixin rotateY($value) {
-    transform: rotateY($value);
-    -ms-transform: rotateY($value);
-    -moz-transform: rotateY($value);
-    -webkit-transform: rotateY($value);
-    -o-transform: rotateY($value);
+  transform: rotateY($value);
+  -ms-transform: rotateY($value);
+  -moz-transform: rotateY($value);
+  -webkit-transform: rotateY($value);
+  -o-transform: rotateY($value);
 }
 
 /*#endregion*/
@@ -92,10 +98,10 @@
     设置背景图片大小
 */
 @mixin bg-size($size...) {
-    -moz-background-size: $size;
-    -o-background-size: $size;
-    -webkit-background-size: $size;
-    background-size: $size;
+  -moz-background-size: $size;
+  -o-background-size: $size;
+  -webkit-background-size: $size;
+  background-size: $size;
 }
 
 /*
@@ -106,9 +112,9 @@
     $position background-position 默认为center
 */
 @mixin bg($size, $position: center) {
-    @include bg-size($size);
-    background-repeat: no-repeat;
-    background-position: $position;
+  @include bg-size($size);
+  background-repeat: no-repeat;
+  background-position: $position;
 }
 
 /*
@@ -130,13 +136,12 @@
     注意图片名称必须是car.png card.png 与 $list...中的名称对应
 */
 @mixin bg-list($path, $prefix, $list...) {
-
-    //遍历生成背景图片样式
-    @each $animal in $list {
-        .#{$prefix}-#{$animal} {
-            background-image: url("#{$path}#{$animal}.png");
-        }
+  //遍历生成背景图片样式
+  @each $animal in $list {
+    .#{$prefix}-#{$animal} {
+      background-image: url('#{$path}#{$animal}.png');
     }
+  }
 }
 
 /*
@@ -157,7 +162,7 @@
     注意图片名称必须是car.png card.png 与 $list...中的名称对应
 */
 @mixin ico-list($path, $list...) {
-    @include bg-list($path, 'ico', $list...);
+  @include bg-list($path, 'ico', $list...);
 }
 
 /*
@@ -178,7 +183,7 @@
     注意图片名称必须是car.png card.png 与 $list...中的名称对应
 */
 @mixin img-list($path, $list...) {
-    @include bg-list($path, 'img', $list...);
+  @include bg-list($path, 'img', $list...);
 }
 
 /*#endregion*/
@@ -189,221 +194,202 @@
  利用linear-gradient生成右下边线
 */
 @mixin gradient-right-line($color) {
-    background-image: -webkit-gradient(linear, left top, left bottom, from($color), to($color)), -webkit-gradient(linear, left top, left bottom, from($color), to($color));
-    background-image: linear-gradient($color, $color), linear-gradient($color, $color);
-    // 需以下样式支持
-    // background-repeat: no-repeat;
-    // background-size: 1px 100%, 100% 1px;
-    // background-position: 100% 0, 100% 100%;
+  background-image: -webkit-gradient(
+      linear,
+      left top,
+      left bottom,
+      from($color),
+      to($color)
+    ),
+    -webkit-gradient(linear, left top, left bottom, from($color), to($color));
+  background-image: linear-gradient($color, $color),
+    linear-gradient($color, $color);
+  // 需以下样式支持
+  // background-repeat: no-repeat;
+  // background-size: 1px 100%, 100% 1px;
+  // background-position: 100% 0, 100% 100%;
 }
 
 /*#endregion*/
 
 /*#region 盒模型*/
-/*
-    生成盒模型基础布局方法
-
-    $direction flex-direction 主轴方向
-    左到右（默认） | 右到左 | 上到下 | 下到上
-    row | row-reverse | column | column-reverse;
-*/
 @mixin box-display($direction) {
-    flex-direction: $direction;
-    /* 老版本语法: Safari, iOS, Android browser, older WebKit browsers. */
-    display: -webkit-box;
-    /* 老版本语法: Firefox (buggy) */
-    display: -moz-box;
-    /* 混合版本语法: IE 10 */
-    display: -ms-flexbox;
-    /* 新版本语法: Chrome 21+ */
-    display: -webkit-flex;
-    display: flex;
+  flex-direction: $direction;
+  /* 老版本语法: Safari, iOS, Android browser, older WebKit browsers. */
+  display: -webkit-box;
+  /* 老版本语法: Firefox (buggy) */
+  display: -moz-box;
+  /* 混合版本语法: IE 10 */
+  display: -ms-flexbox;
+  /* 新版本语法: Chrome 21+ */
+  display: -webkit-flex;
+  display: flex;
 }
 
-/*
-    生成盒模型尺寸方法
-    $value flex-grow、box-flex、flex
-    盒模型尺寸一般为数字
-*/
 @mixin box-flex($value) {
-    flex-grow: $value;
-    -moz-box-flex: $value;
-    -webkit-box-flex: $value;
-    box-flex: $value;
-    flex: $value;
+  flex-grow: $value;
+  -moz-box-flex: $value;
+  -webkit-box-flex: $value;
+  box-flex: $value;
+  flex: $value;
 }
 
-/*
-    生成盒主轴对齐与交叉轴对齐方式
-
-    $align align-items 交叉轴对齐方式
-    顶部对齐（默认） | 底部对齐 | 居中对齐 | 上下对齐并铺满 | 文本基线对齐
-    flex-start | flex-end | center | baseline | stretch;
-
-    $justify justify-content 主轴对齐方式
-    左对齐（默认） | 右对齐 | 居中对齐 | 两端对齐 | 平均分布
-    flex-start | flex-end | center | space-between | space-around;
-*/
-@mixin box-align($align, $justify) {
-    justify-content: $justify;
-    align-items: $align;
+@mixin box-align($justify, $align) {
+  justify-content: $justify;
+  align-items: $align;
 }
 
 /*#endregion*/
 
 /*#region 按钮*/
 //按钮ui基础mixin
-@mixin button( 
-    //css名称 - 必须
-    $ui,
-    //如果$default为空自动添加btn-前缀
-    $default: null,
-    //高 - 如无必要，请勿设置
-    $height:null,
-    //行高 - 如无必要，请勿设置 
-    $line-height:null,
-    //边框圆角 设置时border-width不能为0
-    $border-radius:null,
-    //边框宽度
-    $border-width: 0,
-    //边框颜色
-    $border-color: null,
-    //激活时边框颜色
-    $border-color-active: null,
-    //鼠标经过时边框颜色
-    $border-color-hover: null,
-    //禁用时边框颜色
-    $border-color-disabled: null,
-    //边框样式
-    $border-style: null,
-    //内边距 - 如无必要，请勿设置 
-    $padding: null,
-    //背景色
-    $background-color: null,
-    //激活时背景色 - 如果不设置会给一个默认值
-    $background-color-active: null,
-    //鼠标经过时背景色 - 如果不设置会给一个默认值
-    $background-color-hover: null,
-    //禁用时背景色 - 默认为全局$button-default-background-color-disabled 配置
-    $background-color-disabled: $button-default-background-color-disabled,
-    //文字颜色 - 默认为全局$button-default-color 配置 
-    $color: $button-default-color,
-    //激活时文字颜色 - 如果不设置会给一个默认值
-    $color-active: null,
-    //鼠标经过时文字颜色 - 如果不设置会给一个默认值
-    $color-hover: null,
-    //禁用时文字颜色 - 如果不设置会给一个默认值
-    $color-disabled: null,
-    //字体大小
-    $font-size: null,
+@mixin button(
+  //css名称 - 必须
+  $ui,
+  //如果$default为空自动添加btn-前缀
+  $default: null,
+  //高 - 如无必要，请勿设置
+  $height: null,
+  //行高 - 如无必要，请勿设置
+  $line-height: null,
+  //边框圆角 设置时border-width不能为0
+  $border-radius: null,
+  //边框宽度
+  $border-width: 0,
+  //边框颜色
+  $border-color: null,
+  //激活时边框颜色
+  $border-color-active: null,
+  //鼠标经过时边框颜色
+  $border-color-hover: null,
+  //禁用时边框颜色
+  $border-color-disabled: null,
+  //边框样式
+  $border-style: null,
+  //内边距 - 如无必要，请勿设置
+  $padding: null,
+  //背景色
+  $background-color: null,
+  //激活时背景色 - 如果不设置会给一个默认值
+  $background-color-active: null,
+  //鼠标经过时背景色 - 如果不设置会给一个默认值
+  $background-color-hover: null,
+  //禁用时背景色 - 默认为全局$button-default-background-color-disabled 配置
+  $background-color-disabled: $button-default-background-color-disabled,
+  //文字颜色 - 默认为全局$button-default-color 配置
+  $color: $button-default-color,
+  //激活时文字颜色 - 如果不设置会给一个默认值
+  $color-active: null,
+  //鼠标经过时文字颜色 - 如果不设置会给一个默认值
+  $color-hover: null,
+  //禁用时文字颜色 - 如果不设置会给一个默认值
+  $color-disabled: null,
+  //字体大小
+  $font-size: null
 ) {
-
-    //如果有背景色
-    @if $background-color {
-
-        //如果没有设置激活时背景色
-        @if $background-color-active==null {
-            //自动设置按下时背景色
-            $background-color-active: mix(#fff, $background-color, 5%);
-        }
-
-        //如果没有设置鼠标经过时背景色
-        @if $background-color-hover==null {
-            //自动设置鼠标经过时背景色
-            $background-color-hover: mix(#000, $background-color, 5%);
-        }
+  //如果有背景色
+  @if $background-color {
+    //如果没有设置激活时背景色
+    @if $background-color-active==null {
+      //自动设置按下时背景色
+      $background-color-active: mix(#fff, $background-color, 5%);
     }
 
-    //如果有文字色
-    @if $color {
+    //如果没有设置鼠标经过时背景色
+    @if $background-color-hover==null {
+      //自动设置鼠标经过时背景色
+      $background-color-hover: mix(#000, $background-color, 5%);
+    }
+  }
 
-        //如果没有设置激活时文字颜色
-        @if $color-active==null {
-            //自动设置鼠标按下时文字颜色
-            $color-active: mix(#fff, $color, 5%);
-        }
-
-        //如果没有设置鼠标经过时文字颜色
-        @if $color-hover==null {
-            //自动设置鼠标经过时文字颜色
-            $color-hover: mix(#000, $color, 5%);
-        }
-
-        //如果没有设置禁用时文字颜色
-        @if $color-disabled==null {
-            //自动设置禁用时文字颜色
-            $color-disabled: $color;
-        }
-
-        //如果没有设置禁用时边框颜色
-        @if $border-color-disabled==null {
-            //自动设置禁用时边框颜色
-            $border-color-disabled: $color;
-        }
+  //如果有文字色
+  @if $color {
+    //如果没有设置激活时文字颜色
+    @if $color-active==null {
+      //自动设置鼠标按下时文字颜色
+      $color-active: mix(#fff, $color, 5%);
     }
 
-    //加.el-button用来保证css权重够高
-    .el-button {
-
-        //如果$default为空自动添加btn-前缀
-        @if $default==null {
-            $ui:btn-#{$ui};
-        }
-
-        //根据ui自动生成对应的class
-        &.#{$ui} {
-            //边框圆角
-            @include border-radius($border-radius);
-            //背景色
-            background-color: $background-color;
-
-            //边框
-            border: {
-                width: $border-width;
-                color: $border-color;
-                style: $border-style;
-            }
-
-            //高
-            height: $height;
-            //行高
-            line-height: $line-height;
-            //内边距
-            padding: $padding;
-            //字体颜色
-            color: $color;
-            //字体大小
-            font-size: $font-size;
-
-            //设置鼠标按下时样式,避免默认样式污染
-            &:focus {
-                color: $color;
-                border-color: $border-color;
-                background-color: $background-color;
-            }
-
-            //设置鼠标经过时样式
-            &:hover {
-                color: $color-hover;
-                border-color: $border-color-hover;
-                background-color: $background-color-hover;
-            }
-
-            //设置激活时样式
-            &:active {
-                color: $color-active;
-                border-color: $border-color-active;
-                background-color: $background-color-active;
-            }
-
-            //设置禁用时样式
-            &.is-disabled {
-                color: $color-disabled;
-                border-color: $border-color-disabled;
-                background-color: $background-color-disabled;
-            }
-        }
+    //如果没有设置鼠标经过时文字颜色
+    @if $color-hover==null {
+      //自动设置鼠标经过时文字颜色
+      $color-hover: mix(#000, $color, 5%);
     }
+
+    //如果没有设置禁用时文字颜色
+    @if $color-disabled==null {
+      //自动设置禁用时文字颜色
+      $color-disabled: $color;
+    }
+
+    //如果没有设置禁用时边框颜色
+    @if $border-color-disabled==null {
+      //自动设置禁用时边框颜色
+      $border-color-disabled: $color;
+    }
+  }
+
+  //加.el-button用来保证css权重够高
+  .el-button {
+    //如果$default为空自动添加btn-前缀
+    @if $default==null {
+      $ui: btn-#{$ui};
+    }
+
+    //根据ui自动生成对应的class
+    &.#{$ui} {
+      //边框圆角
+      @include border-radius($border-radius);
+      //背景色
+      background-color: $background-color;
+
+      //边框
+      border: {
+        width: $border-width;
+        color: $border-color;
+        style: $border-style;
+      }
+
+      //高
+      height: $height;
+      //行高
+      line-height: $line-height;
+      //内边距
+      padding: $padding;
+      //字体颜色
+      color: $color;
+      //字体大小
+      font-size: $font-size;
+
+      //设置鼠标按下时样式,避免默认样式污染
+      &:focus {
+        color: $color;
+        border-color: $border-color;
+        background-color: $background-color;
+      }
+
+      //设置鼠标经过时样式
+      &:hover {
+        color: $color-hover;
+        border-color: $border-color-hover;
+        background-color: $background-color-hover;
+      }
+
+      //设置激活时样式
+      &:active {
+        color: $color-active;
+        border-color: $border-color-active;
+        background-color: $background-color-active;
+      }
+
+      //设置禁用时样式
+      &.is-disabled {
+        color: $color-disabled;
+        border-color: $border-color-disabled;
+        background-color: $background-color-disabled;
+      }
+    }
+  }
 }
 
 /*#endregion*/
