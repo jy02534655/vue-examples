@@ -40,8 +40,7 @@ export default defineComponent({
       type: Number,
       default: 24
     },
-    // 表单元素输入框宽度（用于布局计算，如非必要请勿调整）
-    // 注意这里宽度和css的宽度必须是一样的
+    // 表单元素输入框宽度（用于布局计算，如非必要请勿调整,注意这里宽度和css的宽度必须是一样的）
     itemContentWidth: {
       type: Number,
       default: 240
@@ -70,7 +69,7 @@ export default defineComponent({
     // 是否隐藏折叠按钮
     hideCollapse: {
       type: Boolean,
-      default: false
+      default: true
     }
   },
   setup({ itemRightMargin, itemContentWidth, itemLableWidth }, { refs }) {
