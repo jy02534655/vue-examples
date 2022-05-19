@@ -40,6 +40,7 @@
         }"
       >
         <slot></slot>
+        <!-- 支持在子项内容较少时跟随显示，同时在计算是否需要折叠是需要参与计算 -->
         <div
           class="slot-group"
           :class="isFloat ? 'hidden' : ''"
@@ -119,24 +120,26 @@ export default defineComponent({
     }
   },
   computed: {
+    // 折叠面板内容是否浮动显示
     isFloat() {
-      if (this.alwaysFloat) {
-        return true;
-      }
-      // console.log('isComputeIng', this.isComputeIng);
+      // 折叠面板内的内容本身会占据空间,所以在计算过程中需要包含进去
       if (this.isComputeIng) {
         return false;
+      } else if (this.alwaysFloat) {
+        return true;
       }
       // console.log('isCollapse', this.isCollapse);
       return this.isCollapse;
     }
   },
   created() {
+    // 创建防抖计算函数
     this.debouncedComputeLayout = debounce(() => {
       this.computeLayout();
-    }, 200);
+    }, 100);
   },
   destroyed() {
+    // 销毁时，取消防抖计算函数
     this.debouncedComputeLayout.cancel();
     this.debouncedComputeLayout = null;
   },
@@ -146,6 +149,7 @@ export default defineComponent({
      */
     computeLayout() {
       const me = this;
+      // 标识正在计算
       me.isComputeIng = true;
       me.$nextTick(() => {
         // 获取容器dom
@@ -161,18 +165,28 @@ export default defineComponent({
             const firstOffsetTop = collapsePanel.firstChild.offsetTop;
             // 获取下一行第一个元素
             const nextRowChild = find(children, (item) => {
-              // console.log(item, item.offsetTop, firstOffsetTop);
-              return item.offsetTop > firstOffsetTop;
+              // 最后一项可能是折叠面板，面板无额外内容，所以需要判断一下有没有宽度
+              if (item.clientWidth) {
+                return item.offsetTop > firstOffsetTop;
+              }
+              return false;
             });
             // console.log(children);
             // 如果找不到下一行第一个元素，说明无需折叠
             me.isCollapse = !!nextRowChild;
+            // 设置默认展开状态
             me.isExpand = me.defaultExpand;
           }
+          // 标识计算完成
           me.isComputeIng = false;
         }
       });
     },
+    /**
+     * @description 计算单子元素的高度
+     * @param children 子元素dom集合
+     * @return {*}
+     */
     computeMaxHeight([item]) {
       const me = this;
       if (!me.maxHeight) {
@@ -190,11 +204,6 @@ export default defineComponent({
 .is-collapse {
   // flex布局高度计算才能使用百分百
   display: flex;
-
-  // 收起/展开按钮
-  .expand-btn {
-    padding: 0;
-  }
 }
 
 .collapse-right-bottom {
@@ -233,12 +242,15 @@ export default defineComponent({
   }
 }
 .slot-group {
+  // 和子项等高，保证动态计算结果正常
   height: var(--max-height);
   display: inline-block;
   & > div {
+    //  嵌套一层使用盒模型布局保证正常显示
     height: 100%;
   }
   &.hidden {
+    // 折叠面板内的内容本身会占据空间,所以在计算过程中需要包含进去，为了不影响显示效果，同时还能动态计算。用visibility: hidden;隐藏
     visibility: hidden;
   }
 }

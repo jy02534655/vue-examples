@@ -33,14 +33,5 @@ module.exports = {
                 `
             }
         }
-    },
-    // 代理服务
-    devServer: {
-        proxy: {
-            '/': {
-                // 要代理的域名
-                target: `${process.env.VUE_APP_BASEURL}`
-            }
-        }
     }
 }
