@@ -12,25 +12,27 @@
   >
     <!-- 通过控制max-height来达到折叠/展开的效果 -->
     <div class="collapse-el" :class="isExpand ? 'expand' : ''">
-      <template>
-        <!-- 利用css使折叠组始终在最右侧 -->
-        <div v-show="isFloat" class="right-group box-row box-end-center">
-          <slot name="prefix"></slot>
-          <slot v-if="isCollapse" name="collapse" v-bind="{ isExpand }">
-            <el-button
-              type="text"
-              class="expand-btn"
-              @click="isExpand = !isExpand"
-            >
-              {{ isExpand ? '收起' : '展开' }}
-              <i
-                :class="isExpand ? 'el-icon-arrow-up' : 'el-icon-arrow-down'"
-              ></i>
-            </el-button>
-          </slot>
-          <slot name="suffix"></slot>
-        </div>
-      </template>
+      <!-- 利用css使折叠组始终在最右侧 -->
+      <div v-show="isFloat" class="right-group box-row" :class="floatExpandCls">
+        <slot name="prefix"></slot>
+        <slot
+          v-if="!hideCollapse && isCollapse"
+          name="collapse"
+          v-bind="{ isExpand }"
+        >
+          <el-button
+            type="text"
+            class="expand-btn"
+            @click="isExpand = !isExpand"
+          >
+            {{ isExpand ? '收起' : '展开' }}
+            <i
+              :class="isExpand ? 'el-icon-arrow-up' : 'el-icon-arrow-down'"
+            ></i>
+          </el-button>
+        </slot>
+        <slot name="suffix"></slot>
+      </div>
       <!-- 折叠面板 -->
       <div
         ref="collapsePanel"
@@ -40,13 +42,13 @@
         }"
       >
         <slot></slot>
-        <!-- 支持在子项内容较少时跟随显示，同时在计算是否需要折叠是需要参与计算 -->
+        <!-- 支持在子元素内容较少时跟随显示，同时在计算是否需要折叠是需要参与计算 -->
         <div
+          v-show="!isFloat"
           class="slot-group"
           :class="isFloat ? 'hidden' : ''"
-          v-show="!isFloat"
         >
-          <div class="box-row box-start-center">
+          <div class="box-row" :class="expandCls">
             <slot name="prefix"></slot>
             <slot name="suffix"></slot>
           </div>
@@ -74,14 +76,29 @@ export default defineComponent({
       default: true
     },
     // 折叠组是否始终浮动
-    // 当设置为false时，如果折叠功能关闭，折叠组会跟随在子元素后面
+    // 当设置为false时，当子元素较少时，折叠组会跟随在子元素后面
     alwaysFloat: {
       type: Boolean,
       default: true
+    },
+    // 是否隐藏折叠按钮
+    hideCollapse: {
+      type: Boolean,
+      default: false
+    },
+    // 浮动折叠面板class
+    floatExpandCls: {
+      type: String,
+      default: 'box-end-center'
+    },
+    // 折叠面板跟随时class
+    expandCls: {
+      type: String,
+      default: 'box-start-center'
     }
   },
   setup() {
-    // 动态获取collapsePanel的高度
+    // 动态获取collapsePanel的宽度
     // 要监听的元素必须是ref引用的元素
     const collapsePanel = ref(null);
     const { width } = useElementSize(collapsePanel);
@@ -107,18 +124,6 @@ export default defineComponent({
       isComputeIng: false
     };
   },
-
-  watch: {
-    width() {
-      // 宽度变化时，重新计算是否开启折叠功能
-      this.debouncedComputeLayout();
-    },
-    isExpand(v) {
-      // console.log('isExpand', v);
-      // 抛出事件
-      this.$emit('expandchange', v);
-    }
-  },
   computed: {
     // 折叠面板内容是否浮动显示
     isFloat() {
@@ -130,6 +135,18 @@ export default defineComponent({
       }
       // console.log('isCollapse', this.isCollapse);
       return this.isCollapse;
+    }
+  },
+
+  watch: {
+    width() {
+      // 宽度变化时，重新计算是否开启折叠功能
+      this.debouncedComputeLayout();
+    },
+    isExpand(v) {
+      // console.log('isExpand', v);
+      // 抛出事件
+      this.$emit('expandchange', v);
     }
   },
   created() {
@@ -148,6 +165,7 @@ export default defineComponent({
      * @description  计算是否开启折叠/展开功能
      */
     computeLayout() {
+      // console.log("computeLayout")
       const me = this;
       // 标识正在计算
       me.isComputeIng = true;
@@ -242,7 +260,7 @@ export default defineComponent({
   }
 }
 .slot-group {
-  // 和子项等高，保证动态计算结果正常
+  // 和子元素等高，保证动态计算结果正常
   height: var(--max-height);
   display: inline-block;
   & > div {

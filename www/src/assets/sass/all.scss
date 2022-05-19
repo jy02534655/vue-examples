@@ -625,6 +625,14 @@ body {
 }
 
 /*
+    justify-content: flex-start
+    align-items:flex-start
+  */
+.box-start {
+  @include box-align(flex-start, flex-start);
+}
+
+/*
     align-items:flex-start
     justify-content: center
   */
@@ -641,8 +649,23 @@ body {
 }
 
 /*
-    align-items:center
+    justify-content: flex-end
+    align-items:start
+  */
+  .box-end-start {
+    @include box-align(flex-end, flex-start);
+  }
+/*
+    justify-content: flex-end
+    align-items:baseline
+  */
+.box-end-baseline {
+  @include box-align(flex-end, baseline);
+}
+
+/*
     justify-content: center
+    align-items:center
   */
 .box-center {
   @include box-align(center, center);
@@ -657,8 +680,8 @@ body {
 }
 
 /*
-    align-items:start
     justify-content: space-between
+    align-items:start
   */
 .box-between-start {
   @include box-align(space-between, start);
