@@ -176,7 +176,7 @@ export default defineComponent({
         // 这样可以保证生成的是两端对齐布局
         // 盒模型无法实现折叠面板始终在右下角效果
         margin-right: calc(
-          (100% - var(--item-width) * $length) / ($length - 1)
+          (100% - var(--item-width) * #{$length}) / (#{$length} - 1)
         );
         // 布局计算完毕后再显示表单，提升交互体验
         opacity: 1;
