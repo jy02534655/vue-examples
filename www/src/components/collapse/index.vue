@@ -208,8 +208,8 @@ export default defineComponent({
     computeMaxHeight([item]) {
       const me = this;
       if (!me.maxHeight) {
-        // console.log(item.clientHeight);
-        me.maxHeight = item.clientHeight + 'px';
+        // clientHeight 会被四舍五入，影响布局
+        me.maxHeight = item.getBoundingClientRect().height + 'px';
       }
     }
   }

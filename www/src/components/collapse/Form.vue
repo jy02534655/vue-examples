@@ -219,12 +219,12 @@ export default defineComponent({
       }
     }
   }
-  // 确保折叠面板居中
+  // 确保折叠面板居中，这里需要根据ui自行调整
   .right-group {
     padding-top: 2px;
     height: calc(var(--max-height) - 2px);
   }
-  // 确保折叠面板居中
+  // 确保折叠面板居中，这里需要根据ui自行调整
   .slot-group {
     & > div {
       padding-top: 2px;
